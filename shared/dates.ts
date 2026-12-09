@@ -25,7 +25,11 @@ export function parseISODate(value: string): Date | null {
   const month = Number(match[2])
   const day = Number(match[3])
   const date = new Date(Date.UTC(year, month - 1, day))
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
     return null
   }
   return date
@@ -55,7 +59,11 @@ export function daysUntil(value: string, today: Date = new Date()): number | nul
 }
 
 /** "in 12 days", "2 days late", "today" — computed by code, in the screens language. */
-export function relativeHint(value: string, language: Language, today: Date = new Date()): string | null {
+export function relativeHint(
+  value: string,
+  language: Language,
+  today: Date = new Date(),
+): string | null {
   const days = daysUntil(value, today)
   if (days === null) return null
   if (days === 0) return t(language, 'today')

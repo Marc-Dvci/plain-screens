@@ -88,7 +88,9 @@ for (const example of EXAMPLES) {
   })
   if (!extractResponse.ok) throw new Error(`extract failed: ${await extractResponse.text()}`)
   const extract = await extractResponse.json()
-  console.log(`extract: sender=${extract.sender} kind=${extract.kind} facts=${extract.facts.length}`)
+  console.log(
+    `extract: sender=${extract.sender} kind=${extract.kind} facts=${extract.facts.length}`,
+  )
 
   const language = 'en'
   const screensResponse = await screensHandler({
@@ -122,7 +124,9 @@ for (const example of EXAMPLES) {
     repairs.push({ violations: current, chunks: repair.chunks })
     program = mergeStatements(program, repair.program, 'root')
     current = checkEasyRead(program, extract.facts, language)
-    console.log(`repair round ${rounds + 1}: ${repair.chunks.length} chunks, ${current.length} left`)
+    console.log(
+      `repair round ${rounds + 1}: ${repair.chunks.length} chunks, ${current.length} left`,
+    )
     rounds += 1
   }
 

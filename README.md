@@ -4,7 +4,7 @@
 
 ![Plain Screens demo](docs/demo.gif)
 
-Plain Screens is for people with a learning disability, people with low literacy (about one adult in five in OECD countries), people with dyslexia or aphasia, older people, and people reading a letter's language as a second language. The screens follow Easy Read practice (Inclusion Europe *Information for all*; Mencap guidance): one idea per screen, short sentences, a picture beside every idea, numbers as digits, no jargon.
+Plain Screens is for people with a learning disability, people with low literacy (about one adult in five in OECD countries), people with dyslexia or aphasia, older people, and people reading a letter's language as a second language. The screens follow Easy Read practice (Inclusion Europe _Information for all_; Mencap guidance): one idea per screen, short sentences, a picture beside every idea, numbers as digits, no jargon.
 
 The interface is **Wayfinding**: station signage made for people who cannot or will not read — Otl Aicher's 1972 Olympic pictograms and Swiss railway signs. One message per full screen, like a platform sign. Pure white ground, night-blue ink, signal yellow for action, vermilion for warning, exit green for done. No boxed cards: whitespace, full-width hairline rules and full-bleed colour bands.
 
@@ -19,7 +19,7 @@ OpenUI is the heart of this app, not a decoration. Five things carry the whole p
    - React renderers: [`web/src/library/`](web/src/library/)
    - Prompt generation: [`shared/prompts.ts`](shared/prompts.ts)
 
-2. **Streaming.** Screens are rendered by OpenUI's `Renderer` while the answer streams; the first screen is readable while the model writes the next ones. Incomplete screens show the parts that arrived, and *Next* enables as soon as the next screen exists.
+2. **Streaming.** Screens are rendered by OpenUI's `Renderer` while the answer streams; the first screen is readable while the model writes the next ones. Incomplete screens show the parts that arrived, and _Next_ enables as soon as the next screen exists.
    - [`web/src/pages/Letter.tsx`](web/src/pages/Letter.tsx), [`web/src/library/Screens.tsx`](web/src/library/Screens.tsx)
    - Server SSE: [`server/functions/api/screens.ts`](server/functions/api/screens.ts)
 
@@ -54,12 +54,12 @@ npm run pages:dev    # wrangler pages dev, web + API together on :8788
 
 Any OpenAI-compatible Chat Completions endpoint with streaming works, configured by env vars:
 
-| Var | Default | Meaning |
-|---|---|---|
-| `MODEL_BASE_URL` | `https://api.thesys.dev/v1` | OpenUI Gateway |
-| `MODEL_NAME` | `google/gemini-3.6-flash-free` | text model |
-| `MODEL_VISION_NAME` | same as `MODEL_NAME` | model that reads the photo |
-| `MODEL_API_KEY` | — | required for live mode |
+| Var                 | Default                        | Meaning                    |
+| ------------------- | ------------------------------ | -------------------------- |
+| `MODEL_BASE_URL`    | `https://api.thesys.dev/v1`    | OpenUI Gateway             |
+| `MODEL_NAME`        | `google/gemini-3.6-flash-free` | text model                 |
+| `MODEL_VISION_NAME` | same as `MODEL_NAME`           | model that reads the photo |
+| `MODEL_API_KEY`     | —                              | required for live mode     |
 
 Alibaba Model Studio is a documented alternative that reads images:
 `MODEL_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode/v1`, `MODEL_NAME=qwen3.8-flash`, `MODEL_VISION_NAME=qwen3.8-flash`.
@@ -123,18 +123,18 @@ flowchart TD
 
 ## The checker's rules
 
-| Code | Rule |
-|---|---|
-| `line-too-long` | A `Line` (or `Choice` question / checklist item) is one sentence of at most 15 words |
-| `title-too-long` | A `Screen` title is at most 6 words |
-| `too-many-lines` | A `Screen` has at most 5 lines |
-| `missing-picture` | Every `Screen` has a `Picture` with a simple English keyword |
-| `too-many-choices` | A `Choice` has at most 3 options |
-| `too-many-buttons` | A `Screen` has at most 2 `BigButton`s |
-| `abbreviation` | No short forms or dotted initials (write "Doctor", not "Dr.") |
-| `all-caps` | No words written entirely in capitals in reader-facing prose |
-| `number-not-in-letter` | Every number on a screen appears in the letter's extracted facts |
-| `date-format` | Dates are `YYYY-MM-DD`, a real calendar day (the app writes them for the reader) |
+| Code                   | Rule                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `line-too-long`        | A `Line` (or `Choice` question / checklist item) is one sentence of at most 15 words |
+| `title-too-long`       | A `Screen` title is at most 6 words                                                  |
+| `too-many-lines`       | A `Screen` has at most 5 lines                                                       |
+| `missing-picture`      | Every `Screen` has a `Picture` with a simple English keyword                         |
+| `too-many-choices`     | A `Choice` has at most 3 options                                                     |
+| `too-many-buttons`     | A `Screen` has at most 2 `BigButton`s                                                |
+| `abbreviation`         | No short forms or dotted initials (write "Doctor", not "Dr.")                        |
+| `all-caps`             | No words written entirely in capitals in reader-facing prose                         |
+| `number-not-in-letter` | Every number on a screen appears in the letter's extracted facts                     |
+| `date-format`          | Dates are `YYYY-MM-DD`, a real calendar day (the app writes them for the reader)     |
 
 Word counting splits on whitespace; scripts without spaces are counted as characters / 2. Number matching normalises spaces, dots and dashes and compares digit sequences, so an invented number never passes. Dates also allow their parts ("14", "2026") because a line may say "Tuesday 14 January"; the relative hint ("in 12 days") is computed by code, never by the model.
 

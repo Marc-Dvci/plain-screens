@@ -21,7 +21,15 @@ export function isRtl(language: Language): boolean {
   return RTL_LANGUAGES.includes(language)
 }
 
-export const FACT_KINDS = ['amount', 'date', 'time', 'place', 'phone', 'person', 'reference'] as const
+export const FACT_KINDS = [
+  'amount',
+  'date',
+  'time',
+  'place',
+  'phone',
+  'person',
+  'reference',
+] as const
 export type FactKind = (typeof FACT_KINDS)[number]
 
 /** One key fact copied from the letter. `value` keeps the letter's own digits. */

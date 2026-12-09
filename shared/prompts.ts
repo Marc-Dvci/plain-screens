@@ -160,8 +160,14 @@ You are repairing screens that broke the Easy Read rules. Answer ONLY the statem
   })
 }
 
-export function repairUserMessage(program: string, violations: Violation[], language: Language): string {
-  const list = violations.map((v) => `- [${v.code}] statement "${v.statementId}": ${v.message}`).join('\n')
+export function repairUserMessage(
+  program: string,
+  violations: Violation[],
+  language: Language,
+): string {
+  const list = violations
+    .map((v) => `- [${v.code}] statement "${v.statementId}": ${v.message}`)
+    .join('\n')
   return `Current program:\n\n${program}\n\nFix these violations:\n${list}\n\nWrite only the corrected statements, in ${LANGUAGE_ENGLISH[language]}.`
 }
 

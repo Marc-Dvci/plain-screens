@@ -1,7 +1,14 @@
 import { askSystemPrompt, askUserMessage } from '@shared/prompts'
 import type { Fact } from '@shared/types'
 import { hasModelKey, type Env } from '../../lib/env'
-import { askBodySchema, clientIp, errorResponse, toFactKind, validateBody, withinRateLimit } from '../../lib/guards'
+import {
+  askBodySchema,
+  clientIp,
+  errorResponse,
+  toFactKind,
+  validateBody,
+  withinRateLimit,
+} from '../../lib/guards'
 import { chatStream } from '../../lib/model'
 import { sseFromDeltas } from '../../lib/sse'
 

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Types, lint, format, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Format
+        run: npx prettier --check .
+      - name: Unit tests (random order)
+        run: npx vitest run --sequence.shuffle --reporter=default --reporter=json --outputFile=vitest.json
+      - name: Build
+        run: npm run build
+      - name: Summary
+        if: always()
+        run: |
+          node -e '
+            const r = require("./vitest.json");
+            const lines = ["## Unit tests", "", "| Passed | Failed | Skipped | Suites |", "|---|---|---|---|",
+              `| ${r.numPassedTests} | ${r.numFailedTests} | ${r.numPendingTests} | ${r.numTotalTestSuites} |`];
+            console.log(lines.join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    name: Browser tests (mobile and desktop, axe WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npx playwright test
+        env:
+          CI: 'true'
+      - name: Summary
+        if: always()
+        run: echo "Browser tests ran on the four example letters in demo mode, on a Pixel 7 and a 1280 px desktop." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/

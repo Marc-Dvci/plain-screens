@@ -1,5 +1,12 @@
 import { test } from '@playwright/test'
-import { axeClean, EXAMPLES, gotoLastScreen, mockArasaac, openExample, waitForScreens } from './helpers'
+import {
+  axeClean,
+  EXAMPLES,
+  gotoLastScreen,
+  mockArasaac,
+  openExample,
+  waitForScreens,
+} from './helpers'
 
 test('home is accessible', async ({ page }) => {
   await page.goto('/?demo=1')
@@ -32,7 +39,10 @@ test('northfield: pay helper is accessible', async ({ page }) => {
   await mockArasaac(page)
   await openExample(page, 'northfield')
   await waitForScreens(page)
-  await page.getByRole('button', { name: /Pay now/i }).first().click()
+  await page
+    .getByRole('button', { name: /Pay now/i })
+    .first()
+    .click()
   await page.getByRole('dialog').waitFor()
   await axeClean(page)
 })

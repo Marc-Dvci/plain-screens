@@ -1,7 +1,11 @@
 /** A calendar file for @Remind: one all-day event, readable by every calendar app. */
 
 function escapeText(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\n/g, '\\n')
 }
 
 function compactDate(iso: string): string {
@@ -13,7 +17,10 @@ export function buildICS(date: string, title: string, uid: string): string {
   const next = new Date(`${date}T00:00:00Z`)
   next.setUTCDate(next.getUTCDate() + 1)
   const end = compactDate(next.toISOString().slice(0, 10))
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}/, '')
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

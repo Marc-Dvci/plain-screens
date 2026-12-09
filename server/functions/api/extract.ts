@@ -67,7 +67,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     hintLanguage = String(form.get('language') ?? 'en')
     if (!entry || typeof entry !== 'object') return errorResponse(400, 'Expected an image file.')
     const image = entry as File
-    if (image.size > MAX_IMAGE_BYTES) return errorResponse(413, 'The photo is too big. Choose one under 8 MB.')
+    if (image.size > MAX_IMAGE_BYTES)
+      return errorResponse(413, 'The photo is too big. Choose one under 8 MB.')
     const base64 = toBase64(new Uint8Array(await image.arrayBuffer()))
     const mime = image.type || 'image/jpeg'
     userContent = [
@@ -96,7 +97,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }
     messages.push(
       { role: 'assistant', content },
-      { role: 'user', content: 'That was not valid JSON. Return only the JSON object, no markdown.' },
+      {
+        role: 'user',
+        content: 'That was not valid JSON. Return only the JSON object, no markdown.',
+      },
     )
   }
   if (!extracted) return errorResponse(502, 'The letter could not be read. Try again.')

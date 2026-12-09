@@ -6,7 +6,16 @@ import { EXAMPLE_PROGRAMS, screensSystemPrompt } from './prompts'
 describe('the Easy Read library', () => {
   it('has every component and action in its JSON schema', () => {
     const schema = getHeadlessLibrary().toJSONSchema()
-    for (const name of ['Screens', 'Screen', 'Picture', 'Line', 'Fact', 'Choice', 'Checklist', 'BigButton']) {
+    for (const name of [
+      'Screens',
+      'Screen',
+      'Picture',
+      'Line',
+      'Fact',
+      'Choice',
+      'Checklist',
+      'BigButton',
+    ]) {
       expect(schema.$defs?.[name]).toBeDefined()
     }
     for (const name of ['Call', 'Pay', 'Remind', 'AskHelper', 'Done']) {

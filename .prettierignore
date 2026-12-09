@@ -1,0 +1,10 @@
+node_modules/
+web/dist/
+package-lock.json
+test-results/
+playwright-report/
+.wrangler/
+# Recorded model runs and the example letters are data, kept exactly as written.
+web/public/recordings/
+web/public/examples/
+vitest.json

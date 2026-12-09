@@ -84,7 +84,12 @@ function idOf(node: ElementNode): string {
 /** Flatten an action AST (a single @step or Action([...])) into named string params. */
 function actionSteps(ast: unknown): { name: string; params: Record<string, string> }[] {
   if (typeof ast !== 'object' || ast === null) return []
-  const node = ast as { k?: string; name?: string; args?: unknown[]; mappedProps?: Record<string, unknown> }
+  const node = ast as {
+    k?: string
+    name?: string
+    args?: unknown[]
+    mappedProps?: Record<string, unknown>
+  }
   if (node.k !== 'Comp') return []
   if (node.name === 'Action') {
     const list = node.args?.[0] as { k?: string; els?: unknown[] } | undefined
@@ -113,7 +118,12 @@ function checkText(ctx: Ctx, text: string, statementId: string, prose: boolean):
   if (!text) return
   if (prose) {
     if (hasAbbreviation(text)) {
-      push(ctx, 'abbreviation', statementId, `Write the words in full, without short forms: "${text}"`)
+      push(
+        ctx,
+        'abbreviation',
+        statementId,
+        `Write the words in full, without short forms: "${text}"`,
+      )
     }
     const caps = allCapsWords(text)
     if (caps.length > 0) {
@@ -132,7 +142,12 @@ function checkText(ctx: Ctx, text: string, statementId: string, prose: boolean):
 
 function checkDate(ctx: Ctx, value: string, statementId: string): void {
   if (!parseISODate(value)) {
-    push(ctx, 'date-format', statementId, `Write the date as YYYY-MM-DD, a real calendar day: "${value}"`)
+    push(
+      ctx,
+      'date-format',
+      statementId,
+      `Write the date as YYYY-MM-DD, a real calendar day: "${value}"`,
+    )
   }
 }
 
@@ -140,7 +155,12 @@ function checkLine(ctx: Ctx, node: ElementNode): void {
   const id = idOf(node)
   const text = str(node.props.text)
   if (countWords(text, ctx.language) > 15) {
-    push(ctx, 'line-too-long', id, `This sentence has more than 15 words. Make it shorter: "${text}"`)
+    push(
+      ctx,
+      'line-too-long',
+      id,
+      `This sentence has more than 15 words. Make it shorter: "${text}"`,
+    )
   }
   checkText(ctx, text, id, true)
 }

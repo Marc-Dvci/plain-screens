@@ -144,7 +144,7 @@ const fr: Record<MessageKey, string> = {
   statusRead: 'Lettre de {sender}',
   howThisWorks: 'Comment ça marche',
   howStep1: "Vous prenez une photo d'une lettre.",
-  howStep2: "Un ordinateur lit la lettre et trouve les informations importantes.",
+  howStep2: 'Un ordinateur lit la lettre et trouve les informations importantes.',
   howStep3: 'Nous montrons une idée par écran, avec une grande image.',
   howStep4: 'Nous vérifions chaque nombre avec la lettre.',
   privacyNote: 'Votre lettre reste sur votre appareil. Rien ne reste sur nos serveurs.',
@@ -625,7 +625,11 @@ const pt: Record<MessageKey, string> = {
 const MESSAGES: Record<Language, Record<MessageKey, string>> = { en, fr, es, de, ar, uk, pl, pt }
 
 /** Translate a UI string, filling {placeholders}. */
-export function t(language: Language, key: MessageKey, vars?: Record<string, string | number>): string {
+export function t(
+  language: Language,
+  key: MessageKey,
+  vars?: Record<string, string | number>,
+): string {
   let text = MESSAGES[language][key]
   if (vars) {
     for (const [name, value] of Object.entries(vars)) {

@@ -11,7 +11,9 @@ const RATE_LIMIT = 30
 const hits = new Map<string, number[]>()
 
 export function clientIp(request: Request): string {
-  return request.headers.get('CF-Connecting-IP') ?? request.headers.get('X-Forwarded-For') ?? 'local'
+  return (
+    request.headers.get('CF-Connecting-IP') ?? request.headers.get('X-Forwarded-For') ?? 'local'
+  )
 }
 
 /** True when the request is within 30 requests / 10 minutes for this IP. */
