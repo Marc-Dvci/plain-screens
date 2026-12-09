@@ -1,0 +1,183 @@
+import { generateSystemPrompt } from '@openuidev/lang-core'
+import { getHeadlessLibrary } from './library-spec'
+import type { Fact, Language, Violation } from './types'
+
+/**
+ * Every prompt the app sends. The system prompt is generated from the library
+ * with generateSystemPrompt, so the component schemas ARE the rulebook the
+ * model reads. The preamble adds who the reader is and the facts of the letter.
+ */
+
+const LANGUAGE_ENGLISH: Record<Language, string> = {
+  en: 'English',
+  fr: 'French',
+  es: 'Spanish',
+  de: 'German',
+  ar: 'Arabic',
+  uk: 'Ukrainian',
+  pl: 'Polish',
+  pt: 'Portuguese',
+}
+
+export const EXTRACT_SYSTEM = `You read letters for people who find reading hard. Return ONLY a JSON object, no markdown fence, with these keys:
+- "text": the full words of the letter, copied exactly, numbers as printed.
+- "language": the language of the letter, one of "en", "fr", "es", "de", "ar", "uk", "pl", "pt".
+- "sender": the organisation or person who sent the letter.
+- "kind": one of "bill", "appointment", "school", "fine", "other".
+- "facts": an array of { "kind", "value", "label" }. kind is "amount", "date", "time", "place", "phone", "person" or "reference". Copy every value exactly from the letter: amounts as digits with the currency word ("84 euros"), dates as YYYY-MM-DD, times as HH:MM, phone numbers, IBAN and references as printed. label is a short plain phrase like "You must pay" or "Pay by this day". Include EVERY number the reader must act on: every amount (full and discounted), every date (appointment, due date, discount deadline, return-by date), every time, phone number, reference, IBAN, room number, and every day-count period like "14 days" or "28 days" (as a "reference" fact). If the letter says "pay within 14 days for a discount", include both the "14 days" reference fact and the discount deadline as a date fact.
+- "deadlines": an array of { "date": "YYYY-MM-DD", "label" } for EVERY date something must be done by, including due dates, discount deadlines and return-by dates.
+Never invent a number. Every digit in a fact must appear in the letter.`
+
+/** The three examples shown to the model: an energy bill, a doctor's appointment, a school form. */
+export const EXAMPLE_PROGRAMS: Record<'energy' | 'appointment' | 'school', string> = {
+  energy: `root = Screens([s1, s2, s3])
+s1 = Screen(Picture("pay"), "Pay your energy bill", [l1, f1, f2], [b1], "todo")
+l1 = Line("Northfield Energy sent you this bill.", Picture("letter"))
+f1 = Fact("amount", "84 euros", "You must pay")
+f2 = Fact("date", "2026-01-14", "Pay by this day")
+b1 = BigButton("Pay now", @Pay("84 euros", "1234567890", "GB12 NWBK 6016 1331 9268 19", "https://pay.northfield-energy.example", "2026-01-14"), Picture("pay"), "primary")
+s2 = Screen(Picture("phone"), "Need help?", [l2, f3], [b2])
+l2 = Line("Call us if you cannot pay.", Picture("phone"))
+f3 = Fact("phone", "0800 123 4567", "Free phone")
+b2 = BigButton("Call Northfield", @Call("0800 123 4567", "Northfield Energy"), Picture("phone"))
+s3 = Screen(Picture("done"), "What to do", [l3, l4], [b3, b4], "todo")
+l3 = Line("Pay 84 euros now.", Picture("pay"))
+l4 = Line("Then mark this letter done.", Picture("done"))
+b3 = BigButton("Ask a helper", @AskHelper("I must pay 84 euros for my energy bill."), Picture("person"))
+b4 = BigButton("I am done", @Done(), Picture("done"), "secondary")`,
+
+  appointment: `root = Screens([s1, s2, s3])
+s1 = Screen(Picture("doctor"), "Your hospital appointment", [l1, f1, f2, f3], [b1], "info")
+l1 = Line("Riverside Health Centre sent you this letter.", Picture("letter"))
+f1 = Fact("date", "2026-02-03", "Your appointment")
+f2 = Fact("time", "09:30", "At this time")
+f3 = Fact("place", "Room 12", "Go to this room")
+b1 = BigButton("Add to my calendar", @Remind("2026-02-03", "Hospital appointment"), Picture("calendar"))
+s2 = Screen(Picture("bag"), "What to bring", [check1], [], "todo")
+check1 = Checklist("Bring these things", ["This letter", "Your medicine list", "Your glasses"])
+s3 = Screen(Picture("phone"), "What to do", [l2, f4], [b2, b3], "todo")
+l2 = Line("Call us if you cannot come.", Picture("phone"))
+f4 = Fact("phone", "01632 960 123", "Phone to cancel")
+b2 = BigButton("Call the hospital", @Call("01632 960 123", "Riverside Health Centre"), Picture("phone"))
+b3 = BigButton("I am done", @Done(), Picture("done"), "secondary")`,
+
+  school: `root = Screens([s1, s2, s3])
+s1 = Screen(Picture("school"), "School trip to a farm", [l1, f1, f2], [b1], "info")
+l1 = Line("Hillcrest Primary School sent this form.", Picture("letter"))
+f1 = Fact("amount", "12 euros", "The trip costs")
+f2 = Fact("date", "2026-03-06", "Return the form by")
+b1 = BigButton("Add to my calendar", @Remind("2026-03-06", "Return the school trip form"), Picture("calendar"))
+s2 = Screen(Picture("write"), "What to do", [check1, l2], [b2], "todo")
+check1 = Checklist("Do these things", ["Sign the form", "Pay 12 euros", "Put the form in the school bag"])
+l2 = Line("Your child cannot go without the form.", Picture("warning"))
+b2 = BigButton("Ask a helper", @AskHelper("I must sign the school trip form and pay 12 euros."), Picture("person"))
+s3 = Screen(Picture("question"), "Any questions?", [c1], [b3])
+c1 = Choice("Do you need help with the form?", ["Yes, help me", "No, I am fine"])
+b3 = BigButton("I am done", @Done(), Picture("done"), "secondary")`,
+}
+
+/** Facts matching the examples, so tests can check the examples like real answers. */
+export const EXAMPLE_FACTS: Record<'energy' | 'appointment' | 'school', Fact[]> = {
+  energy: [
+    { kind: 'amount', value: '84 euros', label: 'You must pay' },
+    { kind: 'date', value: '2026-01-14', label: 'Pay by this day' },
+    { kind: 'phone', value: '0800 123 4567', label: 'Free phone' },
+    { kind: 'reference', value: '1234567890', label: 'Payment number' },
+    { kind: 'reference', value: 'GB12 NWBK 6016 1331 9268 19', label: 'Bank account' },
+  ],
+  appointment: [
+    { kind: 'date', value: '2026-02-03', label: 'Your appointment' },
+    { kind: 'time', value: '09:30', label: 'At this time' },
+    { kind: 'place', value: 'Room 12', label: 'Go to this room' },
+    { kind: 'phone', value: '01632 960 123', label: 'Phone to cancel' },
+  ],
+  school: [
+    { kind: 'amount', value: '12 euros', label: 'The trip costs' },
+    { kind: 'date', value: '2026-03-06', label: 'Return the form by' },
+  ],
+}
+
+function factsBlock(facts: Fact[]): string {
+  return JSON.stringify(facts, null, 1)
+}
+
+function easyReadPreamble(language: Language, facts: Fact[]): string {
+  const name = LANGUAGE_ENGLISH[language]
+  return `You write Easy Read screens for people who find reading hard: people with a learning disability, people with low literacy, people with dyslexia or aphasia, older people, and people reading a second language. Follow Easy Read practice (Inclusion Europe "Information for all", Mencap): one idea per screen, short sentences, a picture beside every idea, numbers as digits, no jargon.
+
+Write every word the reader sees in ${name}. Picture keywords stay simple English words: they search a pictogram library.
+
+Use ONLY these facts, copied from the letter. Every number you write (amount, date, phone number, reference, IBAN) must come from these facts. Never invent a number, a name or a date.
+Facts:
+${factsBlock(facts)}
+
+Rules for the screens:
+- The first screen carries the main message. The last screen is titled "What to do" (in ${name}) and carries the actions.
+- One idea per screen. Title of at most 6 words. At most 5 lines per screen.
+- Each Line is one short sentence of at most 15 words.
+- Every Screen has a Picture with one simple English keyword.
+- Dates as YYYY-MM-DD in Fact values, @Remind and @Pay. The app writes the date for the reader and adds relative hints like "in 12 days": never write weekday names or day counts yourself.
+- Amounts as digits with the currency word, like "84 euros".
+- No abbreviations (write "Doctor", not "Dr."), no ALL-CAPS words, no jargon.
+- A Choice has at most 3 short options. A screen has at most 2 BigButtons.
+- Name every statement (root, s1, s2, l1, f1, b1, ...). root = Screens([...]) lists the screens in reading order. Prefer named statements over inline components.
+- Wire the buttons with the library actions: @Call, @Pay, @Remind, @AskHelper, @Done. @Pay takes amount, reference, iban, url, due in that order; copy them from the letter and use "" for a value the letter does not give.`
+}
+
+const PROMPT_FLAGS = { toolCalls: false, bindings: false, builtinFunctions: false } as const
+
+/** System prompt for /api/screens: the library rulebook plus the reader and the facts. */
+export function screensSystemPrompt(language: Language, facts: Fact[]): string {
+  return generateSystemPrompt({
+    library: getHeadlessLibrary().toSpec(),
+    promptOptions: {
+      ...PROMPT_FLAGS,
+      preamble: easyReadPreamble(language, facts),
+      examples: [
+        `Example 1 — an energy bill:\n\n${EXAMPLE_PROGRAMS.energy}`,
+        `Example 2 — a doctor's appointment:\n\n${EXAMPLE_PROGRAMS.appointment}`,
+        `Example 3 — a school form:\n\n${EXAMPLE_PROGRAMS.school}`,
+      ],
+    },
+  })
+}
+
+export function screensUserMessage(text: string, language: Language): string {
+  return `Here is the letter:\n\n${text}\n\nWrite the screens in ${LANGUAGE_ENGLISH[language]}. Answer with the OpenUI Lang program only.`
+}
+
+/** System prompt for /api/repair: edit mode, only the changed statements. */
+export function repairSystemPrompt(language: Language, facts: Fact[]): string {
+  return generateSystemPrompt({
+    library: getHeadlessLibrary().toSpec(),
+    promptOptions: {
+      ...PROMPT_FLAGS,
+      editMode: true,
+      preamble: `${easyReadPreamble(language, facts)}
+
+You are repairing screens that broke the Easy Read rules. Answer ONLY the statements that must change, one per line, with the same statement name. Each statement you write replaces the old one. Do not rewrite the whole program. Do not repeat unchanged statements.`,
+    },
+  })
+}
+
+export function repairUserMessage(program: string, violations: Violation[], language: Language): string {
+  const list = violations.map((v) => `- [${v.code}] statement "${v.statementId}": ${v.message}`).join('\n')
+  return `Current program:\n\n${program}\n\nFix these violations:\n${list}\n\nWrite only the corrected statements, in ${LANGUAGE_ENGLISH[language]}.`
+}
+
+/** System prompt for /api/ask: answer the reader's question as new screens. */
+export function askSystemPrompt(language: Language, facts: Fact[]): string {
+  return generateSystemPrompt({
+    library: getHeadlessLibrary().toSpec(),
+    promptOptions: {
+      ...PROMPT_FLAGS,
+      preamble: `${easyReadPreamble(language, facts)}
+
+The reader asked a question about the letter. Answer with NEW screens that answer the question, following all the rules above. If the reader says they do not understand a screen, write that screen again, even simpler: shorter sentences, fewer words, the same facts. Name your statements a1, a2, ... and root = Screens([...]). The app appends your screens to the letter.`,
+    },
+  })
+}
+
+export function askUserMessage(question: string, program: string, language: Language): string {
+  return `The letter's screens so far:\n\n${program}\n\nThe reader asks: "${question}"\n\nAnswer in ${LANGUAGE_ENGLISH[language]} with new screens. Answer with the OpenUI Lang program only.`
+}
