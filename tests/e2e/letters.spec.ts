@@ -68,3 +68,20 @@ test('a letter can be marked done and shows on the home list', async ({ page }) 
   await page.goto('/?demo=1')
   await expect(page.getByText('Riverside Health Centre').first()).toBeVisible()
 })
+
+test('the first screen opens at its top, even after scrolling down to "Make it simple"', async ({
+  page,
+}) => {
+  await mockArasaac(page)
+  await page.goto('/read?example=northfield&demo=1')
+  await page.locator('.ps-preview, img').first().waitFor()
+  await page.mouse.wheel(0, 2000)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Make it simple' }).click()
+  await page.waitForURL(/\/letter\//)
+  await expect(page.locator('.ps-title').first()).toBeVisible()
+  // While the screens stream in and after: the reader sees the top of the first screen.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await waitForScreens(page)
+  await expect(page.locator('.ps-title').first()).toBeInViewport()
+})
