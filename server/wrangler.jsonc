@@ -1,0 +1,8 @@
+{
+  "name": "plain-screens",
+  "pages_build_output_dir": "../web/dist",
+  "compatibility_date": "2025-10-01",
+  "alias": {
+    "@shared": "../shared"
+  }
+}

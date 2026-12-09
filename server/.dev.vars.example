@@ -1,0 +1,14 @@
+# Copy this file to server/.dev.vars and fill in the key for live mode.
+# .dev.vars is gitignored; never commit a real key.
+#
+# Default target: OpenUI Gateway
+MODEL_BASE_URL=https://api.thesys.dev/v1
+MODEL_NAME=google/gemini-3.6-flash-free
+MODEL_VISION_NAME=google/gemini-3.6-flash-free
+MODEL_API_KEY=
+#
+# Alternative: Alibaba Model Studio (reads images)
+# MODEL_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+# MODEL_NAME=qwen3.8-flash
+# MODEL_VISION_NAME=qwen3.8-flash
+# MODEL_API_KEY=your-key-here

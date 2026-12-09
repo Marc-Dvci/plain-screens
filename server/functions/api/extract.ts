@@ -1,0 +1,120 @@
+import { parseISODate } from '@shared/dates'
+import { filterFactsByText } from '@shared/facts'
+import { EXTRACT_SYSTEM } from '@shared/prompts'
+import type { ExtractResult, Fact } from '@shared/types'
+import { hasModelKey, type Env } from '../../lib/env'
+import {
+  clientIp,
+  errorResponse,
+  extractJsonBodySchema,
+  extractSchema,
+  MAX_IMAGE_BYTES,
+  toFactKind,
+  toKind,
+  toLanguage,
+  validateBody,
+  withinRateLimit,
+} from '../../lib/guards'
+import { chatComplete, type ChatMessage, type ContentPart } from '../../lib/model'
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  }
+  return btoa(binary)
+}
+
+/** Pull a JSON object out of a model answer that may be fenced or wrapped in prose. */
+function parseJson(content: string): unknown {
+  let text = content.trim()
+  const fence = /```(?:json)?\s*([\s\S]*?)```/.exec(text)
+  if (fence?.[1]) text = fence[1].trim()
+  try {
+    return JSON.parse(text)
+  } catch {
+    // fall through to brace extraction
+  }
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  if (start >= 0 && end > start) {
+    try {
+      return JSON.parse(text.slice(start, end + 1))
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+/** POST /api/extract: a multipart image or JSON text → the letter's facts, validated and digit-filtered. */
+export const onRequestPost: PagesFunction<Env> = async (context) => {
+  const { request, env } = context
+  if (!withinRateLimit(clientIp(request))) {
+    return errorResponse(429, 'Too many requests. Wait a few minutes and try again.')
+  }
+  if (!hasModelKey(env)) return errorResponse(503, 'No model key configured.')
+
+  const contentType = request.headers.get('Content-Type') ?? ''
+  let userContent: string | ContentPart[]
+  let hintLanguage = 'en'
+
+  if (contentType.includes('multipart/form-data')) {
+    const form = await request.formData()
+    // workers-types narrows FormData.get to string, but a multipart file entry is a File at runtime.
+    const entry: unknown = form.get('image')
+    hintLanguage = String(form.get('language') ?? 'en')
+    if (!entry || typeof entry !== 'object') return errorResponse(400, 'Expected an image file.')
+    const image = entry as File
+    if (image.size > MAX_IMAGE_BYTES) return errorResponse(413, 'The photo is too big. Choose one under 8 MB.')
+    const base64 = toBase64(new Uint8Array(await image.arrayBuffer()))
+    const mime = image.type || 'image/jpeg'
+    userContent = [
+      { type: 'text', text: 'Read this letter and return the JSON object.' },
+      { type: 'image_url', image_url: { url: `data:${mime};base64,${base64}` } },
+    ]
+  } else {
+    const parsed = await validateBody(request, extractJsonBodySchema)
+    if ('error' in parsed) return parsed.error
+    hintLanguage = parsed.data.language
+    userContent = `Read this letter and return the JSON object:\n\n${parsed.data.text}`
+  }
+
+  const messages: ChatMessage[] = [
+    { role: 'system', content: EXTRACT_SYSTEM },
+    { role: 'user', content: userContent },
+  ]
+
+  let extracted: ReturnType<typeof extractSchema.parse> | null = null
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const content = await chatComplete(env, messages, { vision: true, thinking: true })
+    const validated = extractSchema.safeParse(parseJson(content))
+    if (validated.success) {
+      extracted = validated.data
+      break
+    }
+    messages.push(
+      { role: 'assistant', content },
+      { role: 'user', content: 'That was not valid JSON. Return only the JSON object, no markdown.' },
+    )
+  }
+  if (!extracted) return errorResponse(502, 'The letter could not be read. Try again.')
+
+  const facts: Fact[] = extracted.facts.map((fact) => ({
+    kind: toFactKind(fact.kind),
+    value: fact.value,
+    label: fact.label,
+  }))
+  const result: ExtractResult = {
+    text: extracted.text,
+    language: extracted.language ? toLanguage(extracted.language) : toLanguage(hintLanguage),
+    sender: extracted.sender,
+    kind: toKind(extracted.kind),
+    facts: filterFactsByText(facts, extracted.text),
+    deadlines: extracted.deadlines
+      .filter((deadline) => parseISODate(deadline.date))
+      .map((deadline) => ({ date: deadline.date.trim(), label: deadline.label })),
+  }
+  return Response.json(result)
+}
