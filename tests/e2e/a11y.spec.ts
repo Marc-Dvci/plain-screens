@@ -1,0 +1,38 @@
+import { test } from '@playwright/test'
+import { axeClean, EXAMPLES, gotoLastScreen, mockArasaac, openExample, waitForScreens } from './helpers'
+
+test('home is accessible', async ({ page }) => {
+  await page.goto('/?demo=1')
+  await axeClean(page)
+})
+
+test('read page is accessible', async ({ page }) => {
+  await page.goto('/read?example=northfield&demo=1')
+  await page.locator('.ps-preview img').waitFor()
+  await axeClean(page)
+})
+
+test('how page is accessible', async ({ page }) => {
+  await page.goto('/how?demo=1')
+  await axeClean(page)
+})
+
+for (const name of EXAMPLES) {
+  test(`${name}: every screen is accessible`, async ({ page }) => {
+    await mockArasaac(page)
+    await openExample(page, name)
+    await waitForScreens(page)
+    await axeClean(page)
+    await gotoLastScreen(page)
+    await axeClean(page)
+  })
+}
+
+test('northfield: pay helper is accessible', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await page.getByRole('button', { name: /Pay now/i }).first().click()
+  await page.getByRole('dialog').waitFor()
+  await axeClean(page)
+})
