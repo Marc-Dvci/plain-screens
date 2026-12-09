@@ -1,0 +1,563 @@
+import { Renderer, type LibraryActionEvent } from '@openuidev/react-lang'
+import type { ParseResult } from '@openuidev/lang-core'
+import { buildICS } from '@shared/ics'
+import { formatDate, primaryAmount, primaryDate } from '@shared/dates'
+import { checkEasyRead } from '@shared/easyread'
+import { t } from '@shared/i18n'
+import type { ExtractResult, Language, Letter as LetterRecord, Violation } from '@shared/types'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { AskBar } from '../components/AskBar'
+import { HelperOverlay } from '../components/HelperOverlay'
+import { Icon } from '../components/icons'
+import { PayOverlay, type PayDetails } from '../components/PayOverlay'
+import { library, LetterContext } from '../library'
+import { liveTransport } from '../lib/api'
+import { loadConfig } from '../lib/config'
+import { createDemoTransport, loadRecording } from '../lib/demo'
+import { appendAnswerScreens, mergeRepair, repairMessage } from '../lib/pipeline'
+import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
+import { loadLetter, saveLetter } from '../lib/storage'
+import type { Transport } from '../lib/transport'
+
+type Status = {
+  kind: 'writing' | 'fixing' | 'repaired' | 'info' | 'error'
+  message?: string
+} | null
+type OverlayState = { type: 'pay'; pay: PayDetails } | { type: 'helper'; summary: string } | null
+interface NavState {
+  extract?: ExtractResult
+  example?: string
+  language?: Language
+}
+
+const MAX_REPAIR_ROUNDS = 2
+
+/** Screens: one idea per screen, streamed, checked, repaired, with actions and read aloud. */
+export function Letter(): React.ReactElement {
+  const { id } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const navState = (location.state ?? null) as NavState | null
+
+  const [letter, setLetter] = useState<LetterRecord | null>(null)
+  const [response, setResponse] = useState('')
+  const [isStreaming, setIsStreaming] = useState(false)
+  const [parseResult, setParseResult] = useState<ParseResult | null>(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [checklist, setChecklist] = useState<Record<string, boolean[]>>({})
+  const [activeLineId, setActiveLineId] = useState<string | null>(null)
+  const [speaking, setSpeaking] = useState(false)
+  const [status, setStatus] = useState<Status>(null)
+  const [overlay, setOverlay] = useState<OverlayState>(null)
+  const [done, setDone] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [suggestions, setSuggestions] = useState<string[]>([])
+
+  // Refs mirror the state the async pipeline reads, so loops never see a stale closure.
+  const letterRef = useRef<LetterRecord | null>(null)
+  const extractRef = useRef<ExtractResult | null>(null)
+  const responseRef = useRef('')
+  const indexRef = useRef(0)
+  const streamingRef = useRef(false)
+  const checklistRef = useRef<Record<string, boolean[]>>({})
+  const transportRef = useRef<Transport | null>(null)
+
+  const setResponseBoth = useCallback((text: string) => {
+    responseRef.current = text
+    setResponse(text)
+  }, [])
+  const setIndexBoth = useCallback((index: number) => {
+    // A new screen starts at its top, like turning a page.
+    if (index !== indexRef.current) window.scrollTo({ top: 0 })
+    indexRef.current = index
+    setCurrentIndex(index)
+  }, [])
+  const setStreamingBoth = useCallback((value: boolean) => {
+    streamingRef.current = value
+    setIsStreaming(value)
+  }, [])
+  const setLetterBoth = useCallback((value: LetterRecord) => {
+    letterRef.current = value
+    setLetter(value)
+  }, [])
+
+  const persist = useCallback(
+    (patch: Partial<LetterRecord>) => {
+      const current = letterRef.current
+      if (!current) return
+      const next = { ...current, ...patch }
+      setLetterBoth(next)
+      void saveLetter(next)
+    },
+    [setLetterBoth],
+  )
+
+  /** Check the program and repair up to two rounds, merging patches as they stream. */
+  const checkAndRepair = useCallback(
+    async (
+      program: string,
+      facts: ExtractResult['facts'],
+      language: Language,
+      transport: Transport,
+    ) => {
+      let violations: Violation[] = checkEasyRead(program, facts, language)
+      let rounds = 0
+      let current = program
+      while (violations.length > 0 && rounds < MAX_REPAIR_ROUNDS) {
+        setStatus({ kind: 'fixing' })
+        const before = violations
+        let patch = ''
+        setStreamingBoth(true)
+        await transport.repair({ program: current, violations, facts, language }, (delta) => {
+          patch += delta
+          setResponseBoth(mergeRepair(current, patch))
+        })
+        current = mergeRepair(current, patch)
+        setResponseBoth(current)
+        violations = checkEasyRead(current, facts, language)
+        const message = repairMessage(before, violations, language)
+        setStatus({ kind: 'repaired', message: message ?? t(language, 'fixedGeneral') })
+        rounds += 1
+      }
+      setStreamingBoth(false)
+      return current
+    },
+    [setResponseBoth, setStreamingBoth],
+  )
+
+  const runScreens = useCallback(
+    async (record: LetterRecord, extract: ExtractResult, transport: Transport) => {
+      setStreamingBoth(true)
+      setStatus({ kind: 'writing' })
+      let program = ''
+      await transport.screens(
+        { text: extract.text, facts: extract.facts, language: record.language },
+        (delta) => {
+          program += delta
+          setResponseBoth(program)
+        },
+      )
+      const final = await checkAndRepair(program, extract.facts, record.language, transport)
+      setResponseBoth(final)
+      persist({ program: final })
+      if (checkEasyRead(final, extract.facts, record.language).length === 0) {
+        setStatus((prev) => (prev?.kind === 'repaired' ? prev : null))
+      }
+    },
+    [checkAndRepair, persist, setResponseBoth, setStreamingBoth],
+  )
+
+  // Initialise: reload a saved letter, or run the pipeline from the navigation state.
+  useEffect(() => {
+    let cancelled = false
+    async function init(): Promise<void> {
+      const config = await loadConfig()
+      const saved = id ? await loadLetter(id) : undefined
+      if (cancelled) return
+      if (saved) {
+        setLetterBoth(saved)
+        extractRef.current = {
+          text: '',
+          language: saved.language,
+          sender: saved.sender,
+          kind: saved.kind,
+          facts: saved.facts,
+          deadlines: saved.deadlines,
+        }
+        checklistRef.current = saved.checklist
+        setChecklist(saved.checklist)
+        setDone(saved.done)
+        setResponseBoth(saved.program)
+        if (config.demo && saved.example) {
+          const recording = await loadRecording(saved.example)
+          transportRef.current = createDemoTransport(recording)
+          setSuggestions(recording.asks.map((ask) => ask.question))
+        } else {
+          transportRef.current = liveTransport
+        }
+        setReady(true)
+        return
+      }
+      if (navState?.example) {
+        const recording = await loadRecording(navState.example)
+        if (cancelled) return
+        const extract = recording.extract
+        const language = navState.language ?? extract.language
+        const record: LetterRecord = {
+          id: id ?? '',
+          createdAt: Date.now(),
+          sender: extract.sender,
+          kind: extract.kind,
+          language,
+          facts: extract.facts,
+          deadlines: extract.deadlines,
+          program: '',
+          checklist: {},
+          done: false,
+          example: navState.example,
+        }
+        const transport = createDemoTransport(recording)
+        transportRef.current = transport
+        extractRef.current = extract
+        setLetterBoth(record)
+        setSuggestions(recording.asks.map((ask) => ask.question))
+        setReady(true)
+        await runScreens(record, extract, transport)
+        return
+      }
+      if (navState?.extract) {
+        const extract = navState.extract
+        const language = navState.language ?? extract.language
+        const record: LetterRecord = {
+          id: id ?? '',
+          createdAt: Date.now(),
+          sender: extract.sender,
+          kind: extract.kind,
+          language,
+          facts: extract.facts,
+          deadlines: extract.deadlines,
+          program: '',
+          checklist: {},
+          done: false,
+        }
+        transportRef.current = liveTransport
+        extractRef.current = extract
+        setLetterBoth(record)
+        setReady(true)
+        await runScreens(record, extract, liveTransport)
+        return
+      }
+      navigate('/', { replace: true })
+    }
+    void init().catch(() => {
+      if (!cancelled)
+        setStatus({
+          kind: 'error',
+          message: t(letterRef.current?.language ?? 'en', 'errorGeneric'),
+        })
+    })
+    return () => {
+      cancelled = true
+      stopSpeech()
+    }
+  }, [id])
+
+  const screens = (parseResult?.root?.props.screens ?? []) as {
+    typeName: string
+    statementId?: string
+    componentId?: string
+    props: Record<string, unknown>
+  }[]
+  const count = screens.length
+  const currentScreen = screens[currentIndex]
+
+  // Stop speech and reset highlight whenever the reader navigates.
+  useEffect(() => {
+    stopSpeech()
+    setSpeaking(false)
+    setActiveLineId(null)
+  }, [currentIndex])
+
+  // Keyboard left/right turns the page, unless typing or an overlay is open.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (overlay) return
+      const target = event.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (event.key === 'ArrowRight') setIndexBoth(Math.min(indexRef.current + 1, count - 1))
+      if (event.key === 'ArrowLeft') setIndexBoth(Math.max(indexRef.current - 1, 0))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [count, overlay, setIndexBoth])
+
+  const toggleChecklist = useCallback(
+    (name: string, index: number) => {
+      const current = checklistRef.current
+      const items = [...(current[name] ?? [])]
+      items[index] = !items[index]
+      const next = { ...current, [name]: items }
+      checklistRef.current = next
+      setChecklist(next)
+      persist({ checklist: next })
+    },
+    [persist],
+  )
+
+  const ask = useCallback(
+    async (question: string) => {
+      const transport = transportRef.current
+      const extract = extractRef.current
+      const record = letterRef.current
+      if (!transport || !extract || !record || streamingRef.current) return
+      stopSpeech()
+      setSpeaking(false)
+      setStatus({ kind: 'writing' })
+      setStreamingBoth(true)
+      let answer = ''
+      await transport.ask(
+        { question, program: responseRef.current, facts: extract.facts, language: record.language },
+        (delta) => {
+          answer += delta
+        },
+      )
+      const merged = appendAnswerScreens(responseRef.current, answer, indexRef.current)
+      setResponseBoth(merged)
+      const final = await checkAndRepair(merged, extract.facts, record.language, transport)
+      setResponseBoth(final)
+      persist({ program: final })
+      setStreamingBoth(false)
+      setIndexBoth(indexRef.current + 1)
+      setStatus(null)
+    },
+    [checkAndRepair, persist, setIndexBoth, setResponseBoth, setStreamingBoth],
+  )
+
+  const readAloud = useCallback(() => {
+    if (speaking) {
+      stopSpeech()
+      setSpeaking(false)
+      setActiveLineId(null)
+      return
+    }
+    const record = letterRef.current
+    if (!record || !currentScreen) return
+    const lines: SpeechLine[] = []
+    const title = currentScreen.props.title
+    if (typeof title === 'string' && title) lines.push({ id: '__title', text: title })
+    const nodes = (currentScreen.props.lines ?? []) as {
+      typeName: string
+      statementId?: string
+      componentId?: string
+      props: Record<string, unknown>
+    }[]
+    for (const node of nodes) {
+      const lineId = node.statementId ?? node.componentId ?? ''
+      if (node.typeName === 'Line' && typeof node.props.text === 'string') {
+        lines.push({ id: lineId, text: node.props.text })
+      } else if (node.typeName === 'Fact') {
+        const label = typeof node.props.label === 'string' ? node.props.label : ''
+        const raw = typeof node.props.value === 'string' ? node.props.value : ''
+        const value = node.props.kind === 'date' ? formatDate(raw, record.language) : raw
+        lines.push({ id: lineId, text: `${label}. ${value}` })
+      }
+    }
+    if (lines.length === 0) return
+    setSpeaking(true)
+    speakLines(lines, record.language, setActiveLineId, () => {
+      setSpeaking(false)
+      setActiveLineId(null)
+    })
+  }, [speaking, currentScreen])
+
+  const handleAction = useCallback(
+    (event: LibraryActionEvent<typeof library>) => {
+      const e = event as {
+        type: string
+        params: Record<string, unknown>
+        humanFriendlyMessage?: string
+      }
+      const record = letterRef.current
+      const language = record?.language ?? 'en'
+      const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+      switch (e.type) {
+        case 'Call':
+          window.location.assign(`tel:${text(e.params.phone).replace(/[^\d+]/g, '')}`)
+          break
+        case 'Pay': {
+          const extract = extractRef.current
+          const pay: PayDetails = {
+            amount: text(e.params.amount) || primaryAmount(extract?.facts ?? []) || '',
+            reference: text(e.params.reference) || undefined,
+            iban: text(e.params.iban) || undefined,
+            due:
+              text(e.params.due) ||
+              primaryDate(extract?.facts ?? [], extract?.deadlines ?? []) ||
+              undefined,
+            url: text(e.params.url) || undefined,
+          }
+          setOverlay({ type: 'pay', pay })
+          break
+        }
+        case 'Remind': {
+          const date = text(e.params.date)
+          const title = text(e.params.title)
+          const ics = buildICS(date, title, `plain-screens-${id ?? 'letter'}`)
+          const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
+          const anchor = document.createElement('a')
+          anchor.href = url
+          anchor.download = `${title || 'reminder'}.ics`
+          anchor.click()
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
+          setStatus({ kind: 'info', message: t(language, 'calendarSaved') })
+          break
+        }
+        case 'AskHelper':
+          setOverlay({ type: 'helper', summary: text(e.params.summary) })
+          break
+        case 'Done':
+          setDone(true)
+          persist({ done: true })
+          break
+        case 'continue_conversation':
+          void ask(text(e.params.message) || e.humanFriendlyMessage || '')
+          break
+        case 'open_url':
+          window.open(text(e.params.url), '_blank', 'noopener')
+          break
+      }
+    },
+    [ask, id, persist],
+  )
+
+  const notUnderstand = useCallback(() => {
+    const title = typeof currentScreen?.props.title === 'string' ? currentScreen.props.title : ''
+    void ask(`I do not understand the screen "${title}". Write it again, even simpler.`)
+  }, [ask, currentScreen])
+
+  const touchX = useRef<number | null>(null)
+  const onTouchStart = (event: React.TouchEvent): void => {
+    touchX.current = event.touches[0]?.clientX ?? null
+  }
+  const onTouchEnd = (event: React.TouchEvent): void => {
+    if (touchX.current === null) return
+    const end = event.changedTouches[0]?.clientX ?? touchX.current
+    const delta = end - touchX.current
+    touchX.current = null
+    if (Math.abs(delta) < 60) return
+    if (delta < 0) setIndexBoth(Math.min(indexRef.current + 1, count - 1))
+    else setIndexBoth(Math.max(indexRef.current - 1, 0))
+  }
+
+  if (!ready || !letter) {
+    return (
+      <div className="ps-page">
+        <p className="ps-status">
+          <span className="ps-spinner" />
+          {t(letter?.language ?? 'en', 'loading')}
+        </p>
+      </div>
+    )
+  }
+
+  const language = letter.language
+  const dir = language === 'ar' ? 'rtl' : 'ltr'
+  const statusMessage =
+    status?.kind === 'writing'
+      ? t(language, 'writing')
+      : status?.kind === 'fixing'
+        ? t(language, 'fixing')
+        : (status?.message ?? '')
+
+  return (
+    <LetterContext.Provider
+      value={{ language, currentIndex, checklist, toggleChecklist, activeLineId, isStreaming }}
+    >
+      <div className="ps-letter" lang={language} dir={dir}>
+        <div className="ps-letter-top">
+          <button
+            type="button"
+            className="ps-link"
+            onClick={() => navigate('/')}
+            style={{ textDecoration: 'none' }}
+          >
+            <Icon name="home" />
+            <span className="ps-visually-hidden">{t(language, 'myLetters')}</span>
+          </button>
+          <span className="ps-letter-sender">{letter.sender}</span>
+          <button
+            type="button"
+            className="ps-pager-read"
+            data-speaking={speaking}
+            onClick={readAloud}
+            style={{ borderColor: 'var(--ink)', color: 'var(--ink)' }}
+          >
+            <Icon name={speaking ? 'stop' : 'speaker'} />
+            {speaking ? t(language, 'stopReading') : t(language, 'readAloud')}
+          </button>
+        </div>
+
+        {statusMessage ? (
+          <div className="ps-status" data-repair={status?.kind === 'repaired'} aria-live="polite">
+            {status?.kind === 'writing' || status?.kind === 'fixing' ? (
+              <span className="ps-spinner" />
+            ) : null}
+            {statusMessage}
+          </div>
+        ) : null}
+
+        <div className="ps-screen-scroll" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          {done ? (
+            <div className="ps-done-banner">
+              <Icon name="check" />
+              {t(language, 'doneText')}
+            </div>
+          ) : null}
+          <div className="ps-screen-stage" aria-busy={isStreaming}>
+            <Renderer
+              response={response}
+              library={library}
+              isStreaming={isStreaming}
+              onAction={handleAction}
+              onParseResult={setParseResult}
+            />
+          </div>
+          <div style={{ maxWidth: 880, margin: '24px auto 0' }}>
+            <button
+              type="button"
+              className="ps-btn-secondary ps-tap"
+              onClick={notUnderstand}
+              disabled={isStreaming}
+            >
+              <Icon name="question" />
+              {t(language, 'notUnderstand')}
+            </button>
+          </div>
+          {/* Below the screen, not pinned over it: on a phone the screen keeps the whole view. */}
+          <AskBar
+            language={language}
+            onAsk={(question) => void ask(question)}
+            suggestions={suggestions.length > 0 ? suggestions : undefined}
+            disabled={isStreaming}
+          />
+        </div>
+
+        <nav className="ps-pager" aria-label={t(language, 'askAbout')}>
+          <button
+            type="button"
+            className="ps-pager-btn"
+            onClick={() => setIndexBoth(Math.max(currentIndex - 1, 0))}
+            disabled={currentIndex === 0}
+          >
+            <Icon name="arrow-left" />
+            {t(language, 'back')}
+          </button>
+          <span className="ps-pager-count" aria-live="polite">
+            {t(language, 'pageOf', { i: currentIndex + 1, n: Math.max(count, 1) })}
+          </span>
+          <button
+            type="button"
+            className="ps-pager-btn"
+            onClick={() => setIndexBoth(Math.min(currentIndex + 1, count - 1))}
+            disabled={currentIndex >= count - 1}
+          >
+            {t(language, 'next')}
+            <Icon name="arrow-right" />
+          </button>
+        </nav>
+
+        {overlay?.type === 'pay' ? (
+          <PayOverlay pay={overlay.pay} language={language} onClose={() => setOverlay(null)} />
+        ) : null}
+        {overlay?.type === 'helper' ? (
+          <HelperOverlay
+            summary={overlay.summary}
+            language={language}
+            onClose={() => setOverlay(null)}
+          />
+        ) : null}
+      </div>
+    </LetterContext.Provider>
+  )
+}

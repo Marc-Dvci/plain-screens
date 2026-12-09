@@ -1,0 +1,80 @@
+import { createParser } from '@openuidev/lang-core'
+import { EXAMPLE_PROGRAMS } from '@shared/prompts'
+import { describe, expect, it } from 'vitest'
+import { library } from '../library'
+import { appendAnswerScreens, mergeRepair, repairMessage } from './pipeline'
+
+const parser = createParser(library.toJSONSchema(), 'Screens')
+
+function screenTitles(program: string): string[] {
+  const root = parser.parse(program).root
+  const screens = (root?.props.screens ?? []) as { props: { title?: string } }[]
+  return screens.map((s) => s.props.title ?? '')
+}
+
+describe('mergeRepair', () => {
+  it('replaces only the changed statement and stays parseable', () => {
+    const merged = mergeRepair(EXAMPLE_PROGRAMS.energy, 'l3 = Line("Pay 84 euros today.")')
+    expect(merged).toContain('Pay 84 euros today.')
+    expect(merged).not.toContain('Pay 84 euros now.')
+    expect(parser.parse(merged).meta.errors).toEqual([])
+    expect(screenTitles(merged)).toHaveLength(3)
+  })
+})
+
+describe('appendAnswerScreens', () => {
+  const answer = `root = Screens([a1])
+a1 = Screen(Picture("question"), "You asked", [al1])
+al1 = Line("Here is the answer.")`
+
+  it('inserts the answer after the current screen', () => {
+    const merged = appendAnswerScreens(EXAMPLE_PROGRAMS.energy, answer, 0)
+    expect(parser.parse(merged).meta.errors).toEqual([])
+    expect(screenTitles(merged)).toEqual([
+      'Pay your energy bill',
+      'You asked',
+      'Need help?',
+      'What to do',
+    ])
+  })
+
+  it('appends at the end when the current screen is the last', () => {
+    const merged = appendAnswerScreens(EXAMPLE_PROGRAMS.energy, answer, 2)
+    expect(screenTitles(merged)).toHaveLength(4)
+    expect(screenTitles(merged)[3]).toBe('You asked')
+  })
+
+  it('renames colliding statement names so the program stays valid', () => {
+    const colliding = `root = Screens([a1])
+a1 = Screen(Picture("question"), "You asked", [l1])
+l1 = Line("An answer line.")`
+    const merged = appendAnswerScreens(EXAMPLE_PROGRAMS.energy, colliding, 1)
+    const result = parser.parse(merged)
+    expect(result.meta.errors).toEqual([])
+    expect(screenTitles(merged)).toHaveLength(4)
+    // The original first line is untouched.
+    expect(merged).toContain('Northfield Energy sent you this bill.')
+    expect(merged).toContain('An answer line.')
+  })
+})
+
+describe('repairMessage', () => {
+  const v = (code: string, id: string) => ({ code, statementId: id, message: '' }) as never
+  it('counts the sentences made shorter', () => {
+    const before = [v('line-too-long', 'l1'), v('line-too-long', 'l2')]
+    const after = [v('line-too-long', 'l2')]
+    expect(repairMessage(before, after, 'en')).toBe('1 sentence was made shorter')
+  })
+  it('uses the plural form', () => {
+    const before = [v('line-too-long', 'l1'), v('line-too-long', 'l2'), v('line-too-long', 'l3')]
+    expect(repairMessage(before, [], 'en')).toBe('3 sentences were made shorter')
+  })
+  it('reports fixed numbers', () => {
+    const before = [v('number-not-in-letter', 'f1')]
+    expect(repairMessage(before, [], 'en')).toBe('1 number was fixed to match the letter')
+  })
+  it('returns null when nothing was fixed', () => {
+    const before = [v('line-too-long', 'l1')]
+    expect(repairMessage(before, before, 'en')).toBeNull()
+  })
+})

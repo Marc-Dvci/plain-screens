@@ -1,0 +1,90 @@
+import {
+  createParser,
+  isElementNode,
+  jsonToOpenUI,
+  mergeStatements,
+  type ElementNode,
+} from '@openuidev/lang-core'
+import { t } from '@shared/i18n'
+import type { Language, Violation } from '@shared/types'
+import { library } from '../library'
+
+/** Merge a repair patch (only the changed statements) into the program. */
+export function mergeRepair(program: string, patch: string): string {
+  return mergeStatements(program, patch, 'root')
+}
+
+const parser = createParser(library.toJSONSchema(), 'Screens')
+
+function renameStatements(node: ElementNode, prefix: string): void {
+  if (node.statementId) {
+    node.statementId = `${prefix}_${node.statementId}`
+    node.componentId = node.statementId
+  }
+  for (const value of Object.values(node.props)) {
+    if (isElementNode(value)) renameStatements(value, prefix)
+    else if (Array.isArray(value)) {
+      for (const item of value) if (isElementNode(item)) renameStatements(item, prefix)
+    }
+  }
+}
+
+/**
+ * Append the screens of an answer after the current one. Both programs are
+ * parsed, the answer's screens are spliced into the main tree with fresh
+ * statement names, and the tree is serialised back to OpenUI Lang.
+ */
+export function appendAnswerScreens(
+  mainText: string,
+  answerText: string,
+  afterIndex: number,
+): string {
+  const main = parser.parse(mainText).root
+  const answer = parser.parse(answerText).root
+  if (!main || !answer || main.typeName !== 'Screens' || answer.typeName !== 'Screens') {
+    return mainText
+  }
+  const mainScreens = Array.isArray(main.props.screens) ? (main.props.screens as ElementNode[]) : []
+  const answerScreens = Array.isArray(answer.props.screens)
+    ? (answer.props.screens as ElementNode[])
+    : []
+  if (answerScreens.length === 0) return mainText
+
+  const prefix = `q${Date.now().toString(36)}`
+  answerScreens.forEach((node, index) => renameStatements(node, `${prefix}_${index}`))
+  const at = Math.min(Math.max(afterIndex + 1, 0), mainScreens.length)
+  mainScreens.splice(at, 0, ...answerScreens)
+  main.props.screens = mainScreens
+  return jsonToOpenUI(main, library)
+}
+
+/** A plain sentence about what the repair fixed, e.g. "2 sentences were made shorter". */
+export function repairMessage(
+  before: Violation[],
+  after: Violation[],
+  language: Language,
+): string | null {
+  const fixed = before.filter(
+    (b) => !after.some((a) => a.code === b.code && a.statementId === b.statementId),
+  )
+  if (fixed.length === 0) return null
+  const sentences = fixed.filter((v) => v.code === 'line-too-long').length
+  const titles = fixed.filter((v) => v.code === 'title-too-long').length
+  const numbers = fixed.filter(
+    (v) => v.code === 'number-not-in-letter' || v.code === 'date-format',
+  ).length
+  if (sentences > 0) {
+    return sentences === 1
+      ? t(language, 'fixedSentencesOne')
+      : t(language, 'fixedSentences', { n: sentences })
+  }
+  if (titles > 0) {
+    return titles === 1 ? t(language, 'fixedTitlesOne') : t(language, 'fixedTitles', { n: titles })
+  }
+  if (numbers > 0) {
+    return numbers === 1
+      ? t(language, 'fixedNumbersOne')
+      : t(language, 'fixedNumbers', { n: numbers })
+  }
+  return t(language, 'fixedGeneral')
+}
