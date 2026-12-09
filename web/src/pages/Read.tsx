@@ -77,6 +77,7 @@ export function Read({
     const id = newLetterId()
     if (demo) {
       if (example) {
+        window.scrollTo({ top: 0 })
         navigate(`/letter/${id}`, { state: { example, language } })
       } else {
         setError(t(language, 'demoNotice'))
@@ -92,6 +93,7 @@ export function Read({
           : { text: preview.text, language },
       )
       onLanguage(language)
+      window.scrollTo({ top: 0 })
       navigate(`/letter/${id}`, { state: { extract, language } })
     } catch {
       setError(t(language, 'errorGeneric'))

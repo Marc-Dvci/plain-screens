@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useDefaultLanguage } from './lib/useLanguage'
 import { Home } from './pages/Home'
@@ -9,7 +9,7 @@ import { Read } from './pages/Read'
 /** A new page starts at its top: "Make it simple" sits low on the Read page, the first screen must not. */
 function ScrollToTop(): null {
   const { pathname } = useLocation()
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
   return null
