@@ -1,0 +1,1261 @@
+{
+ "name": "brookside",
+ "extract": {
+  "text": "Brookside Parking Services\nPENALTY CHARGE NOTICE\nBrookside Parking Services Ltd.\nPO Box 4471, Brookside BK2 9LM\nEnquiries: 0300 555 0199\nwww.brookside-parking.example\nPenalty Charge Notice (PCN) number:\n88421376\nDate of issue: 1 December 2026\nVehicle registration: AB12 CDE\nLocation: Brookside High Street car park\nPENALTY CHARGE NOTICE — PLEASE PAY OR APPEAL\nThis penalty charge notice has been issued because the vehicle shown above was parked in contravention of the parking restrictions in place at the location and time stated. The contravention was recorded by an approved device. You must either pay the penalty charge or make a formal representation (appeal) within 28 days of the date of issue of this notice.\n30 euros\nDiscounted amount if paid within 14 days\nby 15 December 2026\n60 euros\nFull penalty charge\nafter 15 December 2026\nIf you pay the discounted amount of 30 euros within 14 days of the date of issue (that is, by 15 December 2026), the case will be closed and no further action will be taken. If you do not pay within 14 days, the full penalty charge of 60 euros becomes payable. You can pay online at www.brookside-parking.example/pay using the PCN number, or by telephone on 0300 555 0199. Please quote PCN number 88421376 and the vehicle registration when you pay.\nPCN number\n88421376\nDate of issue\n1 December 2026\nDiscount deadline (14 days)\n15 December 2026 — pay 30 euros\nFull amount\n60 euros\nPay by phone\n0300 555 0199\nHow to appeal: if you believe this notice should not have been issued, you may make a formal representation in writing to Brookside Parking Services, PO Box 4471, Brookside BK2 9LM, or online at www.brookside-parking.example/appeal, within 28 days. Do not pay if you intend to appeal; paying closes the case. We will consider your representation and write to you with our decision.\nIf you do not pay or appeal within 28 days, a Notice to Owner may be sent to the registered keeper, and the charge may increase by 50 percent. Failure to pay may result in the debt being registered at the Traffic Enforcement Centre and passed to enforcement agents, which adds further costs. Brookside Parking Services Ltd. processes personal data in accordance with data protection law. Images recorded by the approved device are retained as evidence. This notice is issued under the relevant traffic management legislation. Please keep this notice for your records and quote the PCN number 88421376 in all correspondence. Telephone lines are open Monday to Friday, 9am to 5pm.",
+  "language": "en",
+  "sender": "Brookside Parking Services Ltd.",
+  "kind": "fine",
+  "facts": [
+   {
+    "kind": "reference",
+    "value": "88421376",
+    "label": "Penalty Charge Notice (PCN) number"
+   },
+   {
+    "kind": "date",
+    "value": "2026-12-01",
+    "label": "Date of issue"
+   },
+   {
+    "kind": "reference",
+    "value": "AB12 CDE",
+    "label": "Vehicle registration"
+   },
+   {
+    "kind": "place",
+    "value": "Brookside High Street car park",
+    "label": "Location of the contravention"
+   },
+   {
+    "kind": "amount",
+    "value": "30 euros",
+    "label": "Discounted amount if paid within 14 days"
+   },
+   {
+    "kind": "date",
+    "value": "2026-12-15",
+    "label": "Pay 30 euros by this day"
+   },
+   {
+    "kind": "reference",
+    "value": "14 days",
+    "label": "Discount period"
+   },
+   {
+    "kind": "amount",
+    "value": "60 euros",
+    "label": "Full penalty charge after 15 December 2026"
+   },
+   {
+    "kind": "phone",
+    "value": "0300 555 0199",
+    "label": "Enquiries / pay by phone"
+   },
+   {
+    "kind": "reference",
+    "value": "28 days",
+    "label": "Time to make an appeal"
+   },
+   {
+    "kind": "place",
+    "value": "PO Box 4471, Brookside BK2 9LM",
+    "label": "Appeal address"
+   }
+  ],
+  "deadlines": [
+   {
+    "date": "2026-12-15",
+    "label": "Pay the discounted 30 euros by this day"
+   }
+  ]
+ },
+ "screens": [
+  {
+   "t": 798,
+   "delta": "root"
+  },
+  {
+   "t": 821,
+   "delta": " = Screens(["
+  },
+  {
+   "t": 869,
+   "delta": "s1, s"
+  },
+  {
+   "t": 869,
+   "delta": "2, s3"
+  },
+  {
+   "t": 895,
+   "delta": ", s4])"
+  },
+  {
+   "t": 923,
+   "delta": "\ns1 ="
+  },
+  {
+   "t": 971,
+   "delta": " Screen(Picture(\""
+  },
+  {
+   "t": 971,
+   "delta": "car"
+  },
+  {
+   "t": 1027,
+   "delta": "\"), \"Parking"
+  },
+  {
+   "t": 1027,
+   "delta": " fine"
+  },
+  {
+   "t": 1078,
+   "delta": " letter"
+  },
+  {
+   "t": 1078,
+   "delta": "\", ["
+  },
+  {
+   "t": 1103,
+   "delta": "l1,"
+  },
+  {
+   "t": 1129,
+   "delta": " f1, f"
+  },
+  {
+   "t": 1174,
+   "delta": "2], [],"
+  },
+  {
+   "t": 1174,
+   "delta": " \"warning"
+  },
+  {
+   "t": 1199,
+   "delta": "\")\nl1"
+  },
+  {
+   "t": 1260,
+   "delta": " = Line(\""
+  },
+  {
+   "t": 1260,
+   "delta": "Bro"
+  },
+  {
+   "t": 1291,
+   "delta": "okside"
+  },
+  {
+   "t": 1350,
+   "delta": " Parking Services sent this"
+  },
+  {
+   "t": 1378,
+   "delta": " letter.\", Picture"
+  },
+  {
+   "t": 1412,
+   "delta": "(\"letter"
+  },
+  {
+   "t": 1412,
+   "delta": "\"))\nf"
+  },
+  {
+   "t": 1444,
+   "delta": "1 ="
+  },
+  {
+   "t": 1501,
+   "delta": " Fact(\"reference\","
+  },
+  {
+   "t": 1501,
+   "delta": " \"884"
+  },
+  {
+   "t": 1562,
+   "delta": "2137"
+  },
+  {
+   "t": 1562,
+   "delta": "6\", \"Pen"
+  },
+  {
+   "t": 1623,
+   "delta": "alty Charge"
+  },
+  {
+   "t": 1623,
+   "delta": " Notice number\")\n"
+  },
+  {
+   "t": 1682,
+   "delta": "f2 = Fact"
+  },
+  {
+   "t": 1682,
+   "delta": "(\"date\", \""
+  },
+  {
+   "t": 1744,
+   "delta": "2026"
+  },
+  {
+   "t": 1744,
+   "delta": "-12-"
+  },
+  {
+   "t": 1778,
+   "delta": "01\", \""
+  },
+  {
+   "t": 1840,
+   "delta": "Date of issue\")"
+  },
+  {
+   "t": 1840,
+   "delta": "\ns2"
+  },
+  {
+   "t": 1900,
+   "delta": " = Screen(Picture"
+  },
+  {
+   "t": 1900,
+   "delta": "(\"pay\"), \""
+  },
+  {
+   "t": 1938,
+   "delta": "Pay "
+  },
+  {
+   "t": 2119,
+   "delta": "30 euros now"
+  },
+  {
+   "t": 2119,
+   "delta": "\", [l2"
+  },
+  {
+   "t": 2119,
+   "delta": ", f"
+  },
+  {
+   "t": 2119,
+   "delta": "3, f4"
+  },
+  {
+   "t": 2119,
+   "delta": "], [b1"
+  },
+  {
+   "t": 2119,
+   "delta": "], \"todo"
+  },
+  {
+   "t": 2172,
+   "delta": "\")\nl"
+  },
+  {
+   "t": 2172,
+   "delta": "2 = Line"
+  },
+  {
+   "t": 2236,
+   "delta": "(\"You can pay"
+  },
+  {
+   "t": 2236,
+   "delta": " a"
+  },
+  {
+   "t": 2264,
+   "delta": " lower"
+  },
+  {
+   "t": 2325,
+   "delta": " amount if you pay"
+  },
+  {
+   "t": 2325,
+   "delta": " soon"
+  },
+  {
+   "t": 2377,
+   "delta": ".\", Picture(\""
+  },
+  {
+   "t": 2377,
+   "delta": "clock\"))\nf"
+  },
+  {
+   "t": 2433,
+   "delta": "3 = Fact(\""
+  },
+  {
+   "t": 2433,
+   "delta": "amount\", \"3"
+  },
+  {
+   "t": 2486,
+   "delta": "0 euros\", \""
+  },
+  {
+   "t": 2515,
+   "delta": "Discounted amount\")"
+  },
+  {
+   "t": 2515,
+   "delta": "\nf4"
+  },
+  {
+   "t": 2573,
+   "delta": " = Fact(\""
+  },
+  {
+   "t": 2573,
+   "delta": "date\", \"2"
+  },
+  {
+   "t": 2609,
+   "delta": "026-"
+  },
+  {
+   "t": 2633,
+   "delta": "12-1"
+  },
+  {
+   "t": 2691,
+   "delta": "5\", \"Pay"
+  },
+  {
+   "t": 2721,
+   "delta": " by this day\")"
+  },
+  {
+   "t": 2721,
+   "delta": "\nb1 ="
+  },
+  {
+   "t": 2771,
+   "delta": " BigButton(\"Pay"
+  },
+  {
+   "t": 2771,
+   "delta": " 30 euros"
+  },
+  {
+   "t": 2797,
+   "delta": "\", @Pay"
+  },
+  {
+   "t": 2851,
+   "delta": "(\"30 euros"
+  },
+  {
+   "t": 2851,
+   "delta": "\", \"88"
+  },
+  {
+   "t": 2875,
+   "delta": "4213"
+  },
+  {
+   "t": 2933,
+   "delta": "76\", \"\","
+  },
+  {
+   "t": 2933,
+   "delta": " \"https://www"
+  },
+  {
+   "t": 2987,
+   "delta": ".brookside"
+  },
+  {
+   "t": 3015,
+   "delta": "-parking.example"
+  },
+  {
+   "t": 3015,
+   "delta": "/pay\", \"2"
+  },
+  {
+   "t": 3041,
+   "delta": "026-"
+  },
+  {
+   "t": 3095,
+   "delta": "12-1"
+  },
+  {
+   "t": 3095,
+   "delta": "5\"), Picture"
+  },
+  {
+   "t": 3146,
+   "delta": "(\"pay\"), \""
+  },
+  {
+   "t": 3146,
+   "delta": "primary\")\ns"
+  },
+  {
+   "t": 3195,
+   "delta": "3 = Screen(P"
+  },
+  {
+   "t": 3195,
+   "delta": "icture(\"money"
+  },
+  {
+   "t": 3247,
+   "delta": "\"), \"If"
+  },
+  {
+   "t": 3247,
+   "delta": " you wait"
+  },
+  {
+   "t": 3298,
+   "delta": " too long\", ["
+  },
+  {
+   "t": 3299,
+   "delta": "l3, f"
+  },
+  {
+   "t": 3326,
+   "delta": "5], [b"
+  },
+  {
+   "t": 3374,
+   "delta": "2], \"info"
+  },
+  {
+   "t": 3374,
+   "delta": "\")\nl3"
+  },
+  {
+   "t": 3426,
+   "delta": " = Line(\""
+  },
+  {
+   "t": 3426,
+   "delta": "After"
+  },
+  {
+   "t": 3454,
+   "delta": " 15 December"
+  },
+  {
+   "t": 3504,
+   "delta": " 202"
+  },
+  {
+   "t": 3504,
+   "delta": "6 the"
+  },
+  {
+   "t": 3532,
+   "delta": " cost"
+  },
+  {
+   "t": 3556,
+   "delta": " goes"
+  },
+  {
+   "t": 3606,
+   "delta": " up.\", Picture(\""
+  },
+  {
+   "t": 3632,
+   "delta": "calendar\"))\nf"
+  },
+  {
+   "t": 3632,
+   "delta": "5 = Fact(\""
+  },
+  {
+   "t": 3686,
+   "delta": "amount\", \"6"
+  },
+  {
+   "t": 3686,
+   "delta": "0 euros\", \""
+  },
+  {
+   "t": 3736,
+   "delta": "Full penalty"
+  },
+  {
+   "t": 3736,
+   "delta": " charge"
+  },
+  {
+   "t": 3788,
+   "delta": "\")\nb"
+  },
+  {
+   "t": 3788,
+   "delta": "2 = Big"
+  },
+  {
+   "t": 3838,
+   "delta": "Button(\"Call"
+  },
+  {
+   "t": 3838,
+   "delta": " to"
+  },
+  {
+   "t": 3864,
+   "delta": " pay\", @Call"
+  },
+  {
+   "t": 3914,
+   "delta": "(\"030"
+  },
+  {
+   "t": 3914,
+   "delta": "0 55"
+  },
+  {
+   "t": 3940,
+   "delta": "5 01"
+  },
+  {
+   "t": 3968,
+   "delta": "99\", \""
+  },
+  {
+   "t": 4022,
+   "delta": "Brookside Parking"
+  },
+  {
+   "t": 4044,
+   "delta": " Services\"), Picture(\""
+  },
+  {
+   "t": 4074,
+   "delta": "phone\"))\ns"
+  },
+  {
+   "t": 4074,
+   "delta": "4 = Screen"
+  },
+  {
+   "t": 4126,
+   "delta": "(Picture(\"done"
+  },
+  {
+   "t": 4126,
+   "delta": "\"), \"What to"
+  },
+  {
+   "t": 4177,
+   "delta": " do\", [c"
+  },
+  {
+   "t": 4177,
+   "delta": "1, l"
+  },
+  {
+   "t": 4198,
+   "delta": "4, l"
+  },
+  {
+   "t": 4248,
+   "delta": "5], [b"
+  },
+  {
+   "t": 4248,
+   "delta": "3, b4"
+  },
+  {
+   "t": 4274,
+   "delta": "], \"todo\")"
+  },
+  {
+   "t": 4325,
+   "delta": "\nc1 ="
+  },
+  {
+   "t": 4325,
+   "delta": " Choice(\"Do you"
+  },
+  {
+   "t": 4379,
+   "delta": " want to appeal?\","
+  },
+  {
+   "t": 4405,
+   "delta": " [\"Yes"
+  },
+  {
+   "t": 4405,
+   "delta": ", I want"
+  },
+  {
+   "t": 4675,
+   "delta": " to appeal\", \""
+  },
+  {
+   "t": 4675,
+   "delta": "No, I will"
+  },
+  {
+   "t": 4675,
+   "delta": " pay\"])"
+  },
+  {
+   "t": 4675,
+   "delta": "\nl4"
+  },
+  {
+   "t": 4675,
+   "delta": " = Line"
+  },
+  {
+   "t": 4678,
+   "delta": "(\"Appe"
+  },
+  {
+   "t": 4678,
+   "delta": "al within"
+  },
+  {
+   "t": 4678,
+   "delta": " 28 days"
+  },
+  {
+   "t": 4678,
+   "delta": ". Do not pay"
+  },
+  {
+   "t": 4678,
+   "delta": " yet"
+  },
+  {
+   "t": 4702,
+   "delta": ".\", Picture"
+  },
+  {
+   "t": 4755,
+   "delta": "(\"write"
+  },
+  {
+   "t": 4755,
+   "delta": "\"))\nl5"
+  },
+  {
+   "t": 4809,
+   "delta": " = Line(\"Send"
+  },
+  {
+   "t": 4809,
+   "delta": " your"
+  },
+  {
+   "t": 4859,
+   "delta": " appeal to PO"
+  },
+  {
+   "t": 4859,
+   "delta": " Box 44"
+  },
+  {
+   "t": 4883,
+   "delta": "71, Brook"
+  },
+  {
+   "t": 4937,
+   "delta": "side BK2 "
+  },
+  {
+   "t": 4961,
+   "delta": "9LM.\", Picture"
+  },
+  {
+   "t": 4961,
+   "delta": "(\"post"
+  },
+  {
+   "t": 4987,
+   "delta": "\"))\nb"
+  },
+  {
+   "t": 5015,
+   "delta": "3 ="
+  },
+  {
+   "t": 5065,
+   "delta": " BigButton(\"Ask"
+  },
+  {
+   "t": 5065,
+   "delta": " a"
+  },
+  {
+   "t": 5124,
+   "delta": " helper\", @"
+  },
+  {
+   "t": 5124,
+   "delta": "AskHelper(\"I"
+  },
+  {
+   "t": 5176,
+   "delta": " have a parking"
+  },
+  {
+   "t": 5199,
+   "delta": " fine. I need"
+  },
+  {
+   "t": 5199,
+   "delta": " help"
+  },
+  {
+   "t": 5223,
+   "delta": " paying"
+  },
+  {
+   "t": 5279,
+   "delta": " or appealing.\"), Picture"
+  },
+  {
+   "t": 5308,
+   "delta": "(\"person\"))\n"
+  },
+  {
+   "t": 5364,
+   "delta": "b4 = Big"
+  },
+  {
+   "t": 5364,
+   "delta": "Button(\""
+  },
+  {
+   "t": 5396,
+   "delta": "I am done\","
+  },
+  {
+   "t": 5396,
+   "delta": " @Done(),"
+  },
+  {
+   "t": 5448,
+   "delta": " Picture(\"done\"),"
+  },
+  {
+   "t": 5468,
+   "delta": " \"secondary\")"
+  }
+ ],
+ "violations": [
+  {
+   "code": "all-caps",
+   "statementId": "l5",
+   "message": "Do not write words in all capitals: PO, BK2, 9LM."
+  }
+ ],
+ "repairs": [
+  {
+   "violations": [
+    {
+     "code": "all-caps",
+     "statementId": "l5",
+     "message": "Do not write words in all capitals: PO, BK2, 9LM."
+    }
+   ],
+   "chunks": [
+    {
+     "t": 940,
+     "delta": "l"
+    },
+    {
+     "t": 974,
+     "delta": "5 = Line"
+    },
+    {
+     "t": 984,
+     "delta": "(\"Send"
+    },
+    {
+     "t": 1032,
+     "delta": " your appeal to P"
+    },
+    {
+     "t": 1032,
+     "delta": " O"
+    },
+    {
+     "t": 1081,
+     "delta": " Box 44"
+    },
+    {
+     "t": 1081,
+     "delta": "71, Brook"
+    },
+    {
+     "t": 1104,
+     "delta": "side B K"
+    },
+    {
+     "t": 1152,
+     "delta": " 2 9"
+    },
+    {
+     "t": 1152,
+     "delta": " L M.\","
+    },
+    {
+     "t": 1176,
+     "delta": " Picture(\""
+    },
+    {
+     "t": 1221,
+     "delta": "post\"))"
+    }
+   ]
+  },
+  {
+   "violations": [
+    {
+     "code": "abbreviation",
+     "statementId": "l5",
+     "message": "Write the words in full, without short forms: \"Send your appeal to P O Box 4471, Brookside B K 2 9 L M.\""
+    }
+   ],
+   "chunks": [
+    {
+     "t": 656,
+     "delta": "l"
+    },
+    {
+     "t": 682,
+     "delta": "5 = Line"
+    },
+    {
+     "t": 716,
+     "delta": "(\"Send"
+    },
+    {
+     "t": 780,
+     "delta": " your appeal to PO"
+    },
+    {
+     "t": 842,
+     "delta": " Box 44"
+    },
+    {
+     "t": 842,
+     "delta": "71, Brook"
+    },
+    {
+     "t": 842,
+     "delta": "side BK2"
+    },
+    {
+     "t": 908,
+     "delta": " 9LM.\","
+    },
+    {
+     "t": 940,
+     "delta": " Picture(\"post\"))"
+    }
+   ]
+  }
+ ],
+ "asks": [
+  {
+   "question": "How do I appeal?",
+   "chunks": [
+    {
+     "t": 625,
+     "delta": "root"
+    },
+    {
+     "t": 659,
+     "delta": " = Screens(["
+    },
+    {
+     "t": 743,
+     "delta": "a1, a"
+    },
+    {
+     "t": 743,
+     "delta": "2, a3"
+    },
+    {
+     "t": 785,
+     "delta": "])"
+    },
+    {
+     "t": 809,
+     "delta": "\na1 ="
+    },
+    {
+     "t": 883,
+     "delta": " Screen(Picture(\""
+    },
+    {
+     "t": 916,
+     "delta": "clock\"), \"Time"
+    },
+    {
+     "t": 916,
+     "delta": " to appeal\", ["
+    },
+    {
+     "t": 941,
+     "delta": "l"
+    },
+    {
+     "t": 980,
+     "delta": "1],"
+    },
+    {
+     "t": 980,
+     "delta": " [],"
+    },
+    {
+     "t": 1002,
+     "delta": " \"info"
+    },
+    {
+     "t": 1026,
+     "delta": "\")\nl"
+    },
+    {
+     "t": 1071,
+     "delta": "1 = Line"
+    },
+    {
+     "t": 1071,
+     "delta": "(\"You have "
+    },
+    {
+     "t": 1134,
+     "delta": "28 days from"
+    },
+    {
+     "t": 1134,
+     "delta": " today"
+    },
+    {
+     "t": 1147,
+     "delta": ".\","
+    },
+    {
+     "t": 1189,
+     "delta": " Picture"
+    },
+    {
+     "t": 1189,
+     "delta": "(\"calendar"
+    },
+    {
+     "t": 1237,
+     "delta": "\"))\na2"
+    },
+    {
+     "t": 1237,
+     "delta": " = Screen(Picture"
+    },
+    {
+     "t": 1283,
+     "delta": "(\"write"
+    },
+    {
+     "t": 1283,
+     "delta": "\"), \"How"
+    },
+    {
+     "t": 1680,
+     "delta": " to send"
+    },
+    {
+     "t": 1680,
+     "delta": " it\", [l"
+    },
+    {
+     "t": 1680,
+     "delta": "2, l3"
+    },
+    {
+     "t": 1680,
+     "delta": ", f1],"
+    },
+    {
+     "t": 1680,
+     "delta": " [], \""
+    },
+    {
+     "t": 1680,
+     "delta": "todo"
+    },
+    {
+     "t": 1680,
+     "delta": "\")\nl2"
+    },
+    {
+     "t": 1680,
+     "delta": " = Line(\""
+    },
+    {
+     "t": 1680,
+     "delta": "Write your name"
+    },
+    {
+     "t": 1680,
+     "delta": " and address"
+    },
+    {
+     "t": 1680,
+     "delta": ".\", Picture(\""
+    },
+    {
+     "t": 1680,
+     "delta": "pen\"))\nl"
+    },
+    {
+     "t": 1710,
+     "delta": "3 = Line(\""
+    },
+    {
+     "t": 1710,
+     "delta": "Say"
+    },
+    {
+     "t": 1710,
+     "delta": " why you think"
+    },
+    {
+     "t": 1710,
+     "delta": " the"
+    },
+    {
+     "t": 1710,
+     "delta": " fine is wrong.\","
+    },
+    {
+     "t": 1710,
+     "delta": " Picture(\""
+    },
+    {
+     "t": 1730,
+     "delta": "speech\"))\nf"
+    },
+    {
+     "t": 1730,
+     "delta": "1 = Fact"
+    },
+    {
+     "t": 1774,
+     "delta": "(\"reference\", \""
+    },
+    {
+     "t": 1774,
+     "delta": "8842"
+    },
+    {
+     "t": 1796,
+     "delta": "1376"
+    },
+    {
+     "t": 1816,
+     "delta": "\", \"Put"
+    },
+    {
+     "t": 2444,
+     "delta": " this number on your"
+    },
+    {
+     "t": 2444,
+     "delta": " letter\")\na"
+    },
+    {
+     "t": 2444,
+     "delta": "3 = Screen(P"
+    },
+    {
+     "t": 2444,
+     "delta": "icture(\"post\"),"
+    },
+    {
+     "t": 2444,
+     "delta": " \"Where"
+    },
+    {
+     "t": 2444,
+     "delta": " to send it\","
+    },
+    {
+     "t": 2444,
+     "delta": " [l4"
+    },
+    {
+     "t": 2444,
+     "delta": ", f2"
+    },
+    {
+     "t": 2444,
+     "delta": "], [b"
+    },
+    {
+     "t": 2444,
+     "delta": "1, b2"
+    },
+    {
+     "t": 2460,
+     "delta": "], \"todo"
+    },
+    {
+     "t": 2460,
+     "delta": "\")\nl4"
+    },
+    {
+     "t": 2460,
+     "delta": " = Line(\""
+    },
+    {
+     "t": 2460,
+     "delta": "Send your"
+    },
+    {
+     "t": 2465,
+     "delta": " letter to this"
+    },
+    {
+     "t": 2465,
+     "delta": " address.\", Picture(\""
+    },
+    {
+     "t": 2465,
+     "delta": "envelope\"))\n"
+    },
+    {
+     "t": 2465,
+     "delta": "f2 = Fact"
+    },
+    {
+     "t": 2465,
+     "delta": "(\"place\", \""
+    },
+    {
+     "t": 2482,
+     "delta": "PO Box 4"
+    },
+    {
+     "t": 2482,
+     "delta": "471,"
+    },
+    {
+     "t": 2482,
+     "delta": " Brookside BK2"
+    },
+    {
+     "t": 2482,
+     "delta": " 9LM\","
+    },
+    {
+     "t": 2482,
+     "delta": " \"Appeal address"
+    },
+    {
+     "t": 2482,
+     "delta": "\")\nb"
+    },
+    {
+     "t": 2482,
+     "delta": "1 ="
+    },
+    {
+     "t": 2502,
+     "delta": " BigButton(\"Ask"
+    },
+    {
+     "t": 2502,
+     "delta": " for help"
+    },
+    {
+     "t": 2555,
+     "delta": " writing"
+    },
+    {
+     "t": 2555,
+     "delta": "\", @"
+    },
+    {
+     "t": 2576,
+     "delta": "AskHelper(\"I"
+    },
+    {
+     "t": 2617,
+     "delta": " need help writing"
+    },
+    {
+     "t": 2656,
+     "delta": " an appeal letter for"
+    },
+    {
+     "t": 2657,
+     "delta": " my"
+    },
+    {
+     "t": 2680,
+     "delta": " parking fine.\"), Picture"
+    },
+    {
+     "t": 2700,
+     "delta": "(\"person\"),"
+    },
+    {
+     "t": 2719,
+     "delta": " \"primary\")\n"
+    },
+    {
+     "t": 2719,
+     "delta": "b2 = Big"
+    },
+    {
+     "t": 2772,
+     "delta": "Button(\""
+    },
+    {
+     "t": 2772,
+     "delta": "Done"
+    },
+    {
+     "t": 2785,
+     "delta": " reading"
+    },
+    {
+     "t": 2857,
+     "delta": "\", @Done(),"
+    },
+    {
+     "t": 2857,
+     "delta": " Picture(\""
+    },
+    {
+     "t": 2883,
+     "delta": "done\"), \"secondary"
+    },
+    {
+     "t": 2883,
+     "delta": "\")"
+    }
+   ]
+  }
+ ],
+ "finalProgram": "root = Screens([s1, s2, s3, s4])\ns1 = Screen(Picture(\"car\"), \"Parking fine letter\", [l1, f1, f2], [], \"warning\")\nl1 = Line(\"Brookside Parking Services sent this letter.\", Picture(\"letter\"))\nf1 = Fact(\"reference\", \"88421376\", \"Penalty Charge Notice number\")\nf2 = Fact(\"date\", \"2026-12-01\", \"Date of issue\")\ns2 = Screen(Picture(\"pay\"), \"Pay 30 euros now\", [l2, f3, f4], [b1], \"todo\")\nl2 = Line(\"You can pay a lower amount if you pay soon.\", Picture(\"clock\"))\nf3 = Fact(\"amount\", \"30 euros\", \"Discounted amount\")\nf4 = Fact(\"date\", \"2026-12-15\", \"Pay by this day\")\nb1 = BigButton(\"Pay 30 euros\", @Pay(\"30 euros\", \"88421376\", \"\", \"https://www.brookside-parking.example/pay\", \"2026-12-15\"), Picture(\"pay\"), \"primary\")\ns3 = Screen(Picture(\"money\"), \"If you wait too long\", [l3, f5], [b2], \"info\")\nl3 = Line(\"After 15 December 2026 the cost goes up.\", Picture(\"calendar\"))\nf5 = Fact(\"amount\", \"60 euros\", \"Full penalty charge\")\nb2 = BigButton(\"Call to pay\", @Call(\"0300 555 0199\", \"Brookside Parking Services\"), Picture(\"phone\"))\ns4 = Screen(Picture(\"done\"), \"What to do\", [c1, l4, l5], [b3, b4], \"todo\")\nc1 = Choice(\"Do you want to appeal?\", [\"Yes, I want to appeal\", \"No, I will pay\"])\nl4 = Line(\"Appeal within 28 days. Do not pay yet.\", Picture(\"write\"))\nl5 = Line(\"Send your appeal to PO Box 4471, Brookside BK2 9LM.\", Picture(\"post\"))\nb3 = BigButton(\"Ask a helper\", @AskHelper(\"I have a parking fine. I need help paying or appealing.\"), Picture(\"person\"))\nb4 = BigButton(\"I am done\", @Done(), Picture(\"done\"), \"secondary\")"
+}

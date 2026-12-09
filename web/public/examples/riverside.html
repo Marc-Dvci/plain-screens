@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Riverside Health Centre — Appointment</title>
+    <style>
+      @page { size: A4; margin: 0; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a; background: #fff; }
+      .page { width: 800px; min-height: 1130px; padding: 48px 56px; margin: 0 auto; }
+      .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0b6e4f; padding-bottom: 14px; }
+      .logo { font-family: Arial, sans-serif; font-size: 27px; font-weight: bold; color: #0b6e4f; }
+      .logo small { display: block; font-size: 12px; color: #555; font-weight: normal; letter-spacing: 1px; }
+      .head .addr { font-family: Arial, sans-serif; font-size: 11px; color: #444; text-align: right; line-height: 1.5; }
+      .meta { display: flex; justify-content: space-between; margin-top: 22px; font-family: Arial, sans-serif; font-size: 12px; }
+      .to { line-height: 1.6; }
+      .refs { text-align: right; line-height: 1.7; color: #333; }
+      h1 { font-family: Arial, sans-serif; font-size: 19px; margin: 26px 0 14px; color: #0b6e4f; }
+      p { font-size: 13.5px; line-height: 1.62; margin: 0 0 12px; text-align: justify; }
+      .card { border: 2px solid #0b6e4f; padding: 16px 20px; margin: 16px 0; font-family: Arial, sans-serif; background: #f3faf7; }
+      .card .big { font-size: 22px; font-weight: bold; color: #0b6e4f; margin-bottom: 8px; }
+      .card table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .card td { padding: 5px 6px; border-bottom: 1px solid #d6e9e0; }
+      .card td.k { color: #555; width: 34%; }
+      ul { font-size: 13.5px; line-height: 1.7; margin: 8px 0 14px; padding-left: 22px; }
+      .small { font-size: 10px; color: #666; line-height: 1.5; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 12px; text-align: justify; }
+      .sig { margin-top: 18px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="head">
+        <div class="logo">Riverside Health Centre<small>OUTPATIENT APPOINTMENTS</small></div>
+        <div class="addr">
+          Riverside Health Centre<br />
+          8 Waterside Lane, Riverside RS3 5EF<br />
+          Appointments: 01632 960 123<br />
+          www.riverside-health.example
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="to">
+          <b>Ms B. Patient</b><br />
+          5 Bridge Street<br />
+          Riverside<br />
+          RS1 7GH
+        </div>
+        <div class="refs">
+          Date: <b>7 December 2026</b><br />
+          Hospital number: <b>7731 0042</b><br />
+          Department: General Medicine
+        </div>
+      </div>
+
+      <h1>Your outpatient appointment</h1>
+
+      <p>Dear Ms Patient,</p>
+      <p>
+        We are writing to confirm your outpatient appointment at Riverside Health Centre. Please arrive
+        ten minutes before the time shown so that we can check you in at the reception desk. Bring this
+        letter with you, as it contains the details we need to find your record. If you cannot attend,
+        please telephone us as soon as possible so that we can offer the appointment to another patient.
+      </p>
+
+      <div class="card">
+        <div class="big">Wednesday 6 January 2027 at 09:30</div>
+        <table>
+          <tr><td class="k">Date</td><td><b>6 January 2027</b></td></tr>
+          <tr><td class="k">Time</td><td><b>09:30</b></td></tr>
+          <tr><td class="k">Where</td><td><b>Room 12</b>, Ground Floor, Riverside Health Centre</td></tr>
+          <tr><td class="k">Clinician</td><td>Dr C. Wells, General Medicine</td></tr>
+          <tr><td class="k">To cancel or change</td><td><b>01632 960 123</b></td></tr>
+        </table>
+      </div>
+
+      <p><b>Please bring the following with you to your appointment:</b></p>
+      <ul>
+        <li>This appointment letter</li>
+        <li>A list of all the medicines you currently take</li>
+        <li>Your glasses or hearing aid, if you use them</li>
+      </ul>
+
+      <p>
+        The appointment will last about thirty minutes. You may be asked to provide a sample or to have
+        some routine observations taken. If you need an interpreter or any extra help, please tell us
+        when you telephone. We aim to see you at the time shown, but occasionally clinics run late.
+      </p>
+
+      <div class="sig">Yours sincerely,<br /><b>The Appointments Team</b><br />Riverside Health Centre</div>
+
+      <p class="small">
+        If you do not attend and have not told us, you may be discharged back to your referring clinician
+        and will need a new referral. Please quote your hospital number 7731 0042 when you contact us.
+        Riverside Health Centre is committed to protecting your privacy; your information is held in
+        accordance with our data protection policy. If you have a concern about your care, please speak to
+        the department or contact our Patient Advice and Liaison Service. Telephone lines are open Monday
+        to Friday, 8am to 5pm.
+      </p>
+    </div>
+  </body>
+</html>

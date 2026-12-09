@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Northfield Energy — Bill</title>
+    <style>
+      @page { size: A4; margin: 0; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a; background: #fff; }
+      .page { width: 800px; min-height: 1130px; padding: 48px 56px; margin: 0 auto; }
+      .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1f4e79; padding-bottom: 14px; }
+      .logo { font-family: Arial, sans-serif; font-size: 30px; font-weight: bold; color: #1f4e79; letter-spacing: -0.5px; }
+      .logo span { color: #e8a020; }
+      .head .addr { font-family: Arial, sans-serif; font-size: 11px; color: #444; text-align: right; line-height: 1.5; }
+      .meta { display: flex; justify-content: space-between; margin-top: 22px; font-family: Arial, sans-serif; font-size: 12px; }
+      .to { line-height: 1.6; }
+      .refs { text-align: right; line-height: 1.7; color: #333; }
+      .refs b { color: #000; }
+      h1 { font-family: Arial, sans-serif; font-size: 19px; margin: 26px 0 4px; color: #1f4e79; }
+      .sub { font-family: Arial, sans-serif; font-size: 12px; color: #555; margin-bottom: 16px; }
+      p { font-size: 13.5px; line-height: 1.62; margin: 0 0 12px; text-align: justify; }
+      .due { background: #f2f6fa; border: 1px solid #cdd9e5; padding: 14px 18px; margin: 16px 0; font-family: Arial, sans-serif; }
+      .due .amt { font-size: 30px; font-weight: bold; color: #1f4e79; }
+      .due .row { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; }
+      table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; margin: 14px 0; }
+      td { padding: 6px 8px; border-bottom: 1px solid #e2e2e2; vertical-align: top; }
+      td.k { color: #555; width: 38%; }
+      .small { font-size: 10px; color: #666; line-height: 1.5; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 12px; text-align: justify; }
+      .sig { margin-top: 18px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="head">
+        <div class="logo">Northfield<span>Energy</span></div>
+        <div class="addr">
+          Northfield Energy Supply Ltd.<br />
+          14 Kiln Road, Northfield NF1 2AB<br />
+          Customer care: 0800 123 4567<br />
+          www.northfield-energy.example
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="to">
+          <b>Mr A. Reader</b><br />
+          27 Maple Avenue<br />
+          Northfield<br />
+          NF2 4CD
+        </div>
+        <div class="refs">
+          Date: <b>9 December 2026</b><br />
+          Account number: <b>4471 8820</b><br />
+          Bill reference: <b>1234567890</b><br />
+          Billing period: 1 Sep – 30 Nov 2026
+        </div>
+      </div>
+
+      <h1>Your energy bill is ready</h1>
+      <div class="sub">Statement of account — please pay by the date shown below</div>
+
+      <p>Dear Customer,</p>
+      <p>
+        Thank you for choosing Northfield Energy. This statement sets out the charges for the gas and
+        electricity supplied to the above property during the billing period shown. The amount now due
+        takes into account your previous balance, the payments we have received, and the unit charges
+        and standing charge for the period. Please check the details and contact us if anything is unclear.
+      </p>
+
+      <div class="due">
+        <div class="amt">84.00 euros</div>
+        <div class="row"><span>Total amount due</span><span>Pay by <b>23 December 2026</b></span></div>
+      </div>
+
+      <p>
+        You can pay this bill in several ways. The quickest way is online at
+        <b>https://pay.northfield-energy.example</b> using your bill reference. You may also pay by bank
+        transfer to the account below, quoting your reference so that we can match your payment to your
+        account. If you pay at a bank or by cheque, please allow several working days for the payment to
+        reach us. Payments made after the due date may incur a late charge under the terms of your tariff.
+      </p>
+
+      <table>
+        <tr><td class="k">Account name</td><td>Northfield Energy Supply Ltd.</td></tr>
+        <tr><td class="k">IBAN</td><td><b>GB12 NWBK 6016 1331 9268 19</b></td></tr>
+        <tr><td class="k">Payment reference</td><td><b>1234567890</b></td></tr>
+        <tr><td class="k">Amount</td><td>84.00 euros</td></tr>
+        <tr><td class="k">Due date</td><td>23 December 2026</td></tr>
+      </table>
+
+      <p>
+        If you are having difficulty paying this bill, please call our customer care team free on
+        <b>0800 123 4567</b>. We can discuss a payment plan and tell you about extra support. Lines are
+        open Monday to Friday, 8am to 6pm. Calls are free from landlines and mobiles.
+      </p>
+
+      <div class="sig">Yours faithfully,<br /><b>The Northfield Energy Team</b></div>
+
+      <p class="small">
+        Northfield Energy Supply Ltd. is registered in England and Wales. Registered office: 14 Kiln Road,
+        Northfield NF1 2AB. This bill is issued under the terms of your supply agreement. If you do not pay
+        by the due date, we may apply a late payment charge and, after giving notice, refer the account to
+        our collections process. You have the right to complain about your bill; if we cannot resolve your
+        complaint you may refer it to the Energy Ombudsman. Please quote your account number 4471 8820 and
+        bill reference 1234567890 in all correspondence. VAT where applicable is included in the total shown.
+      </p>
+    </div>
+  </body>
+</html>

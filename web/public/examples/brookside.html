@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Brookside Parking Services — Penalty Charge</title>
+    <style>
+      @page { size: A4; margin: 0; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #fff; }
+      .page { width: 800px; min-height: 1130px; padding: 44px 52px; margin: 0 auto; }
+      .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 4px solid #b03030; padding-bottom: 12px; }
+      .logo { font-size: 24px; font-weight: bold; color: #b03030; letter-spacing: -0.5px; }
+      .logo small { display: block; font-size: 11px; color: #555; font-weight: normal; letter-spacing: 1.5px; }
+      .head .addr { font-size: 10.5px; color: #444; text-align: right; line-height: 1.5; }
+      .pcn { display: flex; justify-content: space-between; margin-top: 18px; font-size: 12px; }
+      .pcn .num { font-size: 16px; font-weight: bold; }
+      h1 { font-size: 18px; margin: 20px 0 10px; color: #b03030; text-transform: uppercase; letter-spacing: 0.5px; }
+      p { font-size: 12.5px; line-height: 1.6; margin: 0 0 11px; text-align: justify; }
+      .amt { display: flex; gap: 16px; margin: 14px 0; }
+      .amt .cell { flex: 1; border: 2px solid #b03030; padding: 12px 14px; text-align: center; }
+      .amt .cell .v { font-size: 28px; font-weight: bold; color: #b03030; }
+      .amt .cell .l { font-size: 11px; color: #555; margin-top: 4px; }
+      .amt .cell.disc { border-color: #2c7a3f; }
+      .amt .cell.disc .v { color: #2c7a3f; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 12px 0; }
+      td { padding: 6px 8px; border-bottom: 1px solid #e2e2e2; }
+      td.k { color: #555; width: 40%; }
+      .small { font-size: 9.5px; color: #666; line-height: 1.5; margin-top: 18px; border-top: 1px solid #ddd; padding-top: 12px; text-align: justify; }
+      .warn { background: #fbeeee; border-left: 5px solid #b03030; padding: 10px 14px; font-size: 12px; margin: 12px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="head">
+        <div class="logo">Brookside Parking Services<small>PENALTY CHARGE NOTICE</small></div>
+        <div class="addr">
+          Brookside Parking Services Ltd.<br />
+          PO Box 4471, Brookside BK2 9LM<br />
+          Enquiries: 0300 555 0199<br />
+          www.brookside-parking.example
+        </div>
+      </div>
+
+      <div class="pcn">
+        <div>
+          Penalty Charge Notice (PCN) number:<br />
+          <span class="num">88421376</span>
+        </div>
+        <div style="text-align: right">
+          Date of issue: <b>1 December 2026</b><br />
+          Vehicle registration: <b>AB12 CDE</b><br />
+          Location: Brookside High Street car park
+        </div>
+      </div>
+
+      <h1>Penalty charge notice — please pay or appeal</h1>
+
+      <p>
+        This penalty charge notice has been issued because the vehicle shown above was parked in
+        contravention of the parking restrictions in place at the location and time stated. The
+        contravention was recorded by an approved device. You must either pay the penalty charge or make
+        a formal representation (appeal) within 28 days of the date of issue of this notice.
+      </p>
+
+      <div class="amt">
+        <div class="cell disc">
+          <div class="v">30 euros</div>
+          <div class="l">Discounted amount if paid within <b>14 days</b><br />by <b>15 December 2026</b></div>
+        </div>
+        <div class="cell">
+          <div class="v">60 euros</div>
+          <div class="l">Full penalty charge<br />after 15 December 2026</div>
+        </div>
+      </div>
+
+      <p>
+        If you pay the discounted amount of <b>30 euros</b> within <b>14 days</b> of the date of issue
+        (that is, by <b>15 December 2026</b>), the case will be closed and no further action will be taken.
+        If you do not pay within 14 days, the full penalty charge of <b>60 euros</b> becomes payable. You
+        can pay online at www.brookside-parking.example/pay using the PCN number, or by telephone on
+        <b>0300 555 0199</b>. Please quote PCN number <b>88421376</b> and the vehicle registration when you pay.
+      </p>
+
+      <table>
+        <tr><td class="k">PCN number</td><td><b>88421376</b></td></tr>
+        <tr><td class="k">Date of issue</td><td>1 December 2026</td></tr>
+        <tr><td class="k">Discount deadline (14 days)</td><td><b>15 December 2026</b> — pay 30 euros</td></tr>
+        <tr><td class="k">Full amount</td><td>60 euros</td></tr>
+        <tr><td class="k">Pay by phone</td><td>0300 555 0199</td></tr>
+      </table>
+
+      <div class="warn">
+        <b>How to appeal:</b> if you believe this notice should not have been issued, you may make a formal
+        representation in writing to Brookside Parking Services, PO Box 4471, Brookside BK2 9LM, or online
+        at www.brookside-parking.example/appeal, within 28 days. Do not pay if you intend to appeal; paying
+        closes the case. We will consider your representation and write to you with our decision.
+      </div>
+
+      <p class="small">
+        If you do not pay or appeal within 28 days, a Notice to Owner may be sent to the registered keeper,
+        and the charge may increase by 50 percent. Failure to pay may result in the debt being registered
+        at the Traffic Enforcement Centre and passed to enforcement agents, which adds further costs.
+        Brookside Parking Services Ltd. processes personal data in accordance with data protection law.
+        Images recorded by the approved device are retained as evidence. This notice is issued under the
+        relevant traffic management legislation. Please keep this notice for your records and quote the
+        PCN number 88421376 in all correspondence. Telephone lines are open Monday to Friday, 9am to 5pm.
+      </p>
+    </div>
+  </body>
+</html>

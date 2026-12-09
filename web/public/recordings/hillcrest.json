@@ -1,0 +1,979 @@
+{
+ "name": "hillcrest",
+ "extract": {
+  "text": "Hillcrest Primary School\n\nHillcrest Primary School · 3 Hillcrest Rise, Hillcrest HC4 6JK\nTelephone: 01632 960 447 · office@hillcrest-primary.example\n\nTo the parent or carer of\na child in Year 3\nHillcrest Primary School\n\nDate: 4 December 2026\nRef: TRIP-Y3-2026\n\nSchool trip to Willow Farm — consent form\n\nDear Parent or Carer,\n\nAs part of our science topic on living things, the Year 3 classes will visit Willow Farm to learn about animals and how food is grown. The children will take part in a guided tour, meet the farm animals, and complete a short worksheet. Staff from the school will supervise the children throughout the visit, and the farm is covered by our school insurance.\n\nTrip: Willow Farm · Date of trip: Friday 22 January 2027\nCost: 12 euros per child (covers transport and entry)\nPlease sign and return the slip below, with payment, by 18 December 2026.\n\nThe cost of the trip is 12 euros, which includes the coach and entry to the farm. Payment can be made online via the school payment system or in cash in a sealed envelope marked with your child's name. If the cost is a difficulty, please contact the school office in confidence, as we have a small fund to help. Children will need a packed lunch, a waterproof coat, and wellington boots, as we will be outdoors for most of the day.\n\nPlease complete the consent slip below and return it to the school office by 18 December 2026. We cannot take your child on the trip without a signed slip. If you have any questions, telephone the school office on 01632 960 447.\n\nConsent slip — return by 18 December 2026\n\nI give permission for my child to visit Willow Farm on Friday 22 January 2027.\nChild's name:\n\nClass:\n\nI enclose payment of 12 euros.  □\nParent/carer signature:\n\nDate:\n\nHillcrest Primary School is committed to safeguarding all pupils. All staff and accompanying adults are checked in line with our safeguarding policy. Emergency contact details and any medical information held by the school will be taken on the trip. By signing the slip you confirm that the medical information we hold is up to date; please tell the office of any changes. The school accepts no liability for personal property brought on the trip. Photographs may be taken for school displays; please tell the office if you do not wish your child to be photographed.",
+  "language": "en",
+  "sender": "Hillcrest Primary School",
+  "kind": "school",
+  "facts": [
+   {
+    "kind": "place",
+    "value": "Willow Farm",
+    "label": "Trip place"
+   },
+   {
+    "kind": "date",
+    "value": "2027-01-22",
+    "label": "Date of trip"
+   },
+   {
+    "kind": "amount",
+    "value": "12 euros",
+    "label": "Cost per child"
+   },
+   {
+    "kind": "date",
+    "value": "2026-12-18",
+    "label": "Return slip and payment by"
+   },
+   {
+    "kind": "phone",
+    "value": "01632 960 447",
+    "label": "Telephone the school office"
+   },
+   {
+    "kind": "reference",
+    "value": "TRIP-Y3-2026",
+    "label": "Reference"
+   }
+  ],
+  "deadlines": [
+   {
+    "date": "2026-12-18",
+    "label": "Return consent slip and payment"
+   }
+  ]
+ },
+ "screens": [
+  {
+   "t": 765,
+   "delta": "root"
+  },
+  {
+   "t": 787,
+   "delta": " = Screens(["
+  },
+  {
+   "t": 840,
+   "delta": "s1, s"
+  },
+  {
+   "t": 840,
+   "delta": "2, s3"
+  },
+  {
+   "t": 861,
+   "delta": ", s4])"
+  },
+  {
+   "t": 885,
+   "delta": "\ns1 ="
+  },
+  {
+   "t": 935,
+   "delta": " Screen(Picture(\""
+  },
+  {
+   "t": 959,
+   "delta": "school\"), \"Trip"
+  },
+  {
+   "t": 981,
+   "delta": " to Willow Farm\","
+  },
+  {
+   "t": 981,
+   "delta": " [l1,"
+  },
+  {
+   "t": 1005,
+   "delta": " f1, f"
+  },
+  {
+   "t": 1055,
+   "delta": "2], ["
+  },
+  {
+   "t": 1055,
+   "delta": "b1], \""
+  },
+  {
+   "t": 1079,
+   "delta": "info\")\nl"
+  },
+  {
+   "t": 1101,
+   "delta": "1 ="
+  },
+  {
+   "t": 1155,
+   "delta": " Line"
+  },
+  {
+   "t": 1155,
+   "delta": "(\"Hillcrest"
+  },
+  {
+   "t": 1197,
+   "delta": " Primary School sent"
+  },
+  {
+   "t": 1223,
+   "delta": " this letter.\", Picture"
+  },
+  {
+   "t": 1247,
+   "delta": "(\"letter"
+  },
+  {
+   "t": 1247,
+   "delta": "\"))\nf"
+  },
+  {
+   "t": 1272,
+   "delta": "1 ="
+  },
+  {
+   "t": 1326,
+   "delta": " Fact(\"place"
+  },
+  {
+   "t": 1326,
+   "delta": "\", \"Willow"
+  },
+  {
+   "t": 1377,
+   "delta": " Farm\", \"Place"
+  },
+  {
+   "t": 1377,
+   "delta": " of"
+  },
+  {
+   "t": 1423,
+   "delta": " the trip\")\n"
+  },
+  {
+   "t": 1423,
+   "delta": "f2 = Fact"
+  },
+  {
+   "t": 1477,
+   "delta": "(\"date\", \""
+  },
+  {
+   "t": 1477,
+   "delta": "2027"
+  },
+  {
+   "t": 1497,
+   "delta": "-01-"
+  },
+  {
+   "t": 1521,
+   "delta": "22\", \""
+  },
+  {
+   "t": 1580,
+   "delta": "Date of the trip"
+  },
+  {
+   "t": 1580,
+   "delta": "\")\nb1"
+  },
+  {
+   "t": 1698,
+   "delta": " = BigButton(\""
+  },
+  {
+   "t": 1698,
+   "delta": "Add to my calendar"
+  },
+  {
+   "t": 1698,
+   "delta": "\", @Rem"
+  },
+  {
+   "t": 1698,
+   "delta": "ind(\"20"
+  },
+  {
+   "t": 1698,
+   "delta": "27-0"
+  },
+  {
+   "t": 1722,
+   "delta": "1-22"
+  },
+  {
+   "t": 1770,
+   "delta": "\", \"Trip"
+  },
+  {
+   "t": 1770,
+   "delta": " to Willow Farm\"),"
+  },
+  {
+   "t": 1835,
+   "delta": " Picture(\"calendar"
+  },
+  {
+   "t": 1844,
+   "delta": "\"))\ns2"
+  },
+  {
+   "t": 1871,
+   "delta": " = Screen(Picture"
+  },
+  {
+   "t": 1871,
+   "delta": "(\"pay\"), \""
+  },
+  {
+   "t": 1894,
+   "delta": "Cost"
+  },
+  {
+   "t": 1952,
+   "delta": " and deadline"
+  },
+  {
+   "t": 1952,
+   "delta": "\", [l"
+  },
+  {
+   "t": 1973,
+   "delta": "2, f3"
+  },
+  {
+   "t": 2022,
+   "delta": ", f4],"
+  },
+  {
+   "t": 2022,
+   "delta": " [b2"
+  },
+  {
+   "t": 2045,
+   "delta": "], \"todo"
+  },
+  {
+   "t": 2094,
+   "delta": "\")\nl2"
+  },
+  {
+   "t": 2094,
+   "delta": " = Line(\""
+  },
+  {
+   "t": 2149,
+   "delta": "You must pay for"
+  },
+  {
+   "t": 2183,
+   "delta": " the trip.\", Picture"
+  },
+  {
+   "t": 2183,
+   "delta": "(\"money"
+  },
+  {
+   "t": 2202,
+   "delta": "\"))\nf3"
+  },
+  {
+   "t": 2252,
+   "delta": " = Fact(\""
+  },
+  {
+   "t": 2252,
+   "delta": "amount\", \"1"
+  },
+  {
+   "t": 2298,
+   "delta": "2 euros\", \""
+  },
+  {
+   "t": 2324,
+   "delta": "Cost per child\")"
+  },
+  {
+   "t": 2324,
+   "delta": "\nf4 ="
+  },
+  {
+   "t": 2377,
+   "delta": " Fact(\"date\","
+  },
+  {
+   "t": 2377,
+   "delta": " \"202"
+  },
+  {
+   "t": 2412,
+   "delta": "6-12"
+  },
+  {
+   "t": 2440,
+   "delta": "-18\","
+  },
+  {
+   "t": 2500,
+   "delta": " \"Return slip"
+  },
+  {
+   "t": 2518,
+   "delta": " and pay by\")"
+  },
+  {
+   "t": 2518,
+   "delta": "\nb2 ="
+  },
+  {
+   "t": 2570,
+   "delta": " BigButton(\"Pay"
+  },
+  {
+   "t": 2570,
+   "delta": " now\", @Pay"
+  },
+  {
+   "t": 2624,
+   "delta": "(\"12 euros"
+  },
+  {
+   "t": 2624,
+   "delta": "\", \"TRIP"
+  },
+  {
+   "t": 2652,
+   "delta": "-Y3-2"
+  },
+  {
+   "t": 2706,
+   "delta": "026\","
+  },
+  {
+   "t": 2706,
+   "delta": " \"\", \"\", \""
+  },
+  {
+   "t": 2729,
+   "delta": "2026"
+  },
+  {
+   "t": 2783,
+   "delta": "-12-"
+  },
+  {
+   "t": 2783,
+   "delta": "18\"), Picture"
+  },
+  {
+   "t": 2839,
+   "delta": "(\"pay\"),"
+  },
+  {
+   "t": 2839,
+   "delta": " \"primary\")\n"
+  },
+  {
+   "t": 2889,
+   "delta": "s3 = Screen"
+  },
+  {
+   "t": 2889,
+   "delta": "(Picture(\"bag"
+  },
+  {
+   "t": 2939,
+   "delta": "\"), \"What to"
+  },
+  {
+   "t": 2965,
+   "delta": " bring\", [check"
+  },
+  {
+   "t": 2965,
+   "delta": "1],"
+  },
+  {
+   "t": 2991,
+   "delta": " [],"
+  },
+  {
+   "t": 3100,
+   "delta": " \"info\")\n"
+  },
+  {
+   "t": 3100,
+   "delta": "check1 = Checklist"
+  },
+  {
+   "t": 3104,
+   "delta": "(\"Bring these things"
+  },
+  {
+   "t": 3146,
+   "delta": "\", [\"Packed"
+  },
+  {
+   "t": 3146,
+   "delta": " lunch\", \"Water"
+  },
+  {
+   "t": 3146,
+   "delta": "proof coat\", \""
+  },
+  {
+   "t": 3189,
+   "delta": "Wellington boots\"])"
+  },
+  {
+   "t": 3217,
+   "delta": "\ns4 ="
+  },
+  {
+   "t": 3217,
+   "delta": " Screen(P"
+  },
+  {
+   "t": 3267,
+   "delta": "icture(\"done"
+  },
+  {
+   "t": 3267,
+   "delta": "\"), \"What to"
+  },
+  {
+   "t": 3412,
+   "delta": " do\", [l"
+  },
+  {
+   "t": 3412,
+   "delta": "3, l4"
+  },
+  {
+   "t": 3453,
+   "delta": ", f5],"
+  },
+  {
+   "t": 3453,
+   "delta": " [b3,"
+  },
+  {
+   "t": 3453,
+   "delta": " b4], \""
+  },
+  {
+   "t": 3453,
+   "delta": "todo\")\nl"
+  },
+  {
+   "t": 3453,
+   "delta": "3 ="
+  },
+  {
+   "t": 3489,
+   "delta": " Line(\"Sign the"
+  },
+  {
+   "t": 3762,
+   "delta": " slip and return it"
+  },
+  {
+   "t": 3762,
+   "delta": " to"
+  },
+  {
+   "t": 3762,
+   "delta": " school"
+  },
+  {
+   "t": 3762,
+   "delta": ".\", Picture(\"write"
+  },
+  {
+   "t": 3762,
+   "delta": "\"))\nl4"
+  },
+  {
+   "t": 3762,
+   "delta": " = Line(\""
+  },
+  {
+   "t": 3762,
+   "delta": "Call if"
+  },
+  {
+   "t": 3762,
+   "delta": " you need"
+  },
+  {
+   "t": 3762,
+   "delta": " help or"
+  },
+  {
+   "t": 3762,
+   "delta": " have"
+  },
+  {
+   "t": 3762,
+   "delta": " questions"
+  },
+  {
+   "t": 3784,
+   "delta": ".\", Picture(\""
+  },
+  {
+   "t": 3784,
+   "delta": "phone\"))\nf"
+  },
+  {
+   "t": 4178,
+   "delta": "5 = Fact(\""
+  },
+  {
+   "t": 4178,
+   "delta": "phone\", \"0"
+  },
+  {
+   "t": 4178,
+   "delta": "1632"
+  },
+  {
+   "t": 4178,
+   "delta": " 960"
+  },
+  {
+   "t": 4178,
+   "delta": " 447"
+  },
+  {
+   "t": 4178,
+   "delta": "\", \"School office"
+  },
+  {
+   "t": 4178,
+   "delta": " phone\")\nb"
+  },
+  {
+   "t": 4178,
+   "delta": "3 ="
+  },
+  {
+   "t": 4178,
+   "delta": " BigButton(\"Call"
+  },
+  {
+   "t": 4179,
+   "delta": " the school\", @"
+  },
+  {
+   "t": 4179,
+   "delta": "Call(\"01"
+  },
+  {
+   "t": 4202,
+   "delta": "632 "
+  },
+  {
+   "t": 4202,
+   "delta": "960 "
+  },
+  {
+   "t": 4202,
+   "delta": "447\","
+  },
+  {
+   "t": 4202,
+   "delta": " \"Hillcrest"
+  },
+  {
+   "t": 4226,
+   "delta": " Primary School\"), Picture"
+  },
+  {
+   "t": 4226,
+   "delta": "(\"phone\"))\n"
+  },
+  {
+   "t": 4279,
+   "delta": "b4 = Big"
+  },
+  {
+   "t": 4279,
+   "delta": "Button(\"I am"
+  },
+  {
+   "t": 4330,
+   "delta": " done\", @Done"
+  },
+  {
+   "t": 4354,
+   "delta": "(), Picture(\"done"
+  },
+  {
+   "t": 4381,
+   "delta": "\"), \"secondary\")"
+  }
+ ],
+ "violations": [],
+ "repairs": [],
+ "asks": [
+  {
+   "question": "What if the cost is a problem?",
+   "chunks": [
+    {
+     "t": 971,
+     "delta": "root"
+    },
+    {
+     "t": 984,
+     "delta": " = Screens(["
+    },
+    {
+     "t": 1030,
+     "delta": "a1, a"
+    },
+    {
+     "t": 1030,
+     "delta": "2, a3"
+    },
+    {
+     "t": 1044,
+     "delta": "])\na1"
+    },
+    {
+     "t": 1092,
+     "delta": " = Screen(Picture"
+    },
+    {
+     "t": 1092,
+     "delta": "(\"money"
+    },
+    {
+     "t": 1146,
+     "delta": "\"), \"Cost"
+    },
+    {
+     "t": 1146,
+     "delta": " is hard"
+    },
+    {
+     "t": 1146,
+     "delta": "\","
+    },
+    {
+     "t": 1166,
+     "delta": " ["
+    },
+    {
+     "t": 1186,
+     "delta": "l"
+    },
+    {
+     "t": 1224,
+     "delta": "1],"
+    },
+    {
+     "t": 1225,
+     "delta": " [],"
+    },
+    {
+     "t": 1246,
+     "delta": " \"warning"
+    },
+    {
+     "t": 1268,
+     "delta": "\")\nl"
+    },
+    {
+     "t": 1339,
+     "delta": "1 = Line"
+    },
+    {
+     "t": 1339,
+     "delta": "(\"You"
+    },
+    {
+     "t": 1365,
+     "delta": " can ask for"
+    },
+    {
+     "t": 1365,
+     "delta": " help with"
+    },
+    {
+     "t": 1399,
+     "delta": " the money"
+    },
+    {
+     "t": 1399,
+     "delta": ".\", Picture"
+    },
+    {
+     "t": 1399,
+     "delta": "(\"help"
+    },
+    {
+     "t": 1467,
+     "delta": "\"))\na2"
+    },
+    {
+     "t": 1467,
+     "delta": " = Screen(Picture"
+    },
+    {
+     "t": 1467,
+     "delta": "(\"phone\"), \""
+    },
+    {
+     "t": 1495,
+     "delta": "Call the school\","
+    },
+    {
+     "t": 1495,
+     "delta": " ["
+    },
+    {
+     "t": 1507,
+     "delta": "l2,"
+    },
+    {
+     "t": 1547,
+     "delta": " f1], ["
+    },
+    {
+     "t": 1547,
+     "delta": "b1], \""
+    },
+    {
+     "t": 1567,
+     "delta": "info\")\nl"
+    },
+    {
+     "t": 1627,
+     "delta": "2 = Line"
+    },
+    {
+     "t": 1627,
+     "delta": "(\"Tell"
+    },
+    {
+     "t": 1627,
+     "delta": " them"
+    },
+    {
+     "t": 1688,
+     "delta": " you need"
+    },
+    {
+     "t": 1688,
+     "delta": " help paying"
+    },
+    {
+     "t": 1701,
+     "delta": ".\", Picture(\""
+    },
+    {
+     "t": 1701,
+     "delta": "talk\"))\nf"
+    },
+    {
+     "t": 1771,
+     "delta": "1 ="
+    },
+    {
+     "t": 1771,
+     "delta": " Fact(\"phone"
+    },
+    {
+     "t": 1795,
+     "delta": "\", \"01"
+    },
+    {
+     "t": 1795,
+     "delta": "632 "
+    },
+    {
+     "t": 1795,
+     "delta": "960 "
+    },
+    {
+     "t": 1815,
+     "delta": "447\","
+    },
+    {
+     "t": 1889,
+     "delta": " \"School office"
+    },
+    {
+     "t": 1889,
+     "delta": " phone\")\nb"
+    },
+    {
+     "t": 1919,
+     "delta": "1 ="
+    },
+    {
+     "t": 1919,
+     "delta": " BigButton(\"Call"
+    },
+    {
+     "t": 1919,
+     "delta": " now\", @Call"
+    },
+    {
+     "t": 1919,
+     "delta": "(\"016"
+    },
+    {
+     "t": 1938,
+     "delta": "32 9"
+    },
+    {
+     "t": 1983,
+     "delta": "60"
+    },
+    {
+     "t": 1983,
+     "delta": " 447"
+    },
+    {
+     "t": 2009,
+     "delta": "\", \"Hill"
+    },
+    {
+     "t": 2048,
+     "delta": "crest Primary School\"),"
+    },
+    {
+     "t": 2067,
+     "delta": " Picture(\"phone"
+    },
+    {
+     "t": 2067,
+     "delta": "\"),"
+    },
+    {
+     "t": 2123,
+     "delta": " \"primary\")\n"
+    },
+    {
+     "t": 2123,
+     "delta": "a3 = Screen"
+    },
+    {
+     "t": 2141,
+     "delta": "(Picture(\""
+    },
+    {
+     "t": 2141,
+     "delta": "done"
+    },
+    {
+     "t": 2183,
+     "delta": "\"), \"What to"
+    },
+    {
+     "t": 2183,
+     "delta": " do\", ["
+    },
+    {
+     "t": 2203,
+     "delta": "l3"
+    },
+    {
+     "t": 2221,
+     "delta": "],"
+    },
+    {
+     "t": 2237,
+     "delta": " [b"
+    },
+    {
+     "t": 2283,
+     "delta": "2], \""
+    },
+    {
+     "t": 2283,
+     "delta": "todo\")\nl"
+    },
+    {
+     "t": 2295,
+     "delta": "3 = Line(\""
+    },
+    {
+     "t": 2336,
+     "delta": "Ask a"
+    },
+    {
+     "t": 2336,
+     "delta": " helper"
+    },
+    {
+     "t": 2355,
+     "delta": " if"
+    },
+    {
+     "t": 2398,
+     "delta": " you are"
+    },
+    {
+     "t": 2422,
+     "delta": " not sure.\", Picture"
+    },
+    {
+     "t": 2422,
+     "delta": "(\"helper"
+    },
+    {
+     "t": 2444,
+     "delta": "\"))\nb2"
+    },
+    {
+     "t": 2498,
+     "delta": " = Big"
+    },
+    {
+     "t": 2498,
+     "delta": "Button(\"Ask"
+    },
+    {
+     "t": 2518,
+     "delta": " for help\", @"
+    },
+    {
+     "t": 2518,
+     "delta": "AskHelper(\"I"
+    },
+    {
+     "t": 2568,
+     "delta": " need"
+    },
+    {
+     "t": 2568,
+     "delta": " help paying"
+    },
+    {
+     "t": 3069,
+     "delta": " for the Willow"
+    },
+    {
+     "t": 3069,
+     "delta": " Farm trip.\"), Picture"
+    },
+    {
+     "t": 3069,
+     "delta": "(\"ask"
+    },
+    {
+     "t": 3069,
+     "delta": "\"))"
+    }
+   ]
+  }
+ ],
+ "finalProgram": "root = Screens([s1, s2, s3, s4])\ns1 = Screen(Picture(\"school\"), \"Trip to Willow Farm\", [l1, f1, f2], [b1], \"info\")\nl1 = Line(\"Hillcrest Primary School sent this letter.\", Picture(\"letter\"))\nf1 = Fact(\"place\", \"Willow Farm\", \"Place of the trip\")\nf2 = Fact(\"date\", \"2027-01-22\", \"Date of the trip\")\nb1 = BigButton(\"Add to my calendar\", @Remind(\"2027-01-22\", \"Trip to Willow Farm\"), Picture(\"calendar\"))\ns2 = Screen(Picture(\"pay\"), \"Cost and deadline\", [l2, f3, f4], [b2], \"todo\")\nl2 = Line(\"You must pay for the trip.\", Picture(\"money\"))\nf3 = Fact(\"amount\", \"12 euros\", \"Cost per child\")\nf4 = Fact(\"date\", \"2026-12-18\", \"Return slip and pay by\")\nb2 = BigButton(\"Pay now\", @Pay(\"12 euros\", \"TRIP-Y3-2026\", \"\", \"\", \"2026-12-18\"), Picture(\"pay\"), \"primary\")\ns3 = Screen(Picture(\"bag\"), \"What to bring\", [check1], [], \"info\")\ncheck1 = Checklist(\"Bring these things\", [\"Packed lunch\", \"Waterproof coat\", \"Wellington boots\"])\ns4 = Screen(Picture(\"done\"), \"What to do\", [l3, l4, f5], [b3, b4], \"todo\")\nl3 = Line(\"Sign the slip and return it to school.\", Picture(\"write\"))\nl4 = Line(\"Call if you need help or have questions.\", Picture(\"phone\"))\nf5 = Fact(\"phone\", \"01632 960 447\", \"School office phone\")\nb3 = BigButton(\"Call the school\", @Call(\"01632 960 447\", \"Hillcrest Primary School\"), Picture(\"phone\"))\nb4 = BigButton(\"I am done\", @Done(), Picture(\"done\"), \"secondary\")"
+}
