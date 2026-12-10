@@ -2,6 +2,7 @@ import { createParser, type ElementNode, type ParseResult, type Parser } from '@
 import { allowedNumbers, unexplainedNumbers } from './facts'
 import { getHeadlessLibrary } from './library-spec'
 import { parseISODate } from './dates'
+import { ALL_MONTH_NAMES } from './months'
 import type { Fact, Language, Violation, ViolationCode } from './types'
 
 /**
@@ -148,20 +149,15 @@ function push(ctx: Ctx, code: ViolationCode, statementId: string, message: strin
 /** A date written as digits inside a sentence ("2027-01-08", "08/01/2027"): the app cannot write it for the reader. */
 const DATE_IN_TEXT = /(?<!\d)(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4})(?!\d)/
 
-/** A written date ("24 December 2026", "December 24", "24 de diciembre") in the scripts the screens use. */
-const MONTHS = [
-  'january|february|march|april|may|june|july|august|september|october|november|december',
-  'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre',
-  'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre',
-  'januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember',
-  'janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro',
-  'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia',
-  'січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня',
-].join('|')
+/** A written date ("24 December 2026", "December 24", "24 de diciembre") in the languages the screens use. */
+const MONTHS = ALL_MONTH_NAMES.join('|')
 const WRITTEN_DATE = new RegExp(
-  `(?<!\\d)\\d{1,2}\\.?\\s+(?:de\\s+)?(?:${MONTHS})(?!\\p{L})|(?<!\\p{L})(?:${MONTHS})\\s+\\d{1,2}(?!\\d)`,
+  `(?<!\\d)\\d{1,2}\\.?\\s+(?:de\\s+)?(?:${MONTHS})(?!\\p{L})(?:,?\\s+(?:de\\s+)?\\d{4})?|(?<!\\p{L})(?:${MONTHS})\\s+\\d{1,2}(?!\\d)(?:,?\\s+\\d{4})?`,
   'iu',
 )
+
+const DATE_IN_TEXT_ALL = new RegExp(DATE_IN_TEXT.source, 'g')
+const WRITTEN_DATE_ALL = new RegExp(WRITTEN_DATE.source, 'giu')
 
 export function dateInText(text: string): boolean {
   return DATE_IN_TEXT.test(text) || WRITTEN_DATE.test(text)
@@ -175,7 +171,8 @@ function checkText(
   datesAllowed = false,
 ): void {
   if (!text) return
-  if (prose && !datesAllowed && dateInText(text)) {
+  const dated = prose && !datesAllowed && dateInText(text)
+  if (dated) {
     push(
       ctx,
       'date-format',
@@ -206,7 +203,9 @@ function checkText(
       )
     }
   }
-  for (const number of unexplainedNumbers(text, ctx.allowed)) {
+  // A date written inside a sentence is reported once, by the date rule, not again as unknown numbers.
+  const counted = dated ? text.replace(DATE_IN_TEXT_ALL, ' ').replace(WRITTEN_DATE_ALL, ' ') : text
+  for (const number of unexplainedNumbers(counted, ctx.allowed)) {
     push(
       ctx,
       'number-not-in-letter',
@@ -260,8 +259,9 @@ function checkFact(ctx: Ctx, node: ElementNode): void {
   const value = str(node.props.value)
   const label = str(node.props.label)
   if (kind === 'date') checkDate(ctx, value, id)
-  // The value is data (an IBAN is capitals by nature); the label is prose.
-  checkText(ctx, value, id, false)
+  // The value is data (an IBAN is capitals by nature); the label is prose. A malformed date is reported once,
+  // by the date rule.
+  if (kind !== 'date' || parseISODate(value)) checkText(ctx, value, id, false)
   checkText(ctx, label, id, true)
 }
 

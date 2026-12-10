@@ -59,6 +59,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const contentType = request.headers.get('Content-Type') ?? ''
   let userContent: string | ContentPart[]
   let hintLanguage = 'en'
+  let isPhoto = false
 
   if (contentType.includes('multipart/form-data')) {
     const form = await request.formData()
@@ -67,6 +68,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     hintLanguage = String(form.get('language') ?? 'en')
     if (!entry || typeof entry !== 'object') return errorResponse(400, 'Expected an image file.')
     const image = entry as File
+    isPhoto = true
     if (image.size > MAX_IMAGE_BYTES)
       return errorResponse(413, 'The photo is too big. Choose one under 8 MB.')
     const base64 = toBase64(new Uint8Array(await image.arrayBuffer()))
@@ -89,7 +91,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   let extracted: ReturnType<typeof extractSchema.parse> | null = null
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const content = await chatComplete(env, messages, { vision: true, thinking: true })
+    // Reading a photo is worth the model's reasoning; pasted text is read as it is.
+    const content = await chatComplete(env, messages, { vision: true, thinking: isPhoto })
     const validated = extractSchema.safeParse(parseJson(content))
     if (validated.success) {
       extracted = validated.data
@@ -116,9 +119,17 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     sender: extracted.sender,
     kind: toKind(extracted.kind),
     facts: filterFactsByText(facts, extracted.text),
+    // A deadline is a date too: kept only when the letter prints it.
     deadlines: extracted.deadlines
       .filter((deadline) => parseISODate(deadline.date))
-      .map((deadline) => ({ date: deadline.date.trim(), label: deadline.label })),
+      .map((deadline) => ({ date: deadline.date.trim(), label: deadline.label }))
+      .filter(
+        (deadline) =>
+          filterFactsByText(
+            [{ kind: 'date', value: deadline.date, label: deadline.label }],
+            extracted.text,
+          ).length === 1,
+      ),
   }
   return Response.json(result)
 }

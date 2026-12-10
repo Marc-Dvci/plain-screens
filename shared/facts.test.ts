@@ -5,6 +5,7 @@ import {
   filterFactsByText,
   normalizeSeparators,
   unexplainedNumbers,
+  wordNumbers,
 } from './facts'
 import type { Fact } from './types'
 
@@ -55,6 +56,37 @@ describe('filterFactsByText', () => {
     const facts: Fact[] = [{ kind: 'date', value: '2027-01-06', label: 'appointment' }]
     expect(filterFactsByText(facts, 'Wednesday 6 January 2027 at 09:30.')).toHaveLength(1)
   })
+  it('drops a date whose month is not in the letter', () => {
+    const facts: Fact[] = [{ kind: 'date', value: '2026-07-14', label: 'by' }]
+    expect(filterFactsByText(facts, 'Pay by 14 January 2026.')).toHaveLength(0)
+  })
+  it('keeps a date printed as numbers', () => {
+    const facts: Fact[] = [{ kind: 'date', value: '2026-01-14', label: 'by' }]
+    expect(filterFactsByText(facts, 'Pay by 14/01/2026.')).toHaveLength(1)
+  })
+  it('keeps a date with a month name in another language', () => {
+    const facts: Fact[] = [{ kind: 'date', value: '2026-01-14', label: 'by' }]
+    expect(filterFactsByText(facts, 'Payer avant le 14 janvier 2026.')).toHaveLength(1)
+  })
+  it('keeps a duration the letter writes in words', () => {
+    const facts: Fact[] = [{ kind: 'reference', value: 'about thirty minutes', label: 'how long' }]
+    expect(
+      filterFactsByText(facts, 'The appointment will last about thirty minutes.'),
+    ).toHaveLength(1)
+  })
+  it('never finds a number inside another number in the letter', () => {
+    const facts: Fact[] = [{ kind: 'amount', value: '17 euros', label: 'pay' }]
+    expect(filterFactsByText(facts, 'Call 020 917 0199.')).toHaveLength(0)
+  })
+  it('keeps an IBAN and a phone number printed with their spaces', () => {
+    const facts: Fact[] = [
+      { kind: 'reference', value: 'IE29 AIBK 9311 5212 3456 78', label: 'IBAN' },
+      { kind: 'phone', value: '020 917 0199', label: 'call' },
+    ]
+    expect(
+      filterFactsByText(facts, 'IBAN IE29 AIBK 9311 5212 3456 78. Call 020 917 0199.'),
+    ).toHaveLength(2)
+  })
   it('drops a date whose day is not in the letter', () => {
     const facts: Fact[] = [{ kind: 'date', value: '2026-01-99', label: 'by' }]
     expect(filterFactsByText(facts, 'Pay by 14 January 2026.')).toHaveLength(0)
@@ -72,9 +104,17 @@ describe('allowedNumbers', () => {
   it('allows the whole-unit amount', () => {
     expect(unexplainedNumbers('Pay 84 euros', allowed)).toEqual([])
   })
-  it('allows date parts a line may speak', () => {
-    expect(unexplainedNumbers('Pay by Tuesday 14 January 2026', allowed)).toEqual([])
-    expect(unexplainedNumbers('on 1 January', allowed)).toEqual([])
+  it("does not allow a date's day or month alone: a date belongs in a date fact", () => {
+    expect(unexplainedNumbers('Pay 1 euro', allowed)).toEqual(['1'])
+    expect(unexplainedNumbers('Pay by 2026-01-14', allowed)).toEqual([])
+  })
+  it('never finds a number inside another number', () => {
+    expect(
+      unexplainedNumbers(
+        'Pay 17 euros',
+        allowedNumbers([{ kind: 'phone', value: '020 917 0199', label: 'call' }]),
+      ),
+    ).toEqual(['17'])
   })
   it('allows the unpadded hour', () => {
     expect(unexplainedNumbers('at 9:30', allowed)).toEqual([])
@@ -84,5 +124,23 @@ describe('allowedNumbers', () => {
   })
   it('flags an invented number', () => {
     expect(unexplainedNumbers('Pay 99 euros', allowed)).toEqual(['99'])
+  })
+})
+
+describe('wordNumbers', () => {
+  it.each([
+    ['about thirty minutes', ['30']],
+    ['twenty-five days', ['25']],
+    ['dix minutes', ['10']],
+    ['no numbers here', []],
+  ])('reads %j as %j', (text, expected) => {
+    expect(wordNumbers(text)).toEqual(expected)
+  })
+
+  it('lets a screen print in digits a number the letter writes in words', () => {
+    const allowed = allowedNumbers([
+      { kind: 'reference', value: 'about thirty minutes', label: 'how long' },
+    ])
+    expect(unexplainedNumbers('It takes about 30 minutes.', allowed)).toEqual([])
   })
 })

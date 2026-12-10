@@ -1,12 +1,13 @@
+import { namesMonth } from './months'
 import type { Fact } from './types'
 
 /**
  * Number matching between the letter, its extracted facts and the screens.
  *
- * Letters print numbers with spaces, dots and dashes ("0800 123 4567", "84.00",
- * "2026-01-14"). We normalise those separators away and compare digit sequences,
- * so the same number written two ways still matches, and an invented number
- * never passes.
+ * Letters print one number with spaces, dots, dashes, slashes or colons inside it ("020 917 0199", "84.00",
+ * "14/01/2026", "09:30"). A printed number is read whole, as a token, and compared by its digits, so the same
+ * number written two ways still matches. Numbers are never searched for inside other numbers: "17" is not in
+ * "020 917 0199".
  */
 
 /** Remove the separators letters use inside numbers: spaces, dots and dashes. */
@@ -19,56 +20,131 @@ export function digitRuns(value: string): string[] {
   return normalizeSeparators(value).match(/\d+/g) ?? []
 }
 
+/** A printed number: digit groups joined by one separator each ("020 917 0199", "84.00", "09:30"). */
+const NUMBER = /\d+(?:[ .:,/\-–](?=\d)\d+)*/g
+
+/** The numbers printed in a text, each as its digits only. */
+export function numberTokens(text: string): string[] {
+  return (text.match(NUMBER) ?? []).map((token) => token.replace(/\D/g, ''))
+}
+
 /**
- * Keep only facts whose digits really appear in the letter text.
- * Facts without digits (a place, a person) carry no number to verify and stay.
- * A date is printed many ways ("14/01/2026", "14 January 2026") but extracted as
- * YYYY-MM-DD, so its day and year are checked as parts; the month may be a word.
+ * Small numbers letters write as words ("about thirty minutes", "dix minutes"), in the languages the app reads.
+ * A screen writes numbers as digits, so "30 minutes" on a screen is the letter's "thirty minutes".
+ */
+const NUMBER_WORDS: Record<string, number> = Object.fromEntries(
+  [
+    'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty',
+    'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize',
+    'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince',
+    'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf',
+    'zero um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze',
+  ].flatMap((line) => line.split(' ').map((word, n) => [word, n] as [string, number])),
+)
+Object.assign(NUMBER_WORDS, {
+  une: 1,
+  una: 1,
+  uma: 1,
+  ein: 1,
+  eine: 1,
+  duas: 2,
+  vingt: 20,
+  veinte: 20,
+  zwanzig: 20,
+  vinte: 20,
+  thirty: 30,
+  trente: 30,
+  treinta: 30,
+  dreißig: 30,
+  trinta: 30,
+  forty: 40,
+  quarante: 40,
+  cuarenta: 40,
+  vierzig: 40,
+  quarenta: 40,
+  fifty: 50,
+  cinquante: 50,
+  cincuenta: 50,
+  fünfzig: 50,
+  cinquenta: 50,
+  sixty: 60,
+  soixante: 60,
+  sesenta: 60,
+  sechzig: 60,
+  sessenta: 60,
+  ninety: 90,
+  hundred: 100,
+})
+
+/** The numbers a text writes as words, as digits ("twenty-five" gives 25). */
+export function wordNumbers(text: string): string[] {
+  const found: string[] = []
+  const words = text.toLowerCase().match(/\p{L}+(?:-\p{L}+)?/gu) ?? []
+  for (const word of words) {
+    const [tens, unit] = word.split('-')
+    const a = NUMBER_WORDS[tens!]
+    if (a === undefined) continue
+    const b = unit === undefined ? 0 : NUMBER_WORDS[unit]
+    if (b === undefined) continue
+    found.push(String(a + (a >= 20 && b < 10 ? b : 0)))
+  }
+  return found
+}
+
+/** Every number the letter prints, whole and as runs of its groups ("020", "917 0199", ...), and in words. */
+function letterNumbers(text: string): Set<string> {
+  const found = new Set<string>(wordNumbers(text))
+  for (const token of text.match(NUMBER) ?? []) {
+    const groups = token.match(/\d+/g) ?? []
+    for (let i = 0; i < groups.length; i += 1) {
+      for (let j = i + 1; j <= groups.length; j += 1) found.add(groups.slice(i, j).join(''))
+    }
+  }
+  return found
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/**
+ * Keep only facts whose numbers the letter really prints. Facts without digits (a place name, a person) carry
+ * no number to verify and stay. A date is extracted as YYYY-MM-DD but printed many ways ("14/01/2026",
+ * "14 January 2026", "Wednesday 6 January"): its year and day must be printed, and its month too, as a word in
+ * any language the app reads or inside a numeric date.
  */
 export function filterFactsByText(facts: Fact[], text: string): Fact[] {
-  const haystack = normalizeSeparators(text)
+  const numbers = letterNumbers(text)
   return facts.filter((fact) => {
-    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fact.value.trim())
+    const iso = ISO_DATE.exec(fact.value.trim())
     if (iso) {
-      const year = iso[1]!
-      const day = iso[3]!
-      // Letters print the day padded or not ("06" or "6"); accept either.
-      const dayOk = haystack.includes(day) || haystack.includes(String(Number(day)))
-      return haystack.includes(year) && dayOk
+      const [, year, month, day] = iso as unknown as [string, string, string, string]
+      const d = String(Number(day))
+      const m = String(Number(month))
+      const dayOk = numbers.has(day) || numbers.has(d)
+      const numeric = [
+        `${day}${month}${year}`,
+        `${d}${m}${year}`,
+        `${d}${month}${year}`,
+        `${year}${month}${day}`,
+      ]
+      const monthOk = namesMonth(text, Number(month) - 1) || numeric.some((n) => numbers.has(n))
+      return numbers.has(year) && dayOk && monthOk
     }
-    const runs = digitRuns(fact.value)
-    return runs.every((run) => haystack.includes(run))
+    return numberTokens(fact.value).every((token) => numbers.has(token))
   })
 }
 
 /**
- * Every digit sequence a screen is allowed to show, because the letter's facts
- * contain it. Dates also allow their parts ("14", "1", "2026") because a line
- * may say "Tuesday 14 January"; amounts also allow the whole-unit form ("84"
- * for "84.00"); times allow the unpadded hour ("9" for "09:30").
+ * Every number a screen is allowed to print, as digits: each number in the letter's facts, read whole. An amount
+ * also allows its whole units ("84" for "84.00 euros") and a time its unpadded hour ("9:30" for "09:30"). Dates
+ * are written by the app from date facts, so a date's day or month alone is not a number a sentence may print.
  */
 export function allowedNumbers(facts: Fact[]): Set<string> {
   const allowed = new Set<string>()
   for (const fact of facts) {
-    for (const run of digitRuns(fact.value)) allowed.add(run)
-
-    const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fact.value.trim())
-    if (date) {
-      const [, year, month, day] = date
-      allowed.add(`${year}${month}${day}`)
-      allowed.add(year!)
-      allowed.add(month!)
-      allowed.add(day!)
-      allowed.add(String(Number(month)))
-      allowed.add(String(Number(day)))
-    }
-
+    for (const token of numberTokens(fact.value)) allowed.add(token)
+    for (const token of wordNumbers(fact.value)) allowed.add(token)
     const time = /^(\d{1,2}):(\d{2})/.exec(fact.value.trim())
-    if (time) {
-      allowed.add(String(Number(time[1])))
-      allowed.add(`${time[1]}${time[2]}`)
-    }
-
+    if (time) allowed.add(`${Number(time[1])}${time[2]}`)
     if (fact.kind === 'amount') {
       const amount = /(\d+)(?:[.,](\d{1,2}))?/.exec(fact.value)
       if (amount) {
@@ -80,7 +156,7 @@ export function allowedNumbers(facts: Fact[]): Set<string> {
   return allowed
 }
 
-/** Digit runs in a piece of screen text that no fact accounts for. */
+/** Numbers printed in a piece of screen text that no fact accounts for. */
 export function unexplainedNumbers(text: string, allowed: Set<string>): string[] {
-  return digitRuns(text).filter((run) => !allowed.has(run))
+  return numberTokens(text).filter((token) => !allowed.has(token))
 }
