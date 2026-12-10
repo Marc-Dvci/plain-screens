@@ -250,6 +250,35 @@ a {
   border-bottom: var(--rule) solid var(--hairline);
 }
 
+/* A letter row and its remove button share one rule line. */
+.ps-letter-item {
+  display: flex;
+  align-items: stretch;
+  border-top: var(--rule) solid var(--hairline);
+}
+
+.ps-letter-item:last-child {
+  border-bottom: var(--rule) solid var(--hairline);
+}
+
+.ps-letter-item .ps-letter-row {
+  border: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.ps-letter-remove {
+  flex: none;
+  width: 56px;
+  min-height: 56px;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .ps-letter-row .ps-icon {
   width: 48px;
   height: 48px;
@@ -633,6 +662,22 @@ a {
   border-radius: 8px;
   padding: 8px 12px;
   margin: -8px -12px;
+}
+
+/* The title while it is read aloud, and when focus lands on it after a page turn. */
+.ps-title[data-active='true'] {
+  outline: 4px solid var(--yellow);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.ps-title:focus {
+  outline: none;
+}
+
+.ps-title:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
 }
 
 /* The part being read aloud: a checklist, a choice, a fact band or a button. */

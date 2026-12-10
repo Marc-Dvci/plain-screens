@@ -123,3 +123,29 @@ export function primaryAmount(facts: Fact[]): string | null {
   const fact = facts.find((f) => f.kind === 'amount')
   return fact ? fact.value : null
 }
+
+/**
+ * The letter's next step, read from its screens' own actions so an amount and its date always belong together:
+ * the first @Pay (amount and due date), else the first @Remind (what and when). Null when there is neither.
+ */
+export function nextStep(
+  program: string,
+):
+  | { kind: 'pay'; amount: string; date: string }
+  | { kind: 'remind'; title: string; date: string }
+  | null {
+  const pay =
+    /@Pay\(\s*"([^"]+)"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"(\d{4}-\d{2}-\d{2})"/.exec(
+      program,
+    )
+  if (pay && parseISODate(pay[2]!)) return { kind: 'pay', amount: pay[1]!, date: pay[2]! }
+  const remind = /@Remind\(\s*"(\d{4}-\d{2}-\d{2})"\s*,\s*"([^"]+)"/.exec(program)
+  if (remind && parseISODate(remind[1]!))
+    return { kind: 'remind', title: remind[2]!, date: remind[1]! }
+  return null
+}
+
+/** A whole amount the way Easy Read writes it: "84.00 euros" becomes "84 euros"; "84.50 euros" stays. */
+export function plainAmounts(text: string): string {
+  return text.replace(/(\d+)[.,]00(?!\d)/g, '$1')
+}

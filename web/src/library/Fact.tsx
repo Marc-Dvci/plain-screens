@@ -1,6 +1,6 @@
 import { defineComponent, type ComponentRenderProps } from '@openuidev/react-lang'
 import { Fact as spec } from '@shared/library-spec'
-import { formatDate, isOverdue, relativeHint } from '@shared/dates'
+import { formatDate, isOverdue, plainAmounts, relativeHint } from '@shared/dates'
 import type { z } from 'zod'
 import { useLetter } from './context'
 import { Pictogram } from './Pictogram'
@@ -21,7 +21,7 @@ export const Fact = defineComponent({
     const raw = props.value ?? ''
     const keyword = KIND_KEYWORD[kind] ?? 'document'
 
-    let value = raw
+    let value = kind === 'amount' ? plainAmounts(raw) : raw
     let hint: string | null = null
     let overdue = false
     if (kind === 'date') {

@@ -39,6 +39,8 @@ const NUMBER_WORDS: Record<string, number> = Object.fromEntries(
     'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince',
     'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf',
     'zero um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze',
+    'zero jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście',
+    'нуль один два три чотири пять шість сім вісім девять десять одинадцять дванадцять',
   ].flatMap((line) => line.split(' ').map((word, n) => [word, n] as [string, number])),
 )
 Object.assign(NUMBER_WORDS, {
@@ -74,12 +76,25 @@ Object.assign(NUMBER_WORDS, {
   sessenta: 60,
   ninety: 90,
   hundred: 100,
+  dwadzieścia: 20,
+  trzydzieści: 30,
+  czterdzieści: 40,
+  pięćdziesiąt: 50,
+  двадцять: 20,
+  тридцять: 30,
+  сорок: 40,
+  пятдесят: 50,
 })
 
 /** The numbers a text writes as words, as digits ("twenty-five" gives 25). */
 export function wordNumbers(text: string): string[] {
   const found: string[] = []
-  const words = text.toLowerCase().match(/\p{L}+(?:-\p{L}+)?/gu) ?? []
+  // Ukrainian writes an apostrophe inside some numbers ("п’ять"): it is dropped before matching.
+  const words =
+    text
+      .toLowerCase()
+      .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
+      .match(/\p{L}+(?:-\p{L}+)?/gu) ?? []
   for (const word of words) {
     const [tens, unit] = word.split('-')
     const a = NUMBER_WORDS[tens!]
@@ -91,16 +106,23 @@ export function wordNumbers(text: string): string[] {
   return found
 }
 
-/** Every number the letter prints, whole and as runs of its groups ("020", "917 0199", ...), and in words. */
-function letterNumbers(text: string): Set<string> {
-  const found = new Set<string>(wordNumbers(text))
+/**
+ * The numbers a letter prints: `whole` holds each printed number read whole (and the numbers it writes in words);
+ * `parts` also holds each group of a number ("14", "01", "2026" in "14/01/2026"), for checking a date's day and year.
+ */
+function letterNumbers(text: string): { whole: Set<string>; parts: Set<string> } {
+  const whole = new Set<string>(wordNumbers(text))
+  const parts = new Set<string>(whole)
   for (const token of text.match(NUMBER) ?? []) {
     const groups = token.match(/\d+/g) ?? []
-    for (let i = 0; i < groups.length; i += 1) {
-      for (let j = i + 1; j <= groups.length; j += 1) found.add(groups.slice(i, j).join(''))
-    }
+    whole.add(groups.join(''))
+    parts.add(groups.join(''))
+    for (const group of groups) parts.add(group)
+    // An amount printed with cents ("84.00") is also the whole-unit amount ("84").
+    const cents = /^(\d+)[.,]\d{2}$/.exec(token)
+    if (cents) whole.add(cents[1]!)
   }
-  return found
+  return { whole, parts }
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -112,24 +134,28 @@ const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
  * any language the app reads or inside a numeric date.
  */
 export function filterFactsByText(facts: Fact[], text: string): Fact[] {
-  const numbers = letterNumbers(text)
+  const { whole, parts } = letterNumbers(text)
+  // Years the letter prints; a date printed without one ("Wednesday 6 January") takes a year close to them.
+  const years = [...parts].filter((n) => /^(19|20)\d\d$/.test(n)).map(Number)
   return facts.filter((fact) => {
     const iso = ISO_DATE.exec(fact.value.trim())
     if (iso) {
       const [, year, month, day] = iso as unknown as [string, string, string, string]
       const d = String(Number(day))
       const m = String(Number(month))
-      const dayOk = numbers.has(day) || numbers.has(d)
+      const dayOk = parts.has(day) || parts.has(d)
       const numeric = [
         `${day}${month}${year}`,
         `${d}${m}${year}`,
         `${d}${month}${year}`,
         `${year}${month}${day}`,
       ]
-      const monthOk = namesMonth(text, Number(month) - 1) || numeric.some((n) => numbers.has(n))
-      return numbers.has(year) && dayOk && monthOk
+      const monthOk = namesMonth(text, Number(month) - 1) || numeric.some((n) => whole.has(n))
+      const yearOk =
+        parts.has(year) || years.length === 0 || years.some((y) => Math.abs(y - Number(year)) <= 1)
+      return yearOk && dayOk && monthOk
     }
-    return numberTokens(fact.value).every((token) => numbers.has(token))
+    return numberTokens(fact.value).every((token) => whole.has(token))
   })
 }
 

@@ -74,6 +74,15 @@ describe('filterFactsByText', () => {
       filterFactsByText(facts, 'The appointment will last about thirty minutes.'),
     ).toHaveLength(1)
   })
+  it('keeps a date the letter prints without its year', () => {
+    const facts: Fact[] = [{ kind: 'date', value: '2027-01-06', label: 'appointment' }]
+    const letter = 'Date: 7 December 2026. Come on Wednesday 6 January at 09:30.'
+    expect(filterFactsByText(facts, letter)).toHaveLength(1)
+  })
+  it('drops part of a printed number offered as a number of its own', () => {
+    const facts: Fact[] = [{ kind: 'reference', value: '917', label: 'part of the phone' }]
+    expect(filterFactsByText(facts, 'Call 020 917 0199.')).toHaveLength(0)
+  })
   it('never finds a number inside another number in the letter', () => {
     const facts: Fact[] = [{ kind: 'amount', value: '17 euros', label: 'pay' }]
     expect(filterFactsByText(facts, 'Call 020 917 0199.')).toHaveLength(0)
@@ -132,6 +141,9 @@ describe('wordNumbers', () => {
     ['about thirty minutes', ['30']],
     ['twenty-five days', ['25']],
     ['dix minutes', ['10']],
+    ['trzydzieści minut', ['30']],
+    ['тридцять хвилин', ['30']],
+    ['п’ять днів', ['5']],
     ['no numbers here', []],
   ])('reads %j as %j', (text, expected) => {
     expect(wordNumbers(text)).toEqual(expected)

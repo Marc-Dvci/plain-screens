@@ -1,4 +1,4 @@
-import { formatDate, isOverdue, relativeHint } from '@shared/dates'
+import { formatDate, isOverdue, relativeHint, plainAmounts } from '@shared/dates'
 import { t } from '@shared/i18n'
 import type { Language } from '@shared/types'
 import { useState } from 'react'
@@ -69,7 +69,7 @@ export function PayOverlay({
   const overdue = due ? isOverdue(due) : false
   return (
     <Overlay title={t(language, 'pay')} language={language} onClose={onClose}>
-      <p className="ps-pay-amount">{pay.amount}</p>
+      <p className="ps-pay-amount">{plainAmounts(pay.amount)}</p>
       {due ? (
         <p className="ps-pay-due" data-overdue={overdue}>
           {t(language, 'payBy')} {formatDate(due, language)}

@@ -16,9 +16,9 @@ function screenTitles(program: string): string[] {
 
 describe('mergeRepair', () => {
   it('replaces only the changed statement and stays parseable', () => {
-    const merged = mergeRepair(EXAMPLE_PROGRAMS.energy, 'l3 = Line("Pay 84 euros today.")')
-    expect(merged).toContain('Pay 84 euros today.')
-    expect(merged).not.toContain('Pay 84 euros now.')
+    const merged = mergeRepair(EXAMPLE_PROGRAMS.energy, 'l3 = Line("Pay 47 euros soon.")')
+    expect(merged).toContain('Pay 47 euros soon.')
+    expect(merged).not.toContain('Pay 47 euros by the date shown.')
     expect(parser.parse(merged).meta.errors).toEqual([])
     expect(screenTitles(merged)).toHaveLength(3)
   })
@@ -53,9 +53,9 @@ al1 = Line("Here is the answer.")`
     const merged = appendAnswerScreens(EXAMPLE_PROGRAMS.energy, answer, 0)
     expect(parser.parse(merged).meta.errors).toEqual([])
     expect(screenTitles(merged)).toEqual([
-      'Pay your energy bill',
+      'Pay your water bill',
       'You asked',
-      'Need help?',
+      'Questions about the bill?',
       'What to do',
     ])
   })
@@ -75,7 +75,7 @@ l1 = Line("An answer line.")`
     expect(result.meta.errors).toEqual([])
     expect(screenTitles(merged)).toHaveLength(4)
     // The original first line is untouched.
-    expect(merged).toContain('Northfield Energy sent you this bill.')
+    expect(merged).toContain('Eastgate Water sent you this bill.')
     expect(merged).toContain('An answer line.')
   })
 })

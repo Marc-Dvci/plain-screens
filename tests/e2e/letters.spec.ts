@@ -141,3 +141,16 @@ test('read aloud speaks everything on the screen, checklist items included', asy
   expect(items.length).toBeGreaterThan(0)
   for (const item of items) expect(spoken.join(' ')).toContain(item)
 })
+
+test('a letter can be removed from the home list after a confirmation', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await page.goto('/?demo=1')
+  await expect(page.locator('.ps-letter-item')).toHaveCount(1)
+  // The next step pairs the amount with its own date, from the screens' Pay button.
+  await expect(page.locator('.ps-letter-status')).toContainText('84 euros')
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: /Remove/ }).click()
+  await expect(page.locator('.ps-letter-item')).toHaveCount(0)
+})

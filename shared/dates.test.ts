@@ -3,7 +3,9 @@ import {
   daysUntil,
   formatDate,
   isOverdue,
+  nextStep,
   parseISODate,
+  plainAmounts,
   primaryAmount,
   primaryDate,
   relativeHint,
@@ -75,5 +77,38 @@ describe('primaryDate and primaryAmount', () => {
     expect(primaryDate(facts, [])).toBe('2026-01-14')
     expect(primaryAmount(facts)).toBe('84 euros')
     expect(primaryAmount([{ kind: 'phone', value: '0800', label: 'call' }])).toBeNull()
+  })
+})
+
+describe('nextStep', () => {
+  it("takes the amount and its date from the same Pay action, not the letter's first amount", () => {
+    const program = `b1 = BigButton("Pay 30 euros", @Pay("30 euros", "88421376", "", "https://pay.example", "2026-12-24"), Picture("pay"))
+f5 = Fact("amount", "60 euros", "Full charge")`
+    expect(nextStep(program)).toEqual({ kind: 'pay', amount: '30 euros', date: '2026-12-24' })
+  })
+
+  it('falls back to a reminder when there is nothing to pay', () => {
+    expect(
+      nextStep('b1 = BigButton("Add", @Remind("2027-01-06", "Hospital appointment"))'),
+    ).toEqual({
+      kind: 'remind',
+      title: 'Hospital appointment',
+      date: '2027-01-06',
+    })
+  })
+
+  it('is null without a dated action', () => {
+    expect(nextStep('b1 = BigButton("Done", @Done())')).toBeNull()
+  })
+})
+
+describe('plainAmounts', () => {
+  it.each([
+    ['84.00 euros', '84 euros'],
+    ['Pay 84,00 euros now.', 'Pay 84 euros now.'],
+    ['84.50 euros', '84.50 euros'],
+    ['Room 12', 'Room 12'],
+  ])('writes %j as %j', (text, expected) => {
+    expect(plainAmounts(text)).toBe(expected)
   })
 })

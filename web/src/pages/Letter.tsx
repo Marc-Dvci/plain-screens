@@ -1,7 +1,7 @@
 import { Renderer, type LibraryActionEvent } from '@openuidev/react-lang'
 import type { ParseResult } from '@openuidev/lang-core'
 import { buildICS } from '@shared/ics'
-import { formatDate, primaryAmount, primaryDate } from '@shared/dates'
+import { formatDate, primaryAmount, primaryDate, relativeHint } from '@shared/dates'
 import { checkEasyRead } from '@shared/easyread'
 import { t } from '@shared/i18n'
 import { notUnderstandQuestion } from '@shared/prompts'
@@ -74,11 +74,19 @@ export function Letter(): React.ReactElement {
     setResponse(text)
   }, [])
   const setIndexBoth = useCallback((index: number) => {
-    // A new screen starts at its top, like turning a page.
-    if (index !== indexRef.current) window.scrollTo({ top: 0 })
+    // A new screen starts at its top, like turning a page, and focus moves to its title for screen readers.
+    const turned = index !== indexRef.current
+    if (turned) window.scrollTo({ top: 0 })
     indexRef.current = index
     setCurrentIndex(index)
+    if (turned) {
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('.ps-title')?.focus({ preventScroll: true }),
+      )
+    }
   }, [])
+  // What "Try again" repeats after a question fails.
+  const retryRef = useRef<(() => void) | null>(null)
   const setStreamingBoth = useCallback((value: boolean) => {
     streamingRef.current = value
     setIsStreaming(value)
@@ -127,7 +135,7 @@ export function Letter(): React.ReactElement {
         setStatus(message ? { kind: 'repaired', message } : null)
         rounds += 1
       }
-      // A number the letter does not contain never reaches the reader: its statement goes.
+      // A number the letter does not contain never reaches the reader: its statement goes, and the reader is told.
       const unknown = violations.filter((v) => v.code === 'number-not-in-letter')
       if (unknown.length > 0) {
         current = dropStatements(
@@ -135,6 +143,7 @@ export function Letter(): React.ReactElement {
           unknown.map((v) => v.statementId),
         )
         setResponseBoth(current)
+        setStatus({ kind: 'info', message: t(language, 'droppedNumbers') })
       }
       setStreamingBoth(false)
       return current
@@ -339,13 +348,16 @@ export function Letter(): React.ReactElement {
         )
       } catch (error) {
         setStreamingBoth(false)
+        const demo = error instanceof DemoQuestionError
+        retryRef.current = demo ? null : () => void ask(question)
         setStatus(
-          error instanceof DemoQuestionError
+          demo
             ? { kind: 'info', message: t(record.language, 'demoAskLine') }
             : { kind: 'error', message: t(record.language, 'errorGeneric') },
         )
         return
       }
+      retryRef.current = null
       const merged = appendAnswerScreens(responseRef.current, answer, indexRef.current)
       setResponseBoth(merged)
       const final = await checkAndRepair(merged, extract.facts, record.language, transport)
@@ -390,9 +402,11 @@ export function Letter(): React.ReactElement {
       let text = ''
       if (node.typeName === 'Line') text = words(p.text)
       else if (node.typeName === 'Fact') {
-        const value =
-          p.kind === 'date' ? formatDate(words(p.value), record.language) : words(p.value)
-        text = `${words(p.label)}. ${value}`
+        const date = p.kind === 'date'
+        const value = date ? formatDate(words(p.value), record.language) : words(p.value)
+        // The day count on the band is read too ("in 30 days", "2 days late").
+        const hint = date ? relativeHint(words(p.value), record.language) : null
+        text = `${words(p.label)}. ${value}${hint ? `, ${hint}` : ''}`
       } else if (node.typeName === 'Checklist') text = [words(p.name), ...list(p.items)].join('. ')
       else if (node.typeName === 'Choice') text = [words(p.question), ...list(p.options)].join('. ')
       else if (node.typeName === 'BigButton') text = words(p.label)
@@ -458,9 +472,12 @@ export function Letter(): React.ReactElement {
         case 'continue_conversation':
           void ask(text(e.params.message) || e.humanFriendlyMessage || '')
           break
-        case 'open_url':
-          window.open(text(e.params.url), '_blank', 'noopener')
+        case 'open_url': {
+          // Only web pages: a link the model wrote never opens another scheme.
+          const url = text(e.params.url)
+          if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener')
           break
+        }
       }
     },
     [ask, id, persist],
@@ -472,15 +489,21 @@ export function Letter(): React.ReactElement {
   }, [ask, currentScreen])
 
   const touchX = useRef<number | null>(null)
+  const touchY = useRef<number | null>(null)
   const onTouchStart = (event: React.TouchEvent): void => {
     touchX.current = event.touches[0]?.clientX ?? null
+    touchY.current = event.touches[0]?.clientY ?? null
   }
   const onTouchEnd = (event: React.TouchEvent): void => {
     if (touchX.current === null) return
     const end = event.changedTouches[0]?.clientX ?? touchX.current
+    const endY = event.changedTouches[0]?.clientY ?? touchY.current ?? 0
     const delta = end - touchX.current
+    const deltaY = endY - (touchY.current ?? endY)
     touchX.current = null
-    if (Math.abs(delta) < 60) return
+    touchY.current = null
+    // A sideways swipe turns the page; a scroll that drifts sideways does not.
+    if (Math.abs(delta) < 60 || Math.abs(deltaY) > Math.abs(delta)) return
     // A swipe towards the start of the line turns the page: left in English, right in Arabic.
     const towardsStart = letterRef.current?.language === 'ar' ? delta > 0 : delta < 0
     if (towardsStart) setIndexBoth(Math.min(indexRef.current + 1, count - 1))
@@ -541,6 +564,11 @@ export function Letter(): React.ReactElement {
               <span className="ps-spinner" />
             ) : null}
             {statusMessage}
+            {status?.kind === 'error' && retryRef.current ? (
+              <button type="button" className="ps-link" onClick={() => retryRef.current?.()}>
+                {t(language, 'tryAgain')}
+              </button>
+            ) : null}
           </div>
         ) : null}
 

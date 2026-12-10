@@ -2,6 +2,7 @@ import { defineComponent, type ComponentRenderProps } from '@openuidev/react-lan
 import { Screen as spec } from '@shared/library-spec'
 import { Fragment } from 'react'
 import type { z } from 'zod'
+import { useLetter } from './context'
 
 type Props = z.infer<typeof spec.props>
 
@@ -14,11 +15,15 @@ export const Screen = defineComponent({
     const tone = props.tone ?? 'info'
     const lines = props.lines ?? []
     const actions = props.actions ?? []
+    const { activeLineId } = useLetter()
     return (
       <section className="ps-screen" data-tone={tone}>
         {props.picture ? <div className="ps-screen-pic">{renderNode(props.picture)}</div> : null}
         <div className="ps-screen-body">
-          <h1 className="ps-title">{props.title ?? ''}</h1>
+          {/* Focus moves here when the reader turns to this screen, so a screen reader starts at the title. */}
+          <h1 className="ps-title" tabIndex={-1} data-active={activeLineId === '__title'}>
+            {props.title ?? ''}
+          </h1>
           <div className="ps-lines">
             {lines.map((line, index) => (
               <Fragment key={index}>{renderNode(line)}</Fragment>

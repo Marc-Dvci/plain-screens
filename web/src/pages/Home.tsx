@@ -1,11 +1,18 @@
-import { formatDate, isOverdue, primaryAmount, primaryDate } from '@shared/dates'
+import {
+  formatDate,
+  isOverdue,
+  nextStep,
+  plainAmounts,
+  primaryAmount,
+  primaryDate,
+} from '@shared/dates'
 import { t } from '@shared/i18n'
 import { EXAMPLE_NAMES, type ExampleName, type Language, type Letter } from '@shared/types'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Footer } from '../components/Footer'
 import { Icon, type IconName } from '../components/icons'
-import { listLetters } from '../lib/storage'
+import { deleteLetter, listLetters } from '../lib/storage'
 
 const KIND_ICON: Record<Letter['kind'], IconName> = {
   bill: 'energy',
@@ -27,11 +34,23 @@ const EXAMPLE_META: Record<
 
 function statusOf(letter: Letter): { text: string; overdue: boolean; done: boolean } {
   if (letter.done) return { text: t(letter.language, 'done'), overdue: false, done: true }
-  const amount = primaryAmount(letter.facts)
-  const date = primaryDate(letter.facts, letter.deadlines)
+  // The screens' own Pay or Remind action keeps an amount with its date; the facts are the fallback.
+  const step = nextStep(letter.program)
+  if (step?.kind === 'remind') {
+    return {
+      text: `${step.title} · ${formatDate(step.date, letter.language)}`,
+      overdue: isOverdue(step.date),
+      done: false,
+    }
+  }
+  const amount = step?.kind === 'pay' ? step.amount : primaryAmount(letter.facts)
+  const date = step?.kind === 'pay' ? step.date : primaryDate(letter.facts, letter.deadlines)
   if (amount && date) {
     return {
-      text: t(letter.language, 'statusPay', { amount, date: formatDate(date, letter.language) }),
+      text: t(letter.language, 'statusPay', {
+        amount: plainAmounts(amount),
+        date: formatDate(date, letter.language),
+      }),
       overdue: isOverdue(date),
       done: false,
     }
@@ -90,21 +109,36 @@ export function Home({
         <div>
           {letters.map((letter) => {
             const status = statusOf(letter)
+            const remove = async (): Promise<void> => {
+              if (!window.confirm(t(language, 'removeConfirm', { sender: letter.sender }))) return
+              await deleteLetter(letter.id)
+              setLetters((all) => all.filter((l) => l.id !== letter.id))
+            }
             return (
-              <Link key={letter.id} to={`/letter/${letter.id}`} className="ps-letter-row">
-                <Icon name={KIND_ICON[letter.kind]} />
-                <span className="ps-letter-text">
-                  <span className="ps-letter-sender">{letter.sender}</span>
-                  <span
-                    className="ps-letter-status"
-                    data-overdue={status.overdue}
-                    data-done={status.done}
-                  >
-                    {status.text}
+              <div key={letter.id} className="ps-letter-item">
+                <Link to={`/letter/${letter.id}`} className="ps-letter-row">
+                  <Icon name={KIND_ICON[letter.kind]} />
+                  <span className="ps-letter-text">
+                    <span className="ps-letter-sender">{letter.sender}</span>
+                    <span
+                      className="ps-letter-status"
+                      data-overdue={status.overdue}
+                      data-done={status.done}
+                    >
+                      {status.text}
+                    </span>
                   </span>
-                </span>
-                <Icon name="chevron-right" className="ps-letter-chevron" />
-              </Link>
+                  <Icon name="chevron-right" className="ps-letter-chevron" />
+                </Link>
+                <button
+                  type="button"
+                  className="ps-letter-remove ps-tap"
+                  aria-label={`${t(language, 'remove')}: ${letter.sender}`}
+                  onClick={() => void remove()}
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
             )
           })}
         </div>

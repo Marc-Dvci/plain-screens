@@ -1,5 +1,6 @@
 import { defineComponent, type ComponentRenderProps } from '@openuidev/react-lang'
 import { Line as spec } from '@shared/library-spec'
+import { plainAmounts } from '@shared/dates'
 import type { z } from 'zod'
 import { useLetter } from './context'
 
@@ -16,7 +17,7 @@ export const Line = defineComponent({
     return (
       <div className="ps-line" data-active={active}>
         {props.picture ? <span className="ps-line-pic">{renderNode(props.picture)}</span> : null}
-        <p>{props.text ?? ''}</p>
+        <p>{plainAmounts(props.text ?? '')}</p>
       </div>
     )
   },

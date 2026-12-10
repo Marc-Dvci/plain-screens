@@ -1,25 +1,15 @@
 {
  "name": "northfield",
  "extract": {
-  "text": "NorthfieldEnergy\n\nNorthfield Energy Supply Ltd.\n14 Kiln Road, Northfield, A65 F4E2\nCustomer care: 020 914 5520\nwww.northfield-energy.example\n\nMr A. Reader\n27 Maple Avenue\nNorthfield\nA65 K2W9\n\nDate: 9 December 2026\nAccount number: 4471 8820\nBill reference: 1234567890\nBilling period: 1 Sep – 30 Nov 2026\n\nYour energy bill is ready\nStatement of account — please pay by the date shown below\n\nDear Customer,\n\nThank you for choosing Northfield Energy. This statement sets out the charges for the gas and electricity supplied to the above property during the billing period shown. The amount now due takes into account your previous balance, the payments we have received, and the unit charges and standing charge for the period. Please check the details and contact us if anything is unclear.\n\n84.00 euros\nTotal amount due\nPay by 8 January 2027\n\nYou can pay this bill in several ways. The quickest way is online at https://pay.northfield-energy.example using your bill reference. You may also pay by bank transfer to the account below, quoting your reference so that we can match your payment to your account. If you pay at a bank or by cheque, please allow several working days for the payment to reach us. Payments made after the due date may incur a late charge under the terms of your tariff.\n\nAccount name Northfield Energy Supply Ltd.\nIBAN IE29 AIBK 9311 5212 3456 78\nPayment reference 1234567890\nAmount 84.00 euros\nDue date 8 January 2027\n\nIf you are having difficulty paying this bill, please call our customer care team on 020 914 5520. We can discuss a payment plan and tell you about extra support. Lines are open Monday to Friday, 8am to 6pm. Calls to customer care are free from landlines and mobiles.\n\nYours faithfully,\nThe Northfield Energy Team\n\nNorthfield Energy Supply Ltd. is registered in Ireland. Registered office: 14 Kiln Road, Northfield, A65 F4E2. This bill is issued under the terms of your supply agreement. If you do not pay by the due date, we may apply a late payment charge and, after giving notice, refer the account to our collections process. You have the right to complain about your bill; if we cannot resolve your complaint you may refer it to the Commission for Regulation of Utilities. Please quote your account number 4471 8820 and bill reference 1234567890 in all correspondence. VAT where applicable is included in the total shown.",
+  "text": "NorthfieldEnergy\nNorthfield Energy Supply Ltd.\n14 Kiln Road, Northfield, A65 F4E2\nCustomer care: 020 914 5520\nwww.northfield-energy.example\nMr A. Reader\n27 Maple Avenue\nNorthfield\nA65 K2W9\nDate: 9 December 2026\nAccount number: 4471 8820\nBill reference: 1234567890\nBilling period: 1 Sep – 30 Nov 2026\nYour energy bill is ready\nStatement of account — please pay by the date shown below\nDear Customer,\nThank you for choosing Northfield Energy. This statement sets out the charges for the gas and electricity supplied to the above property during the billing period shown. The amount now due takes into account your previous balance, the payments we have received, and the unit charges and standing charge for the period. Please check the details and contact us if anything is unclear.\n84.00 euros\nTotal amount due\nPay by 8 January 2027\nYou can pay this bill in several ways. The quickest way is online at https://pay.northfield-energy.example using your bill reference. You may also pay by bank transfer to the account below, quoting your reference so that we can match your payment to your account. If you pay at a bank or by cheque, please allow several working days for the payment to reach us. Payments made after the due date may incur a late charge under the terms of your tariff.\nAccount name\nNorthfield Energy Supply Ltd.\nIBAN\nIE29 AIBK 9311 5212 3456 78\nPayment reference\n1234567890\nAmount\n84.00 euros\nDue date\n8 January 2027\nIf you are having difficulty paying this bill, please call our customer care team on 020 914 5520. We can discuss a payment plan and tell you about extra support. Lines are open Monday to Friday, 8am to 6pm. Calls to customer care are free from landlines and mobiles.\nYours faithfully,\nThe Northfield Energy Team\nNorthfield Energy Supply Ltd. is registered in Ireland. Registered office: 14 Kiln Road, Northfield, A65 F4E2. This bill is issued under the terms of your supply agreement. If you do not pay by the due date, we may apply a late payment charge and, after giving notice, refer the account to our collections process. You have the right to complain about your bill; if we cannot resolve your complaint you may refer it to the Commission for Regulation of Utilities. Please quote your account number 4471 8820 and bill reference 1234567890 in all correspondence. VAT where applicable is included in the total shown.",
   "language": "en",
   "sender": "Northfield Energy Supply Ltd.",
   "kind": "bill",
   "facts": [
    {
-    "kind": "amount",
-    "value": "84.00 euros",
-    "label": "Total amount due"
-   },
-   {
-    "kind": "date",
-    "value": "2027-01-08",
-    "label": "Pay by this day"
-   },
-   {
     "kind": "date",
     "value": "2026-12-09",
-    "label": "Date of letter"
+    "label": "Date"
    },
    {
     "kind": "reference",
@@ -32,9 +22,34 @@
     "label": "Bill reference"
    },
    {
+    "kind": "amount",
+    "value": "84.00 euros",
+    "label": "Total amount due"
+   },
+   {
+    "kind": "date",
+    "value": "2027-01-08",
+    "label": "Pay by"
+   },
+   {
     "kind": "reference",
     "value": "IE29 AIBK 9311 5212 3456 78",
-    "label": "IBAN for bank transfer"
+    "label": "IBAN"
+   },
+   {
+    "kind": "reference",
+    "value": "1234567890",
+    "label": "Payment reference"
+   },
+   {
+    "kind": "amount",
+    "value": "84.00 euros",
+    "label": "Amount"
+   },
+   {
+    "kind": "date",
+    "value": "2027-01-08",
+    "label": "Due date"
    },
    {
     "kind": "phone",
@@ -42,509 +57,514 @@
     "label": "Customer care"
    },
    {
-    "kind": "time",
-    "value": "18:00",
-    "label": "Lines open until"
+    "kind": "place",
+    "value": "14 Kiln Road, Northfield, A65 F4E2",
+    "label": "Sender address"
+   },
+   {
+    "kind": "place",
+    "value": "27 Maple Avenue, Northfield, A65 K2W9",
+    "label": "Recipient address"
    }
   ],
   "deadlines": [
    {
     "date": "2027-01-08",
-    "label": "Pay your bill by this day"
+    "label": "Pay by this day"
    }
   ]
  },
  "screens": [
   {
-   "t": 820,
+   "t": 955,
    "delta": "root"
   },
   {
-   "t": 835,
+   "t": 993,
    "delta": " = Screens(["
   },
   {
-   "t": 897,
+   "t": 1055,
    "delta": "s1, s"
   },
   {
-   "t": 897,
+   "t": 1055,
    "delta": "2, s3"
   },
   {
-   "t": 913,
-   "delta": "])\ns1"
+   "t": 1060,
+   "delta": "])"
   },
   {
-   "t": 960,
-   "delta": " = Screen(Picture"
+   "t": 1090,
+   "delta": "\ns1 ="
   },
   {
-   "t": 961,
-   "delta": "(\"pay\"), \""
+   "t": 1166,
+   "delta": " Screen(P"
   },
   {
-   "t": 1022,
-   "delta": "Pay your energy"
+   "t": 1166,
+   "delta": "icture(\"pay\"),"
   },
   {
-   "t": 1053,
-   "delta": " bill\", [l"
+   "t": 1193,
+   "delta": " \"Your"
   },
   {
-   "t": 1053,
-   "delta": "1, f"
+   "t": 1193,
+   "delta": " energy bill\", ["
   },
   {
-   "t": 1068,
-   "delta": "1, f2"
+   "t": 1246,
+   "delta": "l1,"
   },
   {
-   "t": 1099,
-   "delta": "], ["
+   "t": 1246,
+   "delta": " f1, f"
   },
   {
-   "t": 1161,
+   "t": 1271,
+   "delta": "2], ["
+  },
+  {
+   "t": 1305,
    "delta": "b1], \""
   },
   {
-   "t": 1161,
+   "t": 1364,
    "delta": "todo\")\nl"
   },
   {
-   "t": 1176,
+   "t": 1365,
    "delta": "1 = Line"
   },
   {
-   "t": 1238,
+   "t": 1412,
    "delta": "(\"Northfield Energy"
   },
   {
-   "t": 1254,
+   "t": 1441,
    "delta": " sent you this bill"
   },
   {
-   "t": 1285,
-   "delta": ".\", Picture(\""
+   "t": 1468,
+   "delta": ".\", Picture(\"letter"
   },
   {
-   "t": 1300,
-   "delta": "letter\"))\nf"
+   "t": 1468,
+   "delta": "\"))\nf1"
   },
   {
-   "t": 1300,
-   "delta": "1 ="
+   "t": 1521,
+   "delta": " = Fact(\""
   },
   {
-   "t": 1331,
-   "delta": " Fact(\"amount\","
+   "t": 1521,
+   "delta": "amount\", \"8"
   },
   {
-   "t": 1408,
-   "delta": " \"84 euros"
+   "t": 1605,
+   "delta": "4.00"
   },
   {
-   "t": 1408,
-   "delta": "\", \"You"
+   "t": 1605,
+   "delta": " euros\", \"You"
   },
   {
-   "t": 1439,
+   "t": 1633,
    "delta": " must pay\")\n"
   },
   {
-   "t": 1439,
+   "t": 1633,
    "delta": "f2 = Fact"
   },
   {
-   "t": 1517,
+   "t": 1689,
    "delta": "(\"date\", \""
   },
   {
-   "t": 1517,
+   "t": 1689,
    "delta": "2027"
   },
   {
-   "t": 1517,
+   "t": 1713,
    "delta": "-01-"
   },
   {
-   "t": 1564,
+   "t": 1740,
    "delta": "08\", \""
   },
   {
-   "t": 1564,
+   "t": 1795,
    "delta": "Pay by this day"
   },
   {
-   "t": 1607,
+   "t": 1795,
    "delta": "\")\nb1"
   },
   {
-   "t": 1607,
+   "t": 1849,
    "delta": " = Big"
   },
   {
-   "t": 1672,
+   "t": 1874,
    "delta": "Button(\"Pay now"
   },
   {
-   "t": 1672,
+   "t": 1874,
    "delta": "\", @Pay(\""
   },
   {
-   "t": 1718,
-   "delta": "84 euros\","
-  },
-  {
-   "t": 1718,
-   "delta": " \"123"
-  },
-  {
-   "t": 1733,
-   "delta": "4567"
-  },
-  {
-   "t": 1765,
-   "delta": "890\","
-  },
-  {
-   "t": 1812,
-   "delta": " \"IE29"
-  },
-  {
-   "t": 1812,
-   "delta": " AIBK "
-  },
-  {
-   "t": 1843,
-   "delta": "9311"
-  },
-  {
-   "t": 1875,
-   "delta": " 521"
-  },
-  {
-   "t": 1889,
-   "delta": "2 34"
+   "t": 1906,
+   "delta": "84.0"
   },
   {
    "t": 1953,
-   "delta": "56 7"
+   "delta": "0 euros\", \""
   },
   {
    "t": 1953,
-   "delta": "8\", \"https"
+   "delta": "1234"
   },
   {
-   "t": 2011,
-   "delta": "://pay.n"
+   "t": 1991,
+   "delta": "5678"
   },
   {
-   "t": 2018,
-   "delta": "orthfield-energy.example"
+   "t": 2006,
+   "delta": "90\", \""
   },
   {
-   "t": 2018,
-   "delta": "\", \"20"
+   "t": 2152,
+   "delta": "IE29 A"
   },
   {
-   "t": 2044,
-   "delta": "27-0"
+   "t": 2152,
+   "delta": "IBK 9"
   },
   {
-   "t": 2072,
-   "delta": "1-08"
+   "t": 2152,
+   "delta": "311 "
   },
   {
-   "t": 2122,
-   "delta": "\"), Picture"
+   "t": 2152,
+   "delta": "5212"
   },
   {
-   "t": 2122,
-   "delta": "(\"pay\"), \""
+   "t": 2183,
+   "delta": " 345"
   },
   {
-   "t": 2173,
-   "delta": "primary\")\ns"
+   "t": 2183,
+   "delta": "6 78"
   },
   {
-   "t": 2199,
-   "delta": "2 = Screen"
+   "t": 2210,
+   "delta": "\", \"https://"
   },
   {
-   "t": 2199,
-   "delta": "(Picture(\""
+   "t": 2259,
+   "delta": "pay.northfield"
   },
   {
-   "t": 2304,
+   "t": 2307,
+   "delta": "-energy.example\","
+  },
+  {
+   "t": 2307,
+   "delta": " \"202"
+  },
+  {
+   "t": 2310,
+   "delta": "7-01"
+  },
+  {
+   "t": 2396,
+   "delta": "-08\"),"
+  },
+  {
+   "t": 2396,
+   "delta": " Picture(\"pay"
+  },
+  {
+   "t": 2424,
+   "delta": "\"), \"primary\")"
+  },
+  {
+   "t": 2424,
+   "delta": "\ns2 ="
+  },
+  {
+   "t": 2485,
+   "delta": " Screen(Picture(\""
+  },
+  {
+   "t": 2512,
    "delta": "phone\"), \"Need"
   },
   {
-   "t": 2304,
-   "delta": " help?\", ["
+   "t": 2512,
+   "delta": " help paying"
   },
   {
-   "t": 2304,
-   "delta": "l2, f"
+   "t": 2570,
+   "delta": "?\", [l"
   },
   {
-   "t": 2331,
-   "delta": "3,"
+   "t": 2570,
+   "delta": "2, f"
   },
   {
-   "t": 2331,
-   "delta": " f4], ["
+   "t": 2605,
+   "delta": "3], [b"
   },
   {
-   "t": 2351,
-   "delta": "b2])\n"
+   "t": 2624,
+   "delta": "2])\nl"
   },
   {
-   "t": 2404,
-   "delta": "l2 = Line"
+   "t": 2672,
+   "delta": "2 = Line"
   },
   {
-   "t": 2404,
-   "delta": "(\"Call us"
+   "t": 2672,
+   "delta": "(\"Call us if"
   },
   {
-   "t": 2455,
-   "delta": " if you cannot pay"
+   "t": 2724,
+   "delta": " you cannot pay the"
   },
   {
-   "t": 2480,
-   "delta": ".\", Picture(\""
+   "t": 2750,
+   "delta": " full"
   },
   {
-   "t": 2480,
+   "t": 2818,
+   "delta": " amount.\", Picture(\""
+  },
+  {
+   "t": 2818,
    "delta": "phone\"))\nf"
   },
   {
-   "t": 2534,
+   "t": 2830,
    "delta": "3 = Fact(\""
   },
   {
-   "t": 2534,
+   "t": 2830,
    "delta": "phone\", \"0"
   },
   {
-   "t": 2557,
+   "t": 2858,
    "delta": "20 9"
   },
   {
-   "t": 2604,
+   "t": 2910,
    "delta": "14 5"
   },
   {
-   "t": 2604,
-   "delta": "520\","
+   "t": 2910,
+   "delta": "52"
   },
   {
-   "t": 2628,
-   "delta": " \"Customer"
+   "t": 2938,
+   "delta": "0\", \"Customer"
   },
   {
-   "t": 2680,
-   "delta": " care phone"
+   "t": 3009,
+   "delta": " care\")\nb"
   },
   {
-   "t": 2680,
-   "delta": "\")\nf4"
-  },
-  {
-   "t": 2728,
-   "delta": " = Fact(\"time"
-  },
-  {
-   "t": 2728,
-   "delta": "\", \"1"
-  },
-  {
-   "t": 2752,
-   "delta": "8:00"
-  },
-  {
-   "t": 2830,
-   "delta": "\", \"Lines open"
-  },
-  {
-   "t": 2830,
-   "delta": " until\")\nb"
-  },
-  {
-   "t": 2850,
+   "t": 3009,
    "delta": "2 = Big"
   },
   {
-   "t": 2874,
-   "delta": "Button(\"Call North"
+   "t": 3045,
+   "delta": "Button(\"Call customer"
   },
   {
-   "t": 2876,
-   "delta": "field\", @Call"
+   "t": 3072,
+   "delta": " care\", @Call"
   },
   {
-   "t": 2903,
-   "delta": "(\"02"
+   "t": 3072,
+   "delta": "(\"020"
   },
   {
-   "t": 2954,
-   "delta": "0 91"
+   "t": 3117,
+   "delta": " 914"
   },
   {
-   "t": 2954,
-   "delta": "4 55"
+   "t": 3125,
+   "delta": " 552"
   },
   {
-   "t": 2984,
-   "delta": "20\", \""
+   "t": 3181,
+   "delta": "0\", \"North"
   },
   {
-   "t": 3040,
-   "delta": "Northfield Energy\"),"
+   "t": 3207,
+   "delta": "field Energy Customer"
   },
   {
-   "t": 3068,
-   "delta": " Picture(\"phone"
+   "t": 3230,
+   "delta": " Care\"), Picture(\""
   },
   {
-   "t": 3069,
-   "delta": "\"))\ns3"
+   "t": 3230,
+   "delta": "phone\"))\ns"
   },
   {
-   "t": 3124,
-   "delta": " = Screen(P"
+   "t": 3283,
+   "delta": "3 = Screen"
   },
   {
-   "t": 3143,
-   "delta": "icture(\"done\"),"
+   "t": 3311,
+   "delta": "(Picture(\"done"
   },
   {
-   "t": 3143,
-   "delta": " \"What to do"
+   "t": 3311,
+   "delta": "\"), \"What to"
   },
   {
-   "t": 3163,
-   "delta": "\", ["
+   "t": 3361,
+   "delta": " do\", [l"
   },
   {
-   "t": 3216,
-   "delta": "l3, l"
+   "t": 3361,
+   "delta": "3, l"
   },
   {
-   "t": 3216,
+   "t": 3387,
    "delta": "4], [b"
   },
   {
-   "t": 3239,
+   "t": 3414,
    "delta": "3, b4"
   },
   {
-   "t": 3315,
-   "delta": "], \"todo\")"
+   "t": 3465,
+   "delta": "], \"todo"
   },
   {
-   "t": 3315,
-   "delta": "\nl3 ="
+   "t": 3465,
+   "delta": "\")\nl3"
   },
   {
-   "t": 3315,
-   "delta": " Line(\""
-  },
-  {
-   "t": 3361,
-   "delta": "Pay 84"
-  },
-  {
-   "t": 3361,
-   "delta": " euros by the date"
-  },
-  {
-   "t": 3411,
-   "delta": " shown.\", Picture(\""
-  },
-  {
-   "t": 3434,
-   "delta": "calendar"
-  },
-  {
-   "t": 3434,
-   "delta": "\"))\nl4"
-  },
-  {
-   "t": 3483,
+   "t": 3491,
    "delta": " = Line(\""
   },
   {
-   "t": 3538,
-   "delta": "Then mark this letter"
+   "t": 3543,
+   "delta": "Pay 84"
   },
   {
-   "t": 3538,
+   "t": 3543,
+   "delta": ".00 euros"
+  },
+  {
+   "t": 3636,
+   "delta": " by the"
+  },
+  {
+   "t": 3636,
+   "delta": " date shown.\", Picture"
+  },
+  {
+   "t": 3636,
+   "delta": "(\"pay\"))\n"
+  },
+  {
+   "t": 3675,
+   "delta": "l4 = Line"
+  },
+  {
+   "t": 3675,
+   "delta": "(\"Then"
+  },
+  {
+   "t": 3752,
+   "delta": " mark this letter"
+  },
+  {
+   "t": 3752,
    "delta": " done"
   },
   {
-   "t": 3538,
+   "t": 3817,
    "delta": ".\", Picture(\""
   },
   {
-   "t": 3581,
+   "t": 3817,
    "delta": "done\"))\nb"
   },
   {
-   "t": 3581,
+   "t": 3817,
    "delta": "3 ="
   },
   {
-   "t": 3627,
+   "t": 3863,
    "delta": " BigButton(\"Ask"
   },
   {
-   "t": 3627,
+   "t": 3885,
    "delta": " a helper\", @"
   },
   {
-   "t": 3685,
+   "t": 3886,
    "delta": "AskHelper(\"I"
   },
   {
-   "t": 3705,
+   "t": 3935,
    "delta": " must pay 8"
   },
   {
-   "t": 3705,
-   "delta": "4 euros for my"
+   "t": 3937,
+   "delta": "4.00"
   },
   {
-   "t": 3779,
-   "delta": " energy bill.\"),"
+   "t": 3988,
+   "delta": " euros for my"
   },
   {
-   "t": 3779,
-   "delta": " Picture"
+   "t": 3988,
+   "delta": " energy bill by "
   },
   {
-   "t": 3779,
+   "t": 4051,
+   "delta": "2027"
+  },
+  {
+   "t": 4051,
+   "delta": "-01-"
+  },
+  {
+   "t": 4096,
+   "delta": "08.\"), Picture"
+  },
+  {
+   "t": 4096,
    "delta": "(\"person\"))\n"
   },
   {
-   "t": 3827,
+   "t": 4158,
    "delta": "b4 = Big"
   },
   {
-   "t": 3827,
+   "t": 4158,
    "delta": "Button(\"I am"
   },
   {
-   "t": 3873,
+   "t": 4228,
    "delta": " done\", @Done"
   },
   {
-   "t": 3897,
+   "t": 4270,
    "delta": "(), Picture(\"done"
   },
   {
-   "t": 3897,
+   "t": 4270,
    "delta": "\"), \"secondary\")"
   }
  ],
@@ -556,204 +576,196 @@
    "kind": "question",
    "chunks": [
     {
-     "t": 1225,
+     "t": 1282,
      "delta": "root"
     },
     {
-     "t": 1249,
-     "delta": " = Screens"
+     "t": 1305,
+     "delta": " = Screens(["
     },
     {
-     "t": 1273,
-     "delta": "([a1,"
+     "t": 1371,
+     "delta": "a1, a"
     },
     {
-     "t": 1339,
-     "delta": " a2])"
+     "t": 1371,
+     "delta": "2])"
     },
     {
-     "t": 1339,
+     "t": 1404,
      "delta": "\na1 ="
     },
     {
-     "t": 1349,
-     "delta": " Screen(P"
+     "t": 1481,
+     "delta": " Screen(Picture(\""
     },
     {
-     "t": 1399,
-     "delta": "icture(\"warning"
+     "t": 1509,
+     "delta": "warning\"), \"If"
     },
     {
-     "t": 1427,
-     "delta": "\"), \"If"
-    },
-    {
-     "t": 1427,
+     "t": 1509,
      "delta": " you pay late\","
     },
     {
-     "t": 1449,
-     "delta": " [l"
+     "t": 1581,
+     "delta": " [l1,"
     },
     {
-     "t": 1498,
-     "delta": "1, l2"
+     "t": 1581,
+     "delta": " l2], [],"
     },
     {
-     "t": 1498,
-     "delta": "], [],"
+     "t": 1616,
+     "delta": " \"warning"
     },
     {
-     "t": 1549,
-     "delta": " \"warning\")\n"
+     "t": 1683,
+     "delta": "\")\nl1"
     },
     {
-     "t": 1549,
-     "delta": "l1 ="
+     "t": 1683,
+     "delta": " = Line(\""
     },
     {
-     "t": 1575,
-     "delta": " Line(\"You"
+     "t": 1720,
+     "delta": "You"
     },
     {
-     "t": 1631,
+     "t": 1786,
      "delta": " may have"
     },
     {
-     "t": 1631,
+     "t": 1786,
      "delta": " to pay extra"
     },
     {
-     "t": 1685,
+     "t": 1852,
      "delta": " money.\", Picture(\""
     },
     {
-     "t": 1755,
+     "t": 1886,
      "delta": "money\"))\nl"
     },
     {
-     "t": 1755,
-     "delta": "2 = Line"
+     "t": 1886,
+     "delta": "2 = Line(\""
     },
     {
-     "t": 1767,
-     "delta": "(\"They"
+     "t": 1956,
+     "delta": "They may send"
     },
     {
-     "t": 1767,
-     "delta": " may send"
-    },
-    {
-     "t": 1795,
+     "t": 1956,
      "delta": " your bill"
     },
     {
-     "t": 1845,
+     "t": 2022,
      "delta": " to collections"
     },
     {
-     "t": 1893,
-     "delta": ".\", Picture(\"person"
+     "t": 2080,
+     "delta": ".\", Picture(\"letter"
     },
     {
-     "t": 1893,
+     "t": 2080,
      "delta": "\"))\na2"
     },
     {
-     "t": 1925,
+     "t": 2122,
      "delta": " = Screen(Picture"
     },
     {
-     "t": 1952,
+     "t": 2156,
      "delta": "(\"phone\"), \""
     },
     {
-     "t": 1952,
-     "delta": "What"
+     "t": 2192,
+     "delta": "What to do\","
     },
     {
-     "t": 2003,
-     "delta": " to do\","
-    },
-    {
-     "t": 2004,
+     "t": 2192,
      "delta": " ["
     },
     {
-     "t": 2029,
-     "delta": "l3], ["
+     "t": 2220,
+     "delta": "l3],"
     },
     {
-     "t": 2053,
-     "delta": "b1], \""
+     "t": 2254,
+     "delta": " [b"
     },
     {
-     "t": 2105,
-     "delta": "todo\")\nl"
+     "t": 2288,
+     "delta": "1],"
     },
     {
-     "t": 2105,
-     "delta": "3 = Line"
+     "t": 2352,
+     "delta": " \"todo\")\n"
     },
     {
-     "t": 2164,
+     "t": 2352,
+     "delta": "l3 = Line"
+    },
+    {
+     "t": 2418,
      "delta": "(\"Call them"
     },
     {
-     "t": 2164,
+     "t": 2418,
      "delta": " if you cannot pay"
     },
     {
-     "t": 2212,
-     "delta": " on"
+     "t": 2503,
+     "delta": " on time.\", Picture"
     },
     {
-     "t": 2241,
-     "delta": " time.\", Picture(\""
+     "t": 2518,
+     "delta": "(\"phone\"))\n"
     },
     {
-     "t": 2241,
-     "delta": "phone\"))\nb"
+     "t": 2518,
+     "delta": "b1 ="
     },
     {
-     "t": 2266,
-     "delta": "1 ="
-    },
-    {
-     "t": 2327,
+     "t": 2580,
      "delta": " BigButton(\"Call"
     },
     {
-     "t": 2327,
-     "delta": " North"
+     "t": 2618,
+     "delta": " customer care"
     },
     {
-     "t": 2374,
-     "delta": "field\", @"
+     "t": 2618,
+     "delta": "\", @Call(\""
     },
     {
-     "t": 2374,
-     "delta": "Call(\"02"
+     "t": 2642,
+     "delta": "020 "
     },
     {
-     "t": 2401,
-     "delta": "0 91"
+     "t": 2715,
+     "delta": "914 "
     },
     {
-     "t": 2455,
-     "delta": "4 55"
+     "t": 2715,
+     "delta": "5520"
     },
     {
-     "t": 2455,
-     "delta": "20\", \""
+     "t": 2740,
+     "delta": "\", \"Northfield"
     },
     {
-     "t": 2510,
-     "delta": "Northfield Energy\"),"
+     "t": 2828,
+     "delta": " Energy Customer"
     },
     {
-     "t": 2553,
-     "delta": " Picture(\"phone\"))"
+     "t": 2864,
+     "delta": " Care\"), Picture"
+    },
+    {
+     "t": 2966,
+     "delta": "(\"phone\"))"
     }
    ]
   },
@@ -762,756 +774,732 @@
    "kind": "question",
    "chunks": [
     {
-     "t": 693,
+     "t": 919,
      "delta": "root"
     },
     {
-     "t": 720,
+     "t": 963,
      "delta": " = Screens"
     },
     {
-     "t": 746,
+     "t": 1007,
      "delta": "([a1,"
     },
     {
-     "t": 810,
+     "t": 1085,
      "delta": " a2])"
     },
     {
-     "t": 810,
+     "t": 1085,
      "delta": "\na1 ="
     },
     {
-     "t": 842,
+     "t": 1123,
      "delta": " Screen(P"
     },
     {
-     "t": 912,
+     "t": 1282,
      "delta": "icture(\"phone"
     },
     {
-     "t": 912,
-     "delta": "\"), \"Ask"
+     "t": 1282,
+     "delta": "\"), \"Sm"
     },
     {
-     "t": 980,
-     "delta": " about small"
+     "t": 1282,
+     "delta": "aller payments"
     },
     {
-     "t": 1004,
-     "delta": " payments\", ["
+     "t": 1282,
+     "delta": "?\", ["
     },
     {
-     "t": 1004,
+     "t": 1317,
      "delta": "l"
     },
     {
-     "t": 1034,
+     "t": 1391,
      "delta": "1],"
     },
     {
-     "t": 1074,
+     "t": 1391,
      "delta": " ["
     },
     {
-     "t": 1100,
+     "t": 1427,
      "delta": "b"
     },
     {
-     "t": 1134,
-     "delta": "1],"
+     "t": 1472,
+     "delta": "1], \"info"
     },
     {
-     "t": 1220,
-     "delta": " \"info\")\n"
+     "t": 1503,
+     "delta": "\")\nl1"
     },
     {
-     "t": 1220,
-     "delta": "l1 ="
+     "t": 1573,
+     "delta": " = Line"
     },
     {
-     "t": 1234,
-     "delta": " Line"
-    },
-    {
-     "t": 1315,
+     "t": 1610,
      "delta": "(\"The letter says"
     },
     {
-     "t": 1315,
-     "delta": " they"
+     "t": 1610,
+     "delta": " you can ask"
     },
     {
-     "t": 1364,
-     "delta": " can discuss"
+     "t": 1687,
+     "delta": " for a payment plan"
     },
     {
-     "t": 1408,
-     "delta": " a payment plan.\","
+     "t": 1717,
+     "delta": ".\", Picture(\""
     },
     {
-     "t": 1408,
-     "delta": " Picture"
+     "t": 1717,
+     "delta": "calendar"
     },
     {
-     "t": 1426,
-     "delta": "(\"plan"
-    },
-    {
-     "t": 1490,
+     "t": 1749,
      "delta": "\"))\nb"
     },
     {
-     "t": 1490,
-     "delta": "1 = Big"
+     "t": 1823,
+     "delta": "1 ="
     },
     {
-     "t": 1550,
-     "delta": "Button(\"Call"
+     "t": 1823,
+     "delta": " BigButton(\"Call"
     },
     {
-     "t": 1550,
+     "t": 1893,
      "delta": " to"
     },
     {
-     "t": 1578,
+     "t": 1893,
      "delta": " ask\", @"
     },
     {
-     "t": 1642,
+     "t": 1930,
      "delta": "Call(\"02"
     },
     {
-     "t": 1642,
+     "t": 2032,
      "delta": "0 91"
     },
     {
-     "t": 1656,
+     "t": 2032,
      "delta": "4 55"
     },
     {
-     "t": 1682,
+     "t": 2032,
      "delta": "20\", \""
     },
     {
-     "t": 1735,
-     "delta": "Northfield Energy\"),"
+     "t": 2098,
+     "delta": "Northfield Energy Customer"
     },
     {
-     "t": 1763,
-     "delta": " Picture"
+     "t": 2137,
+     "delta": " Care\"), Picture"
     },
     {
-     "t": 1763,
-     "delta": "(\"phone"
+     "t": 2177,
+     "delta": "(\"phone\"),"
     },
     {
-     "t": 1815,
-     "delta": "\"), \"primary\")"
+     "t": 2177,
+     "delta": " \"primary\")\n"
     },
     {
-     "t": 1815,
-     "delta": "\na2 ="
+     "t": 2232,
+     "delta": "a2 = Screen"
     },
     {
-     "t": 1865,
-     "delta": " Screen(Picture(\""
+     "t": 2232,
+     "delta": "(Picture(\""
     },
     {
-     "t": 1865,
-     "delta": "done\"), \"What"
+     "t": 2294,
+     "delta": "done"
     },
     {
-     "t": 1921,
-     "delta": " to do\", ["
+     "t": 2294,
+     "delta": "\"), \"What to"
     },
     {
-     "t": 1921,
-     "delta": "l2], ["
+     "t": 2359,
+     "delta": " do\", [l"
     },
     {
-     "t": 1973,
-     "delta": "b2], \""
+     "t": 2360,
+     "delta": "2],"
     },
     {
-     "t": 1973,
-     "delta": "todo\")\nl"
+     "t": 2392,
+     "delta": " [b2"
     },
     {
-     "t": 1995,
-     "delta": "2 = Line(\""
+     "t": 2421,
+     "delta": "], \"todo"
     },
     {
-     "t": 2052,
+     "t": 2486,
+     "delta": "\")\nl2"
+    },
+    {
+     "t": 2486,
+     "delta": " = Line(\""
+    },
+    {
+     "t": 2548,
      "delta": "Call customer"
     },
     {
-     "t": 2083,
-     "delta": " care to ask"
+     "t": 2548,
+     "delta": " care to discuss"
     },
     {
-     "t": 2083,
-     "delta": " for"
+     "t": 2614,
+     "delta": " smaller"
     },
     {
-     "t": 2166,
-     "delta": " a plan"
+     "t": 2614,
+     "delta": " amounts"
     },
     {
-     "t": 2166,
+     "t": 2679,
      "delta": ".\", Picture(\"phone"
     },
     {
-     "t": 2166,
+     "t": 2679,
      "delta": "\"))\nb2"
     },
     {
-     "t": 2215,
+     "t": 2738,
      "delta": " = Big"
     },
     {
-     "t": 2215,
+     "t": 2738,
      "delta": "Button(\"I am"
     },
     {
-     "t": 2269,
+     "t": 2804,
      "delta": " done\", @Done"
     },
     {
-     "t": 2297,
+     "t": 2841,
      "delta": "(), Picture(\"done"
     },
     {
-     "t": 2325,
+     "t": 2903,
      "delta": "\"), \"secondary\")"
     }
    ]
   },
   {
-   "question": "I do not understand the screen \"Pay your energy bill\". Write it again, even simpler.",
+   "question": "I do not understand the screen \"Your energy bill\". Write it again, even simpler.",
    "kind": "simpler",
    "chunks": [
     {
-     "t": 950,
+     "t": 857,
      "delta": "root"
     },
     {
-     "t": 974,
+     "t": 886,
      "delta": " = Screens"
     },
     {
-     "t": 1002,
+     "t": 920,
      "delta": "([a1,"
     },
     {
-     "t": 1054,
+     "t": 979,
      "delta": " a2])"
     },
     {
-     "t": 1054,
+     "t": 979,
      "delta": "\na1 ="
     },
     {
-     "t": 1082,
-     "delta": " Screen(P"
+     "t": 1041,
+     "delta": " Screen(Picture(\""
     },
     {
-     "t": 1144,
-     "delta": "icture(\"money"
+     "t": 1041,
+     "delta": "money\"), \"You"
     },
     {
-     "t": 1144,
-     "delta": "\"), \"You"
-    },
-    {
-     "t": 1191,
+     "t": 1127,
      "delta": " owe"
     },
     {
-     "t": 1191,
-     "delta": " money"
+     "t": 1127,
+     "delta": " money\", [l"
     },
     {
-     "t": 1214,
-     "delta": "\", [l"
+     "t": 1131,
+     "delta": "1, f"
     },
     {
-     "t": 1246,
-     "delta": "1, f1"
+     "t": 1200,
+     "delta": "1],"
     },
     {
-     "t": 1323,
-     "delta": "], [],"
+     "t": 1200,
+     "delta": " [],"
     },
     {
-     "t": 1323,
+     "t": 1226,
      "delta": " \"info"
     },
     {
-     "t": 1324,
+     "t": 1259,
      "delta": "\")\nl1"
     },
     {
-     "t": 1381,
+     "t": 1321,
      "delta": " = Line"
     },
     {
-     "t": 1381,
-     "delta": "(\"This is your"
+     "t": 1323,
+     "delta": "(\"This"
     },
     {
-     "t": 1442,
-     "delta": " energy bill.\", Picture"
+     "t": 1371,
+     "delta": " is a bill for"
     },
     {
-     "t": 1463,
-     "delta": "(\"bill"
+     "t": 1399,
+     "delta": " energy.\", Picture(\""
     },
     {
-     "t": 1463,
-     "delta": "\"))\nf"
+     "t": 1399,
+     "delta": "energy\"))\nf"
     },
     {
-     "t": 1494,
+     "t": 1433,
      "delta": "1 ="
     },
     {
-     "t": 1551,
-     "delta": " Fact(\"amount"
+     "t": 1479,
+     "delta": " Fact(\"amount\","
     },
     {
-     "t": 1551,
-     "delta": "\", \"84"
+     "t": 1479,
+     "delta": " \"84."
     },
     {
-     "t": 1627,
-     "delta": " euros\", \"Total"
+     "t": 1537,
+     "delta": "00 euros\","
     },
     {
-     "t": 1627,
-     "delta": " to"
+     "t": 1537,
+     "delta": " \"Amount"
     },
     {
-     "t": 1655,
-     "delta": " pay\")\na"
+     "t": 1597,
+     "delta": " to pay\")\n"
     },
     {
-     "t": 1723,
-     "delta": "2 = Screen"
+     "t": 1597,
+     "delta": "a2 = Screen"
     },
     {
-     "t": 1723,
+     "t": 1657,
      "delta": "(Picture(\""
     },
     {
-     "t": 1766,
+     "t": 1694,
      "delta": "calendar\"), \"When"
     },
     {
-     "t": 1774,
-     "delta": " to pay\","
+     "t": 1694,
+     "delta": " to pay\", ["
     },
     {
-     "t": 1774,
-     "delta": " [l2,"
+     "t": 1717,
+     "delta": "l2, f"
     },
     {
-     "t": 1837,
-     "delta": " f2],"
+     "t": 1781,
+     "delta": "2], ["
     },
     {
-     "t": 1853,
-     "delta": " [b1"
+     "t": 1781,
+     "delta": "b1], \""
     },
     {
-     "t": 1884,
-     "delta": "], \"todo"
+     "t": 1824,
+     "delta": "todo\")\nl"
     },
     {
-     "t": 1884,
-     "delta": "\")\nl2"
+     "t": 1893,
+     "delta": "2 = Line"
     },
     {
-     "t": 1946,
-     "delta": " = Line"
-    },
-    {
-     "t": 1968,
+     "t": 1894,
      "delta": "(\"Pay"
     },
     {
-     "t": 1968,
-     "delta": " by"
+     "t": 1970,
+     "delta": " this amount"
     },
     {
-     "t": 2016,
-     "delta": " this date.\", Picture"
+     "t": 2002,
+     "delta": " by the date below"
     },
     {
-     "t": 2016,
-     "delta": "(\"clock"
+     "t": 2002,
+     "delta": ".\", Picture(\""
     },
     {
-     "t": 2108,
-     "delta": "\"))\nf"
+     "t": 2062,
+     "delta": "pay\"))\nf"
     },
     {
-     "t": 2108,
-     "delta": "2 ="
+     "t": 2062,
+     "delta": "2 = Fact"
     },
     {
-     "t": 2138,
-     "delta": " Fact(\"date"
+     "t": 2126,
+     "delta": "(\"date\", \""
     },
     {
-     "t": 2172,
-     "delta": "\", \"20"
-    },
-    {
-     "t": 2172,
-     "delta": "27-0"
-    },
-    {
-     "t": 2201,
-     "delta": "1-08"
-    },
-    {
-     "t": 2208,
-     "delta": "\", \"Last"
-    },
-    {
-     "t": 2285,
-     "delta": " day to"
-    },
-    {
-     "t": 2285,
-     "delta": " pay\")\nb"
-    },
-    {
-     "t": 2290,
-     "delta": "1 ="
-    },
-    {
-     "t": 2329,
-     "delta": " BigButton(\"Pay"
-    },
-    {
-     "t": 2329,
-     "delta": " now\", @"
-    },
-    {
-     "t": 2413,
-     "delta": "Pay(\"84"
-    },
-    {
-     "t": 2413,
-     "delta": " euros\", \"1"
-    },
-    {
-     "t": 2413,
-     "delta": "2345"
-    },
-    {
-     "t": 2454,
-     "delta": "6789"
-    },
-    {
-     "t": 2454,
-     "delta": "0\", \"IE"
-    },
-    {
-     "t": 2478,
-     "delta": "29 AIB"
-    },
-    {
-     "t": 2571,
-     "delta": "K 93"
-    },
-    {
-     "t": 2571,
-     "delta": "11 "
-    },
-    {
-     "t": 2571,
-     "delta": "5212"
-    },
-    {
-     "t": 2584,
-     "delta": " 345"
-    },
-    {
-     "t": 2616,
-     "delta": "6 78"
-    },
-    {
-     "t": 2682,
-     "delta": "\", \"https://"
-    },
-    {
-     "t": 2714,
-     "delta": "pay.northfield"
-    },
-    {
-     "t": 2714,
-     "delta": "-energy.example\", \""
-    },
-    {
-     "t": 2714,
+     "t": 2126,
      "delta": "2027"
     },
     {
-     "t": 2738,
+     "t": 2154,
      "delta": "-01-"
     },
     {
-     "t": 2788,
-     "delta": "08\"), Picture"
+     "t": 2188,
+     "delta": "08\", \""
     },
     {
-     "t": 2788,
-     "delta": "(\"pay\"), \""
+     "t": 2247,
+     "delta": "Last"
     },
     {
-     "t": 2926,
-     "delta": "primary\")"
+     "t": 2305,
+     "delta": " day to"
+    },
+    {
+     "t": 2305,
+     "delta": " pay\")\nb"
+    },
+    {
+     "t": 2362,
+     "delta": "1 ="
+    },
+    {
+     "t": 2378,
+     "delta": " BigButton(\"Pay"
+    },
+    {
+     "t": 2378,
+     "delta": " now\", @"
+    },
+    {
+     "t": 2466,
+     "delta": "Pay(\"84"
+    },
+    {
+     "t": 2466,
+     "delta": ".00 euros"
+    },
+    {
+     "t": 2504,
+     "delta": "\", \"12"
+    },
+    {
+     "t": 2504,
+     "delta": "3456"
+    },
+    {
+     "t": 2536,
+     "delta": "7890"
+    },
+    {
+     "t": 2566,
+     "delta": "\", \"IE2"
+    },
+    {
+     "t": 2626,
+     "delta": "9 AIBK"
+    },
+    {
+     "t": 2628,
+     "delta": " 931"
+    },
+    {
+     "t": 2660,
+     "delta": "1 52"
+    },
+    {
+     "t": 2690,
+     "delta": "12 3"
+    },
+    {
+     "t": 2722,
+     "delta": "45"
+    },
+    {
+     "t": 2787,
+     "delta": "6 78"
+    },
+    {
+     "t": 2787,
+     "delta": "\", \"https://"
+    },
+    {
+     "t": 2857,
+     "delta": "pay.northfield"
+    },
+    {
+     "t": 2879,
+     "delta": "-energy.example\","
+    },
+    {
+     "t": 2880,
+     "delta": " \"202"
+    },
+    {
+     "t": 2915,
+     "delta": "7-01"
+    },
+    {
+     "t": 2954,
+     "delta": "-08\"),"
+    },
+    {
+     "t": 3011,
+     "delta": " Picture(\"pay\"),"
+    },
+    {
+     "t": 3031,
+     "delta": " \"primary\")"
     }
    ]
   },
   {
-   "question": "I do not understand the screen \"Need help?\". Write it again, even simpler.",
+   "question": "I do not understand the screen \"Need help paying?\". Write it again, even simpler.",
    "kind": "simpler",
    "chunks": [
     {
-     "t": 1021,
+     "t": 906,
      "delta": "root"
     },
     {
-     "t": 1049,
+     "t": 952,
      "delta": " = Screens"
     },
     {
-     "t": 1075,
+     "t": 965,
      "delta": "([a1,"
     },
     {
-     "t": 1125,
+     "t": 1036,
      "delta": " a2])"
     },
     {
-     "t": 1125,
+     "t": 1036,
      "delta": "\na1 ="
     },
     {
-     "t": 1177,
-     "delta": " Screen(Picture(\""
+     "t": 1060,
+     "delta": " Screen(P"
     },
     {
-     "t": 1203,
-     "delta": "phone\"), \"Need"
+     "t": 1152,
+     "delta": "icture(\"phone"
     },
     {
-     "t": 1203,
-     "delta": " help?\", ["
+     "t": 1154,
+     "delta": "\"), \"Cannot"
     },
     {
-     "t": 1227,
-     "delta": "l"
+     "t": 1154,
+     "delta": " pay all"
     },
     {
-     "t": 1255,
+     "t": 1185,
+     "delta": "?\", [l"
+    },
+    {
+     "t": 1212,
      "delta": "1],"
     },
     {
-     "t": 1277,
+     "t": 1268,
      "delta": " ["
     },
     {
-     "t": 1307,
+     "t": 1272,
      "delta": "b"
     },
     {
-     "t": 1359,
-     "delta": "1], \"info"
+     "t": 1300,
+     "delta": "1],"
     },
     {
-     "t": 1360,
-     "delta": "\")\nl"
+     "t": 1343,
+     "delta": " \"info\")\n"
     },
     {
-     "t": 1390,
-     "delta": "1 = Line"
+     "t": 1366,
+     "delta": "l1 ="
     },
     {
-     "t": 1481,
+     "t": 1424,
+     "delta": " Line"
+    },
+    {
+     "t": 1424,
      "delta": "(\"Call"
     },
     {
-     "t": 1481,
-     "delta": " us if you cannot"
+     "t": 1477,
+     "delta": " us"
     },
     {
-     "t": 1481,
-     "delta": " pay.\", Picture"
+     "t": 1492,
+     "delta": " for"
     },
     {
-     "t": 1554,
-     "delta": "(\"phone\"))\n"
+     "t": 1553,
+     "delta": " help.\", Picture(\""
     },
     {
-     "t": 1555,
-     "delta": "b1 = Big"
+     "t": 1582,
+     "delta": "phone\"))\nb"
     },
     {
-     "t": 1593,
+     "t": 1582,
+     "delta": "1 = Big"
+    },
+    {
+     "t": 1648,
      "delta": "Button(\"Call"
     },
     {
-     "t": 1593,
-     "delta": " North"
+     "t": 1648,
+     "delta": " now\", @Call"
     },
     {
-     "t": 1652,
-     "delta": "field\", @"
+     "t": 1706,
+     "delta": "(\"020"
     },
     {
-     "t": 1652,
-     "delta": "Call(\"02"
+     "t": 1708,
+     "delta": " 914"
     },
     {
-     "t": 1678,
-     "delta": "0 91"
+     "t": 1734,
+     "delta": " 552"
     },
     {
-     "t": 1704,
-     "delta": "4 55"
+     "t": 1769,
+     "delta": "0\", \"North"
     },
     {
-     "t": 1762,
-     "delta": "20\", \""
+     "t": 1833,
+     "delta": "field Energy Customer"
     },
     {
-     "t": 1783,
-     "delta": "Northfield Energy\"),"
+     "t": 1884,
+     "delta": " Care\"), Picture"
     },
     {
-     "t": 1783,
-     "delta": " Picture(\"phone"
+     "t": 1921,
+     "delta": "(\"phone\"),"
     },
     {
-     "t": 1838,
-     "delta": "\"))\na2"
+     "t": 1921,
+     "delta": " \"primary\")\n"
     },
     {
-     "t": 1876,
-     "delta": " = Screen(Picture"
+     "t": 1953,
+     "delta": "a2 = Screen"
     },
     {
-     "t": 1876,
-     "delta": "(\"done"
+     "t": 1981,
+     "delta": "(Picture(\"done"
     },
     {
-     "t": 1888,
+     "t": 1987,
      "delta": "\"), \"What"
     },
     {
-     "t": 1943,
+     "t": 2069,
      "delta": " to do\", ["
     },
     {
-     "t": 1943,
+     "t": 2069,
      "delta": "l2], ["
     },
     {
-     "t": 1974,
-     "delta": "b2"
+     "t": 2075,
+     "delta": "b2], \""
     },
     {
-     "t": 2027,
-     "delta": "], \"todo"
+     "t": 2137,
+     "delta": "todo\")\nl"
     },
     {
-     "t": 2027,
-     "delta": "\")\nl2"
+     "t": 2137,
+     "delta": "2 ="
     },
     {
-     "t": 2060,
-     "delta": " = Line"
+     "t": 2167,
+     "delta": " Line(\"We"
     },
     {
-     "t": 2112,
-     "delta": "(\"Ask"
+     "t": 2201,
+     "delta": " can"
     },
     {
-     "t": 2112,
-     "delta": " someone"
+     "t": 2267,
+     "delta": " make"
     },
     {
-     "t": 2142,
-     "delta": " to help"
+     "t": 2283,
+     "delta": " a plan.\", Picture"
     },
     {
-     "t": 2198,
-     "delta": " you call"
+     "t": 2284,
+     "delta": "(\"calendar"
     },
     {
-     "t": 2198,
-     "delta": ".\", Picture(\""
+     "t": 2311,
+     "delta": "\"))\nb2"
     },
     {
-     "t": 2254,
-     "delta": "person\"))\nb"
+     "t": 2364,
+     "delta": " = Big"
     },
     {
-     "t": 2254,
-     "delta": "2 = Big"
-    },
-    {
-     "t": 2310,
-     "delta": "Button(\""
-    },
-    {
-     "t": 2310,
-     "delta": "Ask a helper\","
-    },
-    {
-     "t": 2385,
-     "delta": " @"
-    },
-    {
-     "t": 2385,
-     "delta": "AskHelper(\"I"
+     "t": 2364,
+     "delta": "Button(\"I"
     },
     {
      "t": 2419,
-     "delta": " need help paying"
+     "delta": " am done\", @"
     },
     {
-     "t": 2447,
-     "delta": " my bill. Please"
+     "t": 2449,
+     "delta": "Done(), Picture(\""
     },
     {
-     "t": 2447,
-     "delta": " call "
+     "t": 2449,
+     "delta": "done\"), \"secondary"
     },
     {
-     "t": 2478,
-     "delta": "020 "
-    },
-    {
-     "t": 2499,
-     "delta": "914 "
-    },
-    {
-     "t": 2553,
-     "delta": "5520"
-    },
-    {
-     "t": 2553,
-     "delta": ".\"), Picture(\""
-    },
-    {
-     "t": 2611,
-     "delta": "person\"))"
+     "t": 2493,
+     "delta": "\")"
     }
    ]
   },
@@ -1520,363 +1508,267 @@
    "kind": "simpler",
    "chunks": [
     {
-     "t": 806,
+     "t": 1162,
      "delta": "root"
     },
     {
-     "t": 814,
+     "t": 1185,
      "delta": " = Screens"
     },
     {
-     "t": 847,
+     "t": 1215,
      "delta": "([a1,"
     },
     {
-     "t": 910,
+     "t": 1267,
      "delta": " a2])"
     },
     {
-     "t": 910,
+     "t": 1268,
      "delta": "\na1 ="
     },
     {
-     "t": 941,
+     "t": 1313,
      "delta": " Screen(P"
     },
     {
-     "t": 1005,
+     "t": 1335,
      "delta": "icture(\""
     },
     {
-     "t": 1005,
-     "delta": "pay\"), \"Pay"
+     "t": 1335,
+     "delta": "pay\"), \"What"
     },
     {
-     "t": 1071,
-     "delta": " the"
+     "t": 1376,
+     "delta": " to do\", ["
     },
     {
-     "t": 1071,
-     "delta": " bill"
-    },
-    {
-     "t": 1103,
-     "delta": "\", ["
-    },
-    {
-     "t": 1139,
+     "t": 1376,
      "delta": "l1,"
     },
     {
-     "t": 1169,
-     "delta": " f"
+     "t": 1463,
+     "delta": " l2], [],"
     },
     {
-     "t": 1231,
-     "delta": "1], ["
-    },
-    {
-     "t": 1231,
-     "delta": "b1],"
-    },
-    {
-     "t": 1267,
+     "t": 1464,
      "delta": " \"todo"
     },
     {
-     "t": 1303,
-     "delta": "\")\nl"
+     "t": 1464,
+     "delta": "\")\nl1"
     },
     {
-     "t": 1365,
-     "delta": "1 = Line"
+     "t": 1464,
+     "delta": " = Line"
     },
     {
-     "t": 1365,
-     "delta": "(\"You must"
+     "t": 1518,
+     "delta": "(\"Pay"
     },
     {
-     "t": 1401,
-     "delta": " pay 84"
+     "t": 1518,
+     "delta": " "
     },
     {
-     "t": 1463,
-     "delta": " euros.\", Picture(\""
+     "t": 1525,
+     "delta": "84 euros.\","
     },
     {
-     "t": 1504,
-     "delta": "money\"))\nf"
+     "t": 1592,
+     "delta": " Picture(\""
     },
     {
-     "t": 1504,
-     "delta": "1 ="
+     "t": 1592,
+     "delta": "money\"))\nl"
     },
     {
-     "t": 1563,
-     "delta": " Fact(\"amount\","
+     "t": 1615,
+     "delta": "2 = Line(\""
     },
     {
-     "t": 1563,
-     "delta": " \"84 euros"
+     "t": 1615,
+     "delta": "Do"
     },
     {
-     "t": 1633,
-     "delta": "\", \"Amount"
+     "t": 1628,
+     "delta": " this by"
     },
     {
-     "t": 1633,
-     "delta": " to pay\")\n"
+     "t": 1652,
+     "delta": " the"
     },
     {
-     "t": 1720,
-     "delta": "b1 = Big"
+     "t": 1694,
+     "delta": " date shown below"
     },
     {
-     "t": 1720,
-     "delta": "Button(\"Pay now"
+     "t": 1714,
+     "delta": ".\", Picture(\""
     },
     {
-     "t": 1761,
-     "delta": "\", @"
+     "t": 1732,
+     "delta": "calendar\"))\na"
     },
     {
-     "t": 1762,
-     "delta": "Pay(\"84"
-    },
-    {
-     "t": 1828,
-     "delta": " euros\", \"1"
-    },
-    {
-     "t": 1828,
-     "delta": "23"
-    },
-    {
-     "t": 1858,
-     "delta": "45"
-    },
-    {
-     "t": 1890,
-     "delta": "6789"
-    },
-    {
-     "t": 1931,
-     "delta": "0\","
-    },
-    {
-     "t": 1968,
-     "delta": " \"IE29"
-    },
-    {
-     "t": 2036,
-     "delta": " AIBK"
-    },
-    {
-     "t": 2036,
-     "delta": " 931"
-    },
-    {
-     "t": 2074,
-     "delta": "1 5"
-    },
-    {
-     "t": 2116,
-     "delta": "212 "
-    },
-    {
-     "t": 2146,
-     "delta": "3456"
-    },
-    {
-     "t": 2238,
-     "delta": " 78\","
-    },
-    {
-     "t": 2238,
-     "delta": " \"https://pay"
-    },
-    {
-     "t": 2270,
-     "delta": ".northfield"
-    },
-    {
-     "t": 2356,
-     "delta": "-energy.example\", \""
-    },
-    {
-     "t": 2356,
-     "delta": "2027"
-    },
-    {
-     "t": 2356,
-     "delta": "-01-"
-    },
-    {
-     "t": 2404,
-     "delta": "08\"), Picture"
-    },
-    {
-     "t": 2404,
-     "delta": "(\"pay\"), \""
-    },
-    {
-     "t": 2536,
-     "delta": "primary\")\na"
-    },
-    {
-     "t": 2536,
+     "t": 1732,
      "delta": "2 = Screen(P"
     },
     {
-     "t": 2536,
-     "delta": "icture(\"calendar"
+     "t": 1816,
+     "delta": "icture(\"done\"),"
     },
     {
-     "t": 2604,
-     "delta": "\"), \"When"
+     "t": 1816,
+     "delta": " \"Finish"
     },
     {
-     "t": 2604,
-     "delta": " to pay\","
+     "t": 1854,
+     "delta": " up"
     },
     {
-     "t": 2610,
-     "delta": " [l2,"
+     "t": 1854,
+     "delta": "\", [l3"
     },
     {
-     "t": 2680,
-     "delta": " f2], ["
+     "t": 1865,
+     "delta": ", f"
     },
     {
-     "t": 2680,
-     "delta": "b2,"
+     "t": 1876,
+     "delta": "1], [b"
     },
     {
-     "t": 2712,
-     "delta": " b3], \""
+     "t": 1929,
+     "delta": "1, b2"
     },
     {
-     "t": 2778,
-     "delta": "todo\")\nl"
+     "t": 1929,
+     "delta": "], \"good"
     },
     {
-     "t": 2779,
-     "delta": "2 = Line"
+     "t": 1938,
+     "delta": "\")\nl3"
     },
     {
-     "t": 2845,
-     "delta": "(\"Pay by"
+     "t": 1984,
+     "delta": " = Line"
     },
     {
-     "t": 2877,
-     "delta": " this date.\", Picture"
+     "t": 1984,
+     "delta": "(\"Press"
     },
     {
-     "t": 2877,
-     "delta": "(\"clock"
+     "t": 1994,
+     "delta": " done"
     },
     {
-     "t": 2911,
-     "delta": "\"))\nf"
+     "t": 2018,
+     "delta": " when"
     },
     {
-     "t": 2943,
-     "delta": "2 ="
+     "t": 2081,
+     "delta": " you have"
     },
     {
-     "t": 3009,
-     "delta": " Fact(\"date\","
+     "t": 2081,
+     "delta": " paid.\", Picture(\""
     },
     {
-     "t": 3009,
-     "delta": " \"202"
+     "t": 2081,
+     "delta": "check\"))\nf"
     },
     {
-     "t": 3040,
-     "delta": "7-01"
+     "t": 2158,
+     "delta": "1 = Fact(\""
     },
     {
-     "t": 3111,
-     "delta": "-08\","
+     "t": 2158,
+     "delta": "date\", \"2"
     },
     {
-     "t": 3111,
-     "delta": " \"Last"
-    },
-    {
-     "t": 3173,
-     "delta": " day to pay\")"
-    },
-    {
-     "t": 3173,
-     "delta": "\nb2 ="
-    },
-    {
-     "t": 3243,
-     "delta": " BigButton(\"Rem"
-    },
-    {
-     "t": 3243,
-     "delta": "ind me\", @"
-    },
-    {
-     "t": 3311,
-     "delta": "Remind(\"2"
-    },
-    {
-     "t": 3311,
+     "t": 2158,
      "delta": "027-"
     },
     {
-     "t": 3360,
+     "t": 2187,
      "delta": "01-0"
     },
     {
-     "t": 3374,
-     "delta": "8\", \"Pay"
+     "t": 2187,
+     "delta": "8\", \"Last"
     },
     {
-     "t": 3441,
-     "delta": " energy bill\"), Picture"
+     "t": 2201,
+     "delta": " day to"
     },
     {
-     "t": 3476,
-     "delta": "(\"bell"
+     "t": 2270,
+     "delta": " pay\")\nb"
     },
     {
-     "t": 3506,
-     "delta": "\"), \"secondary"
+     "t": 2270,
+     "delta": "1 ="
     },
     {
-     "t": 3506,
-     "delta": "\")\nb3"
+     "t": 2304,
+     "delta": " BigButton(\"I"
     },
     {
-     "t": 3547,
+     "t": 2304,
+     "delta": " am done\", @"
+    },
+    {
+     "t": 2327,
+     "delta": "Done(), Picture(\""
+    },
+    {
+     "t": 2353,
+     "delta": "done\"), \"primary"
+    },
+    {
+     "t": 2353,
+     "delta": "\")\nb2"
+    },
+    {
+     "t": 2378,
      "delta": " = Big"
     },
     {
-     "t": 3605,
-     "delta": "Button(\"I am"
+     "t": 2410,
+     "delta": "Button(\"Ask for"
     },
     {
-     "t": 3605,
-     "delta": " done\", @Done"
+     "t": 2432,
+     "delta": " help\", @Ask"
     },
     {
-     "t": 3672,
-     "delta": "(), Picture(\"done"
+     "t": 2432,
+     "delta": "Helper(\"I need"
     },
     {
-     "t": 3708,
-     "delta": "\"), \"primary"
+     "t": 2490,
+     "delta": " help paying"
     },
     {
-     "t": 3729,
+     "t": 2490,
+     "delta": " my energy bill.\"),"
+    },
+    {
+     "t": 2512,
+     "delta": " Picture(\"person"
+    },
+    {
+     "t": 2512,
+     "delta": "\"), \"secondary"
+    },
+    {
+     "t": 2533,
      "delta": "\")"
     }
    ]
   }
  ],
- "finalProgram": "root = Screens([s1, s2, s3])\ns1 = Screen(Picture(\"pay\"), \"Pay your energy bill\", [l1, f1, f2], [b1], \"todo\")\nl1 = Line(\"Northfield Energy sent you this bill.\", Picture(\"letter\"))\nf1 = Fact(\"amount\", \"84 euros\", \"You must pay\")\nf2 = Fact(\"date\", \"2027-01-08\", \"Pay by this day\")\nb1 = BigButton(\"Pay now\", @Pay(\"84 euros\", \"1234567890\", \"IE29 AIBK 9311 5212 3456 78\", \"https://pay.northfield-energy.example\", \"2027-01-08\"), Picture(\"pay\"), \"primary\")\ns2 = Screen(Picture(\"phone\"), \"Need help?\", [l2, f3, f4], [b2])\nl2 = Line(\"Call us if you cannot pay.\", Picture(\"phone\"))\nf3 = Fact(\"phone\", \"020 914 5520\", \"Customer care phone\")\nf4 = Fact(\"time\", \"18:00\", \"Lines open until\")\nb2 = BigButton(\"Call Northfield\", @Call(\"020 914 5520\", \"Northfield Energy\"), Picture(\"phone\"))\ns3 = Screen(Picture(\"done\"), \"What to do\", [l3, l4], [b3, b4], \"todo\")\nl3 = Line(\"Pay 84 euros by the date shown.\", Picture(\"calendar\"))\nl4 = Line(\"Then mark this letter done.\", Picture(\"done\"))\nb3 = BigButton(\"Ask a helper\", @AskHelper(\"I must pay 84 euros for my energy bill.\"), Picture(\"person\"))\nb4 = BigButton(\"I am done\", @Done(), Picture(\"done\"), \"secondary\")"
+ "finalProgram": "root = Screens([s1, s2, s3])\ns1 = Screen(Picture(\"pay\"), \"Your energy bill\", [l1, f1, f2], [b1], \"todo\")\nl1 = Line(\"Northfield Energy sent you this bill.\", Picture(\"letter\"))\nf1 = Fact(\"amount\", \"84.00 euros\", \"You must pay\")\nf2 = Fact(\"date\", \"2027-01-08\", \"Pay by this day\")\nb1 = BigButton(\"Pay now\", @Pay(\"84.00 euros\", \"1234567890\", \"IE29 AIBK 9311 5212 3456 78\", \"https://pay.northfield-energy.example\", \"2027-01-08\"), Picture(\"pay\"), \"primary\")\ns2 = Screen(Picture(\"phone\"), \"Need help paying?\", [l2, f3], [b2])\nl2 = Line(\"Call us if you cannot pay the full amount.\", Picture(\"phone\"))\nf3 = Fact(\"phone\", \"020 914 5520\", \"Customer care\")\nb2 = BigButton(\"Call customer care\", @Call(\"020 914 5520\", \"Northfield Energy Customer Care\"), Picture(\"phone\"))\ns3 = Screen(Picture(\"done\"), \"What to do\", [l3, l4], [b3, b4], \"todo\")\nl3 = Line(\"Pay 84.00 euros by the date shown.\", Picture(\"pay\"))\nl4 = Line(\"Then mark this letter done.\", Picture(\"done\"))\nb3 = BigButton(\"Ask a helper\", @AskHelper(\"I must pay 84.00 euros for my energy bill by 2027-01-08.\"), Picture(\"person\"))\nb4 = BigButton(\"I am done\", @Done(), Picture(\"done\"), \"secondary\")"
 }
