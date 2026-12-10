@@ -1,4 +1,10 @@
-import { LANGUAGES, type Fact, type Language, type LetterKind, type Violation } from '@shared/types'
+import {
+  LANGUAGES,
+  type Fact,
+  type Language,
+  type LetterKind,
+  type Violation,
+} from '../../shared/types'
 import { z } from 'zod'
 
 /** Request guards: zod bodies, size caps, and a simple per-IP rate limit. Never log letter content. */

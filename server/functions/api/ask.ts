@@ -1,5 +1,5 @@
-import { askSystemPrompt, askUserMessage } from '@shared/prompts'
-import type { Fact } from '@shared/types'
+import { askSystemPrompt, askUserMessage } from '../../../shared/prompts'
+import type { Fact } from '../../../shared/types'
 import { hasModelKey, type Env } from '../../lib/env'
 import {
   askBodySchema,

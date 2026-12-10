@@ -1,5 +1,5 @@
-import { repairSystemPrompt, repairUserMessage } from '@shared/prompts'
-import type { Fact, Violation } from '@shared/types'
+import { repairSystemPrompt, repairUserMessage } from '../../../shared/prompts'
+import type { Fact, Violation } from '../../../shared/types'
 import { hasModelKey, type Env } from '../../lib/env'
 import {
   clientIp,

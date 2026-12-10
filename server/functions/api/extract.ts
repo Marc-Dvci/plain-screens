@@ -1,7 +1,7 @@
-import { parseISODate } from '@shared/dates'
-import { filterFactsByText } from '@shared/facts'
-import { EXTRACT_SYSTEM } from '@shared/prompts'
-import type { ExtractResult, Fact } from '@shared/types'
+import { parseISODate } from '../../../shared/dates'
+import { filterFactsByText } from '../../../shared/facts'
+import { EXTRACT_SYSTEM } from '../../../shared/prompts'
+import type { ExtractResult, Fact } from '../../../shared/types'
 import { hasModelKey, type Env } from '../../lib/env'
 import {
   clientIp,

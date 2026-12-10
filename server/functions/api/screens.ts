@@ -1,5 +1,5 @@
-import { screensSystemPrompt, screensUserMessage } from '@shared/prompts'
-import type { Fact } from '@shared/types'
+import { screensSystemPrompt, screensUserMessage } from '../../../shared/prompts'
+import type { Fact } from '../../../shared/types'
 import { hasModelKey, type Env } from '../../lib/env'
 import {
   clientIp,
