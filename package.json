@@ -18,8 +18,8 @@
     "e2e": "playwright test",
     "render-examples": "node scripts/render-examples.mjs",
     "record": "tsx scripts/record.mjs",
-    "pages:dev": "wrangler pages dev web/dist --port 8788",
-    "pages:deploy": "wrangler pages deploy web/dist"
+    "pages:dev": "npm run build && cd server && wrangler pages dev --port 8788",
+    "pages:deploy": "npm run build && cd server && wrangler pages deploy"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.2.5",

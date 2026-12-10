@@ -12,7 +12,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['shared/**/*.test.ts', 'web/src/**/*.test.{ts,tsx}'],
+    include: ['shared/**/*.test.ts', 'web/src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
     css: false,
   },
 })

@@ -1,0 +1,243 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { onRequestPost as ask } from './functions/api/ask'
+import { onRequestGet as config } from './functions/api/config'
+import { onRequestPost as extract } from './functions/api/extract'
+import { onRequestPost as repair } from './functions/api/repair'
+import { onRequestPost as screens } from './functions/api/screens'
+import type { Env } from './lib/env'
+import { MAX_IMAGE_BYTES, MAX_TEXT_CHARS } from './lib/guards'
+
+// The handlers are called through their real entry point, with a Request and an Env, as Pages calls them.
+type Handler = (context: never) => Response | Promise<Response>
+let ipCount = 0
+/** Each test speaks from its own address, so the rate limit of one test never touches another. */
+const freshIp = (): string => `203.0.113.${(ipCount += 1)}`
+
+function call(handler: unknown, request: Request, env: Env): Promise<Response> {
+  return Promise.resolve((handler as Handler)({ request, env } as never))
+}
+
+function post(path: string, body: unknown, ip = freshIp()): Request {
+  return new Request(`http://local${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  })
+}
+
+const LIVE: Env = { MODEL_API_KEY: 'test-key', MODEL_BASE_URL: 'https://gateway.test/v1' }
+const ASK = {
+  question: 'How do I appeal?',
+  program: 'root = Screens([s1])',
+  facts: [],
+  language: 'en',
+}
+
+/** A fake model that streams two deltas, and the requests the server sent it. */
+function fakeModel(): { sent: { url: string; init: RequestInit }[] } {
+  const sent: { url: string; init: RequestInit }[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit) => {
+      sent.push({ url, init })
+      const sse = [
+        'data: {"choices":[{"delta":{"content":"root = "}}]}',
+        'data: {"choices":[{"delta":{"content":"Screens([])"}}]}',
+        'data: [DONE]',
+        '',
+      ].join('\n')
+      return new Response(sse, { headers: { 'Content-Type': 'text/event-stream' } })
+    }),
+  )
+  return { sent }
+}
+
+async function deltas(response: Response): Promise<string> {
+  const text = await response.text()
+  return text
+    .split('\n\n')
+    .map((event) => event.replace(/^data: /, ''))
+    .filter(Boolean)
+    .map((json) => (JSON.parse(json) as { delta?: string }).delta ?? '')
+    .join('')
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('/api/config', () => {
+  it('reports demo mode without a key, and live mode with one', async () => {
+    const request = new Request('http://local/api/config')
+    expect(await (await call(config, request, {})).json()).toEqual({ demo: true })
+    expect(await (await call(config, request, LIVE)).json()).toEqual({ demo: false })
+  })
+})
+
+describe('without a model key', () => {
+  it.each([
+    ['/api/screens', screens, { text: 'A letter', facts: [], language: 'en' }],
+    ['/api/repair', repair, { program: 'root = Screens([])', violations: [], language: 'en' }],
+    ['/api/ask', ask, ASK],
+    ['/api/extract', extract, { text: 'A letter', language: 'en' }],
+  ] as const)('%s refuses with 503 and calls no model', async (path, handler, body) => {
+    const model = vi.fn()
+    vi.stubGlobal('fetch', model)
+    const response = await call(handler, post(path, body), {})
+    expect(response.status).toBe(503)
+    expect(await response.json()).toHaveProperty('error')
+    expect(model).not.toHaveBeenCalled()
+  })
+})
+
+describe('request guards', () => {
+  it('refuses a body that is not JSON', async () => {
+    const { sent } = fakeModel()
+    expect((await call(ask, post('/api/ask', '{not json'), LIVE)).status).toBe(400)
+    expect(sent).toHaveLength(0)
+  })
+
+  it.each([
+    ['an unknown language', { ...ASK, language: 'xx' }],
+    ['no program', { question: 'Why?', facts: [], language: 'en' }],
+    ['a question over 2000 characters', { ...ASK, question: 'a'.repeat(2001) }],
+  ])('refuses %s with 400', async (_name, body) => {
+    const { sent } = fakeModel()
+    expect((await call(ask, post('/api/ask', body), LIVE)).status).toBe(400)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('refuses a letter longer than the text cap', async () => {
+    const { sent } = fakeModel()
+    const body = { text: 'a'.repeat(MAX_TEXT_CHARS + 1), facts: [], language: 'en' }
+    expect((await call(screens, post('/api/screens', body), LIVE)).status).toBe(400)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('refuses a photo over the size cap with 413', async () => {
+    const { sent } = fakeModel()
+    const form = new FormData()
+    form.append(
+      'image',
+      new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'big.jpg', { type: 'image/jpeg' }),
+    )
+    form.append('language', 'en')
+    const request = new Request('http://local/api/extract', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': freshIp() },
+      body: form,
+    })
+    expect((await call(extract, request, LIVE)).status).toBe(413)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('answers 429 after 30 requests from one address in ten minutes', async () => {
+    fakeModel()
+    const ip = freshIp()
+    for (let i = 0; i < 30; i += 1) {
+      expect((await call(ask, post('/api/ask', ASK, ip), LIVE)).status).toBe(200)
+    }
+    expect((await call(ask, post('/api/ask', ASK, ip), LIVE)).status).toBe(429)
+    expect((await call(ask, post('/api/ask', ASK), LIVE)).status).toBe(200)
+  })
+})
+
+describe('/api/ask', () => {
+  it("sends the letter's words before the screens, and streams the model's deltas back", async () => {
+    const { sent } = fakeModel()
+    const letter = 'Do not pay if you intend to appeal. Write to PO Box 4471.'
+    const response = await call(ask, post('/api/ask', { ...ASK, text: letter }), LIVE)
+    expect(response.headers.get('Content-Type')).toContain('text/event-stream')
+    expect(await deltas(response)).toBe('root = Screens([])')
+    expect(sent).toHaveLength(1)
+    expect(sent[0]!.url).toBe('https://gateway.test/v1/chat/completions')
+    expect(new Headers(sent[0]!.init.headers).get('Authorization')).toBe('Bearer test-key')
+    const body = JSON.parse(String(sent[0]!.init.body)) as {
+      messages: { role: string; content: string }[]
+    }
+    const user = body.messages.find((m) => m.role === 'user')!.content
+    expect(user.indexOf(letter)).toBeGreaterThan(-1)
+    expect(user.indexOf(letter)).toBeLessThan(user.indexOf('root = Screens([s1])'))
+    expect(user).toContain('"How do I appeal?"')
+  })
+
+  it('still answers without the letter text, with no letter block', async () => {
+    const { sent } = fakeModel()
+    await (await call(ask, post('/api/ask', ASK), LIVE)).text()
+    const body = JSON.parse(String(sent[0]!.init.body)) as { messages: { content: string }[] }
+    expect(body.messages.map((m) => m.content).join('\n')).not.toContain('The letter:\n')
+  })
+})
+
+describe('the model request', () => {
+  it("sends Alibaba's thinking switch to Alibaba only; OpenUI Gateway gets plain Chat Completions", async () => {
+    const { sent } = fakeModel()
+    await (await call(ask, post('/api/ask', ASK), LIVE)).text()
+    await (
+      await call(ask, post('/api/ask', ASK), {
+        ...LIVE,
+        MODEL_BASE_URL: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+      })
+    ).text()
+    const [gateway, alibaba] = sent.map((s) => JSON.parse(String(s.init.body)) as object)
+    expect(gateway).not.toHaveProperty('enable_thinking')
+    expect(alibaba).toHaveProperty('enable_thinking', false)
+  })
+
+  it('uses OpenUI Gateway and its free model by default', async () => {
+    const { sent } = fakeModel()
+    await (await call(ask, post('/api/ask', ASK), { MODEL_API_KEY: 'k' })).text()
+    expect(sent[0]!.url).toBe('https://api.thesys.dev/v1/chat/completions')
+    expect(JSON.parse(String(sent[0]!.init.body))).toHaveProperty(
+      'model',
+      'google/gemini-3.6-flash-free',
+    )
+  })
+})
+
+describe('/api/extract', () => {
+  it('keeps only the facts and deadlines whose numbers the letter prints', async () => {
+    const letter = 'Pay 84.00 euros by 8 January 2027. Call 020 914 5520.'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  text: letter,
+                  language: 'en',
+                  sender: 'Northfield Energy',
+                  kind: 'bill',
+                  facts: [
+                    { kind: 'amount', value: '84 euros', label: 'You must pay' },
+                    { kind: 'amount', value: '17 euros', label: 'Invented' },
+                    { kind: 'date', value: '2027-01-08', label: 'Pay by' },
+                    { kind: 'date', value: '2027-07-08', label: 'Wrong month' },
+                  ],
+                  deadlines: [
+                    { date: '2027-01-08', label: 'Pay by' },
+                    { date: '2027-02-08', label: 'Invented' },
+                  ],
+                }),
+              },
+            },
+          ],
+        }),
+      ),
+    )
+    const response = await call(
+      extract,
+      post('/api/extract', { text: letter, language: 'en' }),
+      LIVE,
+    )
+    const result = (await response.json()) as {
+      facts: { value: string }[]
+      deadlines: { date: string }[]
+    }
+    expect(result.facts.map((f) => f.value)).toEqual(['84 euros', '2027-01-08'])
+    expect(result.deadlines.map((d) => d.date)).toEqual(['2027-01-08'])
+  })
+})

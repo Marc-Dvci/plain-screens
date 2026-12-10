@@ -18,6 +18,11 @@ interface CompletionResponse {
   choices?: { message?: { content?: string }; delta?: { content?: string } }[]
 }
 
+/** Alibaba Model Studio's switch for reasoning; other endpoints get a plain Chat Completions body. */
+export function thinkingField(baseUrl: string, thinking: boolean): { enable_thinking?: boolean } {
+  return /dashscope/i.test(baseUrl) ? { enable_thinking: thinking } : {}
+}
+
 function endpoint(env: Env): { url: string; key: string | undefined } {
   const config = modelConfig(env)
   return { url: `${config.baseUrl}/chat/completions`, key: config.apiKey }
@@ -45,7 +50,7 @@ export async function chatComplete(
       // Qwen-style thinking models reason at length before answering; the screens
       // must start streaming promptly, so ask for the answer directly. The vision
       // extract may think, to read every fact carefully.
-      enable_thinking: options.thinking ?? false,
+      ...thinkingField(config.baseUrl, options.thinking ?? false),
     }),
   })
   if (!response.ok) {
@@ -74,7 +79,7 @@ export async function* chatStream(
       messages,
       stream: true,
       temperature: options.temperature ?? 0.2,
-      enable_thinking: false,
+      ...thinkingField(config.baseUrl, false),
     }),
   })
   if (!response.ok || !response.body) {
