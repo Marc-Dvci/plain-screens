@@ -6,6 +6,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <p align="center">
+  <a href="https://youtu.be/KCVkVst_jrE"><img src="docs/film.png" width="860" alt="The Plain Screens demo film: an energy bill becomes simple screens on a phone while the model writes them, a question becomes new screens, the pay helper opens, and a parking fine is repaired in OpenUI's edit mode. Play button: watch it on YouTube."></a>
+</p>
+<p align="center"><a href="https://youtu.be/KCVkVst_jrE">Watch the demo film</a> (1 min 29 s)</p>
+
+<p align="center">
   <img src="docs/letter.gif" width="270" alt="On a phone, the energy bill is shown and Make it simple is pressed. Screens stream in while the model writes them: Your energy bill, with You must pay 84 euros, Pay by this day Friday 8 January, in 30 days, and Pay now; then Need help paying? with the customer care number to tap; then What to do, with Ask a helper and I am done.">
   <img src="docs/ask.gif" width="270" alt="Under the first screen, the reader taps the question What happens if I pay late? and new screens appear after the current one: If you pay late, in a red warning band, with You may have to pay extra money and They may send your bill to collections; then What to do, with Call them if you cannot pay on time and a Call customer care button.">
   <img src="docs/pay.gif" width="270" alt="Pay now opens the pay helper: 84 euros, Pay by Friday 8 January, in 30 days, the IBAN and the payment number with large Copy buttons, and Open the payment page.">
@@ -14,18 +19,20 @@
 **Plain Screens turns a letter into simple screens, one idea per screen, with big pictures and buttons to pay, call
 or ask a helper, for people who find reading hard.**
 
-[Run it](#run-it) · [For judges](#for-judges) · [How it works](#how-it-works) · [The rules](#the-easy-read-rules-in-code) ·
+[Film](https://youtu.be/KCVkVst_jrE) · [Try it](https://plain-screens.pages.dev) · [Run it](#run-it) · [For judges](#for-judges) · [How it works](#how-it-works) · [The rules](#the-easy-read-rules-in-code) ·
 [Evidence](#evidence)
 
 |               |                                                                                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Track         | Application (Slow Burn)                                                                                                                                                           |
+| Try it        | [plain-screens.pages.dev](https://plain-screens.pages.dev): the four example letters, on a phone or a computer                                                                    |
 | Built with    | OpenUI (`@openuidev/react-lang` Renderer, `@openuidev/lang-core` parser, edit mode, `mergeStatements`), React 19, Cloudflare Pages Functions                                      |
 | Who it is for | people with a learning disability, low literacy, dyslexia or aphasia, older people, people reading a second language                                                              |
 | Headline      | every number the model writes on a screen is one the letter prints, checked by code; a statement that still shows a number the letter does not print after two repairs is removed |
 
 > [!TIP]
-> Try it with no key: `npm install && npm run dev`, then open one of the four example letters. Demo mode replays
+> Try it at [plain-screens.pages.dev](https://plain-screens.pages.dev), or on your machine with no key:
+> `npm install && npm run dev`, then open one of the four example letters. Demo mode replays
 > recorded model answers with their original timing, through the same code path as live answers: the screens, two
 > questions per letter, and "I do not understand this" on every screen of the first answer. A letter of your own runs in live
 > mode, with a key on the server.
