@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Plain Screens — "Wayfinding" design system
+   Plain Screens: the "Wayfinding" design system
    Station signage made for people who cannot or will not read: one message
    per full screen, like a platform sign. Pure white ground, night-blue ink,
    signal yellow for action, vermilion for warning, exit green for done.
@@ -142,7 +142,7 @@ a {
   border: 0;
 }
 
-/* Big yellow primary button — ink text, bold. */
+/* Big yellow primary button with bold ink text. */
 .ps-btn-primary {
   display: flex;
   align-items: center;
@@ -189,7 +189,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Home — "My letters"
+   Home: "My letters"
    -------------------------------------------------------------------------- */
 
 .ps-brand {
@@ -513,7 +513,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Letter page — one Screen fills the viewport
+   Letter page: one Screen fills the viewport
    -------------------------------------------------------------------------- */
 
 .ps-letter {
@@ -724,7 +724,7 @@ a {
   border-radius: 8px;
 }
 
-/* Fact: a signage band — pictogram, small label, huge value. */
+/* Fact: a signage band with a pictogram, a small label and a huge value. */
 .ps-fact {
   display: flex;
   align-items: center;
@@ -1140,7 +1140,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   Overlays (Pay helper, Ask helper) — full screen, not cards
+   Overlays (Pay helper, Ask helper): full screen
    -------------------------------------------------------------------------- */
 
 .ps-overlay {

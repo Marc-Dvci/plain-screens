@@ -58,7 +58,7 @@ export function daysUntil(value: string, today: Date = new Date()): number | nul
   return Math.round((utcMidnight(date) - utcMidnight(today)) / 86_400_000)
 }
 
-/** "in 12 days", "2 days late", "today" — computed by code, in the screens language. */
+/** "in 12 days", "2 days late", "today": computed by code, in the language of the screens. */
 export function relativeHint(
   value: string,
   language: Language,

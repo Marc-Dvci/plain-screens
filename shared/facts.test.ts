@@ -38,7 +38,7 @@ describe('filterFactsByText', () => {
     ]
     expect(filterFactsByText(facts, text)).toHaveLength(4)
   })
-  it('drops an invented number', () => {
+  it('drops a number the letter does not print', () => {
     const facts: Fact[] = [{ kind: 'amount', value: '99 euros', label: 'pay' }]
     expect(filterFactsByText(facts, text)).toHaveLength(0)
   })
@@ -132,7 +132,7 @@ describe('allowedNumbers', () => {
   it('allows the phone written without spaces', () => {
     expect(unexplainedNumbers('call 08001234567', allowed)).toEqual([])
   })
-  it('flags an invented number', () => {
+  it('flags a number the letter does not print', () => {
     expect(unexplainedNumbers('Pay 99 euros', allowed)).toEqual(['99'])
   })
 })

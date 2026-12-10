@@ -146,7 +146,7 @@ export const Done = defineAction({
 export const libraryActions = [Call, Pay, Remind, AskHelper, Done]
 
 /**
- * The library used for prompts, parsing and checking — no React needed.
+ * The library used for prompts, parsing and checking, with no React.
  * Created lazily: createLibrary mints a random instance id, which the Workers
  * runtime forbids in module global scope, so it must run inside a handler.
  */

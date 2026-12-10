@@ -54,7 +54,7 @@ function CopyRow({
 /**
  * The pay helper: amount huge, bank details with big Copy buttons, the due
  * date, and "Open the payment page" when the letter prints that link. The app never takes or
- * moves money — it only shows what the letter asks for.
+ * moves money: it shows what the letter asks for.
  */
 export function PayOverlay({
   pay,

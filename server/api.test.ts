@@ -213,13 +213,13 @@ describe('/api/extract', () => {
                   kind: 'bill',
                   facts: [
                     { kind: 'amount', value: '84 euros', label: 'You must pay' },
-                    { kind: 'amount', value: '17 euros', label: 'Invented' },
+                    { kind: 'amount', value: '17 euros', label: 'Not in the letter' },
                     { kind: 'date', value: '2027-01-08', label: 'Pay by' },
                     { kind: 'date', value: '2027-07-08', label: 'Wrong month' },
                   ],
                   deadlines: [
                     { date: '2027-01-08', label: 'Pay by' },
-                    { date: '2027-02-08', label: 'Invented' },
+                    { date: '2027-02-08', label: 'Not in the letter' },
                   ],
                 }),
               },
