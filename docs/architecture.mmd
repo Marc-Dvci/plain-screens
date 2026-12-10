@@ -1,11 +1,13 @@
-%% Rendered to docs/architecture.png with scripts/render_diagram.py
+%% Rendered to docs/architecture.png (Mermaid 11, white theme)
 flowchart TB
     a["1 · A photo or the text of a letter, in the browser"]
     b["2 · /api/extract: the model copies the facts.<br/>Code keeps a fact only if its digits are in the letter"]
     c["3 · /api/screens: the model answers in OpenUI Lang<br/>with the Easy Read library; the Renderer<br/>draws each screen while it streams"]
-    d["4 · checkEasyRead, in code: 10 rules,<br/>and every number must be one of the letter's facts"]
+    d["4 · checkEasyRead, in code: 12 rules,<br/>and every number must be one of the letter's facts"]
     e["5 · /api/repair: OpenUI edit mode sends back only<br/>the broken statements; mergeStatements fixes<br/>the screens in place"]
     f["6 · The reader turns the screens. Pay, Call, Remind<br/>and Ask a helper run in the browser;<br/>letters stay on the device"]
+    g["7 · A question, or I do not understand this:<br/>/api/ask answers from the letter's words<br/>with new screens after the current one"]
     a --> b --> c --> d
     d -- "violations" --> e --> d
     d -- "clean" --> f
+    f --> g --> d
