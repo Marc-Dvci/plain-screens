@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkEasyRead } from '@shared/easyread'
+import { linkInLetter } from '@shared/facts'
 import type { Recording } from '@shared/types'
 import { mergeRepair } from './pipeline'
 
@@ -21,6 +22,14 @@ describe('the recorded runs replayed in demo mode', () => {
       'riverside',
     ])
   })
+
+  it.each(recordings.map((r) => [r.name, r] as const))(
+    '%s: every web link the recorded screens offer is printed in the letter',
+    (_name, recording) => {
+      const links = recording.finalProgram.match(/https?:\/\/[^"\s]+/g) ?? []
+      for (const link of links) expect(linkInLetter(link, recording.extract.text), link).toBe(true)
+    },
+  )
 
   it.each(recordings.map((r) => [r.name, r] as const))(
     '%s: the screens and their repairs merge into screens that pass every rule',

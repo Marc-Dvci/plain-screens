@@ -170,6 +170,9 @@ describe('linkInLetter', () => {
   it('refuses a host the letter does not print, even a close one', () => {
     expect(linkInLetter('https://pay-northfield-energy.example', letter)).toBe(false)
     expect(linkInLetter('https://northfield-energy.example.evil.test', letter)).toBe(false)
+    // A shorter site name hidden inside the letter's longer one is a different site.
+    expect(linkInLetter('https://energy.example/pay', letter)).toBe(false)
+    expect(linkInLetter('https://parking.example', 'www.brookside-parking.example')).toBe(false)
   })
 
   it('refuses anything that is not a web link', () => {

@@ -122,6 +122,15 @@ test('brookside: rules broken by the first answer are repaired, and the reader i
   await expect(page.locator('body')).not.toContainText('PCN')
 })
 
+test('a letter that cannot be opened says so and offers the way back', async ({ page }) => {
+  await mockArasaac(page)
+  await page.route('**/recordings/northfield.json', (route) => route.fulfill({ status: 500 }))
+  await openExample(page, 'northfield')
+  await expect(page.getByRole('status')).toContainText('Something went wrong')
+  await page.getByRole('button', { name: 'My letters' }).click()
+  await expect(page).toHaveURL(/\/(\?.*)?$/)
+})
+
 test('the letter itself can be shown beside its screens', async ({ page }) => {
   await mockArasaac(page)
   await openExample(page, 'northfield')

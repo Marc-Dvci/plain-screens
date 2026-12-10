@@ -567,12 +567,25 @@ export function Letter(): React.ReactElement {
   }
 
   if (!ready || !letter) {
+    const lang = letter?.language ?? 'en'
+    // A letter that could not be opened says so, with the way back, instead of loading for ever.
     return (
       <div className="ps-page">
-        <p className="ps-status">
-          <span className="ps-spinner" />
-          {t(letter?.language ?? 'en', 'loading')}
-        </p>
+        <div className="ps-status" role="status" aria-live="polite">
+          {status?.kind === 'error' ? (
+            <>
+              {status.message}
+              <button type="button" className="ps-link" onClick={() => navigate('/')}>
+                {t(lang, 'myLetters')}
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="ps-spinner" />
+              {t(lang, 'loading')}
+            </>
+          )}
+        </div>
       </div>
     )
   }
@@ -614,19 +627,22 @@ export function Letter(): React.ReactElement {
           </button>
         </div>
 
-        {statusMessage ? (
-          <div className="ps-status" data-repair={status?.kind === 'repaired'} aria-live="polite">
-            {status?.kind === 'writing' || status?.kind === 'fixing' ? (
-              <span className="ps-spinner" />
-            ) : null}
-            {statusMessage}
-            {status?.kind === 'error' && retryRef.current ? (
-              <button type="button" className="ps-link" onClick={() => retryRef.current?.()}>
-                {t(language, 'tryAgain')}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
+        {/* The live region is always there, so a screen reader announces each new status as it changes. */}
+        <div role="status" aria-live="polite">
+          {statusMessage ? (
+            <div className="ps-status" data-repair={status?.kind === 'repaired'}>
+              {status?.kind === 'writing' || status?.kind === 'fixing' ? (
+                <span className="ps-spinner" />
+              ) : null}
+              {statusMessage}
+              {status?.kind === 'error' && retryRef.current ? (
+                <button type="button" className="ps-link" onClick={() => retryRef.current?.()}>
+                  {t(language, 'tryAgain')}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
         <div className="ps-screen-scroll" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {done ? (
