@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { library } from '../library'
 import { checkEasyRead } from '@shared/easyread'
 import { EXAMPLE_FACTS } from '@shared/prompts'
-import { appendAnswerScreens, dropStatements, mergeRepair, repairMessage } from './pipeline'
+import {
+  appendAnswerScreens,
+  completeStatements,
+  dropStatements,
+  mergeRepair,
+  repairMessage,
+} from './pipeline'
 
 const parser = createParser(library.toJSONSchema(), 'Screens')
 
@@ -21,6 +27,28 @@ describe('mergeRepair', () => {
     expect(merged).not.toContain('Pay 47 euros by the date shown.')
     expect(parser.parse(merged).meta.errors).toEqual([])
     expect(screenTitles(merged)).toHaveLength(3)
+  })
+})
+
+describe('completeStatements', () => {
+  const patch =
+    'root = Screens([s1, s2, s3])\nl3 = Line("Pay 47 euros (by card) soon.", Picture("pay"))\n'
+
+  it('keeps only complete statements, cutting at a line break outside strings and brackets', () => {
+    expect(completeStatements('root = Screens([s1,')).toBe('')
+    expect(completeStatements(patch.slice(0, 40))).toBe('root = Screens([s1, s2, s3])')
+    expect(completeStatements(patch)).toBe(patch.slice(0, -1))
+    expect(completeStatements('l1 = Line("a\nb"')).toBe('')
+    expect(completeStatements('s1 = Screen(Picture("pay"), "Pay",\n[l1])\nl1')).toBe(
+      's1 = Screen(Picture("pay"), "Pay",\n[l1])',
+    )
+  })
+
+  it('a repair streamed in small chunks never takes a screen away from the reader', () => {
+    for (let n = 1; n <= patch.length; n += 1) {
+      const merged = mergeRepair(EXAMPLE_PROGRAMS.energy, completeStatements(patch.slice(0, n)))
+      expect(screenTitles(merged)).toHaveLength(3)
+    }
   })
 })
 

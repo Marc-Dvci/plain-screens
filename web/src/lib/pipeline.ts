@@ -24,6 +24,28 @@ export function mergeRepair(program: string, patch: string): string {
   return mergeStatements(program, patch, 'root')
 }
 
+/**
+ * The part of a streaming patch whose statements are complete: everything up to the last line break that is
+ * outside a string and outside brackets. A half-written `root = Screens([s1,` would otherwise replace the whole
+ * list of screens for a moment, and the reader would see screens vanish and come back.
+ */
+export function completeStatements(patch: string): string {
+  let depth = 0
+  let inString = false
+  let end = 0
+  for (let i = 0; i < patch.length; i += 1) {
+    const c = patch[i]
+    if (inString) {
+      if (c === '\\') i += 1
+      else if (c === '"') inString = false
+    } else if (c === '"') inString = true
+    else if (c === '(' || c === '[' || c === '{') depth += 1
+    else if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1)
+    else if (c === '\n' && depth === 0) end = i
+  }
+  return patch.slice(0, end)
+}
+
 const parser = createParser(library.toJSONSchema(), 'Screens')
 
 function renameStatements(node: ElementNode, prefix: string): void {

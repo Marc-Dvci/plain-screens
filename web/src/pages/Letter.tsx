@@ -21,7 +21,13 @@ import {
   loadRecording,
   suggestedQuestions,
 } from '../lib/demo'
-import { appendAnswerScreens, dropStatements, mergeRepair, repairMessage } from '../lib/pipeline'
+import {
+  appendAnswerScreens,
+  completeStatements,
+  dropStatements,
+  mergeRepair,
+  repairMessage,
+} from '../lib/pipeline'
 import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
 import { loadLetter, saveLetter } from '../lib/storage'
 import type { Transport } from '../lib/transport'
@@ -107,7 +113,7 @@ export function Letter(): React.ReactElement {
     [setLetterBoth],
   )
 
-  /** Check the program and repair up to two rounds, merging patches as they stream. */
+  /** Check the program and repair up to two rounds, merging each repaired statement once it is complete. */
   const checkAndRepair = useCallback(
     async (
       program: string,
@@ -123,9 +129,15 @@ export function Letter(): React.ReactElement {
         const before = violations
         let patch = ''
         setStreamingBoth(true)
+        let applied = ''
         await transport.repair({ program: current, violations, facts, language }, (delta) => {
           patch += delta
-          setResponseBoth(mergeRepair(current, patch))
+          // Each statement is swapped in once it is complete, so the screens never lose a page mid-repair.
+          const done = completeStatements(patch)
+          if (done !== applied) {
+            applied = done
+            setResponseBoth(mergeRepair(current, done))
+          }
         })
         current = mergeRepair(current, patch)
         setResponseBoth(current)
