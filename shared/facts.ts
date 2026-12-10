@@ -175,7 +175,9 @@ export function linkInLetter(url: string, text: string): boolean {
   if (!host.includes('.')) return false
   // The whole site name, not a piece of a longer one: "parking.example" is not in "brookside-parking.example".
   const escaped = host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?:^|[^a-z0-9.-])(?:www\\.)?${escaped}(?![a-z0-9-]|\\.[a-z0-9])`).test(text.toLowerCase())
+  return new RegExp(`(?:^|[^a-z0-9.-])(?:www\\.)?${escaped}(?![a-z0-9-]|\\.[a-z0-9])`).test(
+    text.toLowerCase(),
+  )
 }
 
 /**
