@@ -1,653 +1,541 @@
 {
  "name": "riverside",
  "extract": {
-  "text": "Riverside Health Centre\nOUTPATIENT APPOINTMENTS\n\nRiverside Health Centre\n8 Waterside Lane, Riverside RS3 5EF\nAppointments: 01632 960 123\nwww.riverside-health.example\n\nMs B. Patient\n5 Bridge Street\nRiverside\nRS1 7GH\n\nDate: 7 December 2026\nHospital number: 7731 0042\nDepartment: General Medicine\n\nYour outpatient appointment\n\nDear Ms Patient,\n\nWe are writing to confirm your outpatient appointment at Riverside Health Centre. Please arrive ten minutes before the time shown so that we can check you in at the reception desk. Bring this letter with you, as it contains the details we need to find your record. If you cannot attend, please telephone us as soon as possible so that we can offer the appointment to another patient.\n\nWednesday 6 January 2027 at 09:30\n\nDate    6 January 2027\nTime    09:30\nWhere    Room 12, Ground Floor, Riverside Health Centre\nClinician    Dr C. Wells, General Medicine\nTo cancel or change    01632 960 123\n\nPlease bring the following with you to your appointment:\n\n• This appointment letter\n• A list of all the medicines you currently take\n• Your glasses or hearing aid, if you use them\n\nThe appointment will last about thirty minutes. You may be asked to provide a sample or to have some routine observations taken. If you need an interpreter or any extra help, please tell us when you telephone. We aim to see you at the time shown, but occasionally clinics run late.\n\nYours sincerely,\nThe Appointments Team\nRiverside Health Centre\n\nIf you do not attend and have not told us, you may be discharged back to your referring clinician and will need a new referral. Please quote your hospital number 7731 0042 when you contact us. Riverside Health Centre is committed to protecting your privacy; your information is held in accordance with our data protection policy. If you have a concern about your care, please speak to the department or contact our Patient Advice and Liaison Service. Telephone lines are open Monday to Friday, 8am to 5pm.",
+  "text": "Riverside Health Centre\nOUTPATIENT APPOINTMENTS\n\nRiverside Health Centre\n8 Waterside Lane, Riverside, H91 R2T6\nAppointments: 020 912 4630\nwww.riverside-health.example\n\nMs B. Patient\n5 Bridge Street\nRiverside\nH91 E3P8\n\nDate: 7 December 2026\nHospital number: 7731 0042\nDepartment: General Medicine\n\nYour outpatient appointment\n\nDear Ms Patient,\n\nWe are writing to confirm your outpatient appointment at Riverside Health Centre. Please arrive ten minutes before the time shown so that we can check you in at the reception desk. Bring this letter with you, as it contains the details we need to find your record. If you cannot attend, please telephone us as soon as possible so that we can offer the appointment to another patient.\n\nWednesday 6 January 2027 at 09:30\n\nDate 6 January 2027\nTime 09:30\nWhere Room 12, Ground Floor, Riverside Health Centre\nClinician Dr C. Wells, General Medicine\nTo cancel or change 020 912 4630\n\nPlease bring the following with you to your appointment:\n\n• This appointment letter\n• A list of all the medicines you currently take\n• Your glasses or hearing aid, if you use them\n\nThe appointment will last about thirty minutes. You may be asked to provide a sample or to have some routine observations taken. If you need an interpreter or any extra help, please tell us when you telephone. We aim to see you at the time shown, but occasionally clinics run late.\n\nYours sincerely,\nThe Appointments Team\nRiverside Health Centre\n\nIf you do not attend and have not told us, you may be discharged back to your referring clinician and will need a new referral. Please quote your hospital number 7731 0042 when you contact us. Riverside Health Centre is committed to protecting your privacy; your information is held in accordance with our data protection policy. If you have a concern about your care, please speak to the department or contact our Patient Liaison Office. Telephone lines are open Monday to Friday, 8am to 5pm.",
   "language": "en",
   "sender": "Riverside Health Centre",
   "kind": "appointment",
   "facts": [
    {
     "kind": "date",
-    "value": "2026-12-07",
-    "label": "Date of the letter"
-   },
-   {
-    "kind": "reference",
-    "value": "7731 0042",
-    "label": "Your hospital number"
-   },
-   {
-    "kind": "date",
     "value": "2027-01-06",
-    "label": "Your appointment day"
+    "label": "Appointment date"
    },
    {
     "kind": "time",
     "value": "09:30",
-    "label": "Your appointment time"
+    "label": "Appointment time"
    },
    {
     "kind": "place",
     "value": "Room 12, Ground Floor, Riverside Health Centre",
-    "label": "Where to go"
+    "label": "Appointment place"
    },
    {
     "kind": "person",
     "value": "Dr C. Wells, General Medicine",
-    "label": "Your clinician"
+    "label": "Clinician"
    },
    {
     "kind": "phone",
-    "value": "01632 960 123",
-    "label": "Call to cancel or change"
+    "value": "020 912 4630",
+    "label": "Telephone to cancel or change"
+   },
+   {
+    "kind": "reference",
+    "value": "7731 0042",
+    "label": "Hospital number"
+   },
+   {
+    "kind": "reference",
+    "value": "ten minutes",
+    "label": "Arrive before appointment"
    }
   ],
   "deadlines": [
    {
     "date": "2027-01-06",
-    "label": "Your appointment"
+    "label": "Attend appointment"
    }
   ]
  },
  "screens": [
   {
-   "t": 791,
+   "t": 1010,
    "delta": "root"
   },
   {
-   "t": 813,
-   "delta": " = Screens(["
+   "t": 1017,
+   "delta": " = Screens"
   },
   {
-   "t": 866,
-   "delta": "s1, s"
+   "t": 1035,
+   "delta": "([s1,"
   },
   {
-   "t": 866,
-   "delta": "2, s3"
+   "t": 1080,
+   "delta": " s2, s"
   },
   {
-   "t": 890,
-   "delta": ", s4"
+   "t": 1080,
+   "delta": "3])"
   },
   {
-   "t": 918,
-   "delta": "])\ns1"
+   "t": 1104,
+   "delta": "\ns1 ="
   },
   {
-   "t": 969,
-   "delta": " = Screen(Picture"
+   "t": 1158,
+   "delta": " Screen(P"
   },
   {
-   "t": 1015,
-   "delta": "(\"doctor"
+   "t": 1158,
+   "delta": "icture(\"doctor\"),"
   },
   {
-   "t": 1015,
-   "delta": "\"), \"Your hospital"
+   "t": 1184,
+   "delta": " \"Your hospital"
   },
   {
-   "t": 1067,
-   "delta": " appointment\", [l"
+   "t": 1226,
+   "delta": " appointment\", ["
   },
   {
-   "t": 1097,
-   "delta": "1, f1"
+   "t": 1226,
+   "delta": "l1,"
   },
   {
-   "t": 1097,
-   "delta": ", f2,"
+   "t": 1226,
+   "delta": " f1, f"
   },
   {
-   "t": 1120,
-   "delta": " f3], ["
+   "t": 1270,
+   "delta": "2, f3"
   },
   {
-   "t": 1147,
-   "delta": "b1], \""
+   "t": 1270,
+   "delta": "],"
   },
   {
-   "t": 1199,
-   "delta": "info\")\nl"
+   "t": 1288,
+   "delta": " [b1],"
   },
   {
-   "t": 1199,
-   "delta": "1 ="
+   "t": 1334,
+   "delta": " \"info\")\n"
   },
   {
-   "t": 1225,
+   "t": 1334,
+   "delta": "l1 ="
+  },
+  {
+   "t": 1352,
    "delta": " Line"
   },
   {
-   "t": 1277,
-   "delta": "(\"Riverside"
+   "t": 1361,
+   "delta": "(\""
   },
   {
-   "t": 1303,
-   "delta": " Health Centre sent"
+   "t": 1411,
+   "delta": "Riverside Health"
   },
   {
-   "t": 1329,
-   "delta": " you this letter"
+   "t": 1428,
+   "delta": " Centre sent you"
   },
   {
-   "t": 1329,
+   "t": 1428,
+   "delta": " this letter"
+  },
+  {
+   "t": 1466,
    "delta": ".\", Picture(\""
   },
   {
-   "t": 1407,
+   "t": 1490,
    "delta": "letter\"))\nf"
   },
   {
-   "t": 1407,
-   "delta": "1 ="
+   "t": 1490,
+   "delta": "1 = Fact"
   },
   {
-   "t": 1407,
-   "delta": " Fact(\"date"
+   "t": 1558,
+   "delta": "(\"date\", \""
   },
   {
-   "t": 1457,
-   "delta": "\", \"20"
-  },
-  {
-   "t": 1459,
-   "delta": "27-0"
-  },
-  {
-   "t": 1489,
-   "delta": "1-06"
-  },
-  {
-   "t": 1535,
-   "delta": "\", \"Your appointment"
-  },
-  {
-   "t": 1561,
-   "delta": " day\")\nf"
-  },
-  {
-   "t": 1561,
-   "delta": "2 = Fact(\""
-  },
-  {
-   "t": 1588,
-   "delta": "time\", \"0"
-  },
-  {
-   "t": 1639,
-   "delta": "9:30"
-  },
-  {
-   "t": 1639,
-   "delta": "\", \"Your"
-  },
-  {
-   "t": 1691,
-   "delta": " appointment time\")\n"
-  },
-  {
-   "t": 1718,
-   "delta": "f3 = Fact"
-  },
-  {
-   "t": 1718,
-   "delta": "(\"place\", \""
-  },
-  {
-   "t": 1743,
-   "delta": "Room 12"
-  },
-  {
-   "t": 1798,
-   "delta": ", Ground Floor,"
-  },
-  {
-   "t": 2014,
-   "delta": " Riverside Health Centre\","
-  },
-  {
-   "t": 2014,
-   "delta": " \"Where to go"
-  },
-  {
-   "t": 2014,
-   "delta": "\")\nb"
-  },
-  {
-   "t": 2014,
-   "delta": "1 ="
-  },
-  {
-   "t": 2014,
-   "delta": " BigButton(\"Add"
-  },
-  {
-   "t": 2014,
-   "delta": " to my calendar\","
-  },
-  {
-   "t": 2014,
-   "delta": " @Remind(\""
-  },
-  {
-   "t": 2014,
+   "t": 1568,
    "delta": "2027"
   },
   {
-   "t": 2014,
+   "t": 1568,
    "delta": "-01-"
   },
   {
-   "t": 2038,
+   "t": 1569,
    "delta": "06\", \""
   },
   {
-   "t": 2090,
-   "delta": "Hospital appointment\"), Picture"
+   "t": 1606,
+   "delta": "Your appointment\")\n"
   },
   {
-   "t": 2114,
+   "t": 1630,
+   "delta": "f2 = Fact"
+  },
+  {
+   "t": 1630,
+   "delta": "(\"time\", \""
+  },
+  {
+   "t": 1674,
+   "delta": "09:3"
+  },
+  {
+   "t": 1688,
+   "delta": "0\", \"At"
+  },
+  {
+   "t": 1688,
+   "delta": " this time\")\n"
+  },
+  {
+   "t": 1729,
+   "delta": "f3 = Fact"
+  },
+  {
+   "t": 1729,
+   "delta": "(\"place"
+  },
+  {
+   "t": 1749,
+   "delta": "\", \"Room"
+  },
+  {
+   "t": 1817,
+   "delta": " 12,"
+  },
+  {
+   "t": 1817,
+   "delta": " Ground Floor, Riverside"
+  },
+  {
+   "t": 1826,
+   "delta": " Health Centre\", \""
+  },
+  {
+   "t": 1826,
+   "delta": "Go to this"
+  },
+  {
+   "t": 1886,
+   "delta": " place\")\nb"
+  },
+  {
+   "t": 1886,
+   "delta": "1 ="
+  },
+  {
+   "t": 1940,
+   "delta": " BigButton(\"Add"
+  },
+  {
+   "t": 1941,
+   "delta": " to my calendar\","
+  },
+  {
+   "t": 1988,
+   "delta": " @"
+  },
+  {
+   "t": 1988,
+   "delta": "Remind(\"2"
+  },
+  {
+   "t": 2008,
+   "delta": "027-"
+  },
+  {
+   "t": 2049,
+   "delta": "01-0"
+  },
+  {
+   "t": 2073,
+   "delta": "6\", \"Hospital"
+  },
+  {
+   "t": 2097,
+   "delta": " appointment\"), Picture"
+  },
+  {
+   "t": 2143,
    "delta": "(\"calendar\"))\n"
   },
   {
-   "t": 2140,
+   "t": 2143,
    "delta": "s2 = Screen"
   },
   {
-   "t": 2165,
-   "delta": "(Picture(\"bag"
+   "t": 2181,
+   "delta": "(P"
   },
   {
-   "t": 2165,
-   "delta": "\"), \"What"
+   "t": 2181,
+   "delta": "icture(\"bag\"),"
   },
   {
-   "t": 2214,
-   "delta": " to bring\", ["
+   "t": 2228,
+   "delta": " \"What to bring"
   },
   {
-   "t": 2214,
-   "delta": "check1, l"
+   "t": 2228,
+   "delta": "\", [check"
   },
   {
-   "t": 2264,
+   "t": 2247,
+   "delta": "1, l"
+  },
+  {
+   "t": 2247,
    "delta": "2], [],"
   },
   {
-   "t": 2264,
-   "delta": " \"todo"
+   "t": 2262,
+   "delta": " \"todo\")\n"
   },
   {
-   "t": 2290,
-   "delta": "\")\ncheck"
+   "t": 2371,
+   "delta": "check1 = Checklist"
   },
   {
-   "t": 2340,
-   "delta": "1 = Checklist(\""
+   "t": 2371,
+   "delta": "(\"Bring these things"
   },
   {
-   "t": 2366,
-   "delta": "Bring these things\","
+   "t": 2371,
+   "delta": "\", [\"This letter"
   },
   {
-   "t": 2390,
-   "delta": " [\"This appointment"
+   "t": 2399,
+   "delta": "\", \"List"
   },
   {
-   "t": 2418,
-   "delta": " letter\", \"List"
+   "t": 2399,
+   "delta": " of your"
   },
   {
-   "t": 2440,
-   "delta": " of your medicines\","
+   "t": 2464,
+   "delta": " medicines\", \"G"
   },
   {
-   "t": 2440,
-   "delta": " \"Glasses or"
+   "t": 2464,
+   "delta": "lasses or hearing"
   },
   {
-   "t": 2496,
-   "delta": " hearing aid if"
+   "t": 2464,
+   "delta": " aid if"
   },
   {
-   "t": 2520,
-   "delta": " needed\"])\nl"
+   "t": 2464,
+   "delta": " you"
   },
   {
-   "t": 2520,
-   "delta": "2 = Line(\""
+   "t": 2491,
+   "delta": " use them\"])\n"
+  },
+  {
+   "t": 2491,
+   "delta": "l2 ="
+  },
+  {
+   "t": 2505,
+   "delta": " Line"
+  },
+  {
+   "t": 2569,
+   "delta": "(\""
   },
   {
    "t": 2571,
    "delta": "Arrive ten"
   },
   {
-   "t": 2571,
+   "t": 2590,
    "delta": " minutes early"
   },
   {
-   "t": 2620,
-   "delta": ".\", Picture(\""
+   "t": 2590,
+   "delta": ".\", Picture(\"clock"
   },
   {
-   "t": 2644,
-   "delta": "clock\"))\ns"
+   "t": 2647,
+   "delta": "\"))\ns"
   },
   {
-   "t": 2644,
+   "t": 2647,
    "delta": "3 = Screen(P"
   },
   {
-   "t": 2694,
-   "delta": "icture(\""
+   "t": 2669,
+   "delta": "icture(\"phone\"),"
   },
   {
-   "t": 2694,
-   "delta": "phone\"), \"Need"
+   "t": 2709,
+   "delta": " \"What to do"
   },
   {
-   "t": 2751,
-   "delta": " to change?\", ["
+   "t": 2709,
+   "delta": "\", [l3"
   },
   {
-   "t": 2751,
-   "delta": "l3, f"
+   "t": 2709,
+   "delta": ", f"
   },
   {
-   "t": 2879,
-   "delta": "4], [b"
+   "t": 2744,
+   "delta": "4, f"
   },
   {
-   "t": 2879,
-   "delta": "2])"
+   "t": 2805,
+   "delta": "5], [b"
   },
   {
-   "t": 2879,
+   "t": 2805,
+   "delta": "2, b3"
+  },
+  {
+   "t": 2805,
+   "delta": "], \"todo\")"
+  },
+  {
+   "t": 2852,
    "delta": "\nl3 ="
   },
   {
-   "t": 2879,
-   "delta": " Line(\"Call us"
+   "t": 2852,
+   "delta": " Line"
   },
   {
-   "t": 2905,
+   "t": 2865,
+   "delta": "(\""
+  },
+  {
+   "t": 2888,
+   "delta": "Call us"
+  },
+  {
+   "t": 2986,
    "delta": " if you cannot come"
   },
   {
-   "t": 2931,
+   "t": 2986,
    "delta": ".\", Picture(\"phone"
   },
   {
-   "t": 2931,
-   "delta": "\"))\nf"
+   "t": 2986,
+   "delta": "\"))\nf4"
   },
   {
-   "t": 2955,
-   "delta": "4 = Fact(\""
+   "t": 2986,
+   "delta": " = Fact(\"phone"
   },
   {
-   "t": 3009,
-   "delta": "phone\", \"0"
+   "t": 2986,
+   "delta": "\", \"02"
   },
   {
-   "t": 3009,
-   "delta": "1632"
+   "t": 3024,
+   "delta": "0 91"
   },
   {
-   "t": 3031,
-   "delta": " 960"
+   "t": 3024,
+   "delta": "2 46"
   },
   {
-   "t": 3057,
-   "delta": " 123"
+   "t": 3052,
+   "delta": "30\", \""
   },
   {
-   "t": 3110,
-   "delta": "\", \"Phone"
+   "t": 3098,
+   "delta": "Phone number"
   },
   {
-   "t": 3110,
-   "delta": " number\")\nb"
+   "t": 3098,
+   "delta": "\")\nf5"
   },
   {
-   "t": 3152,
-   "delta": "2 = Big"
+   "t": 3169,
+   "delta": " = Fact(\"reference"
   },
   {
-   "t": 3181,
-   "delta": "Button(\"Call the"
+   "t": 3170,
+   "delta": "\", \"7"
   },
   {
-   "t": 3181,
-   "delta": " hospital\", @Call"
-  },
-  {
-   "t": 3547,
-   "delta": "(\"016"
-  },
-  {
-   "t": 3547,
-   "delta": "32 9"
-  },
-  {
-   "t": 3547,
-   "delta": "60 1"
-  },
-  {
-   "t": 3547,
-   "delta": "23\", \""
-  },
-  {
-   "t": 3547,
-   "delta": "Riverside Health"
-  },
-  {
-   "t": 3547,
-   "delta": " Centre\"), Picture"
-  },
-  {
-   "t": 3547,
-   "delta": "(\"phone\"))\n"
-  },
-  {
-   "t": 3548,
-   "delta": "s4 = Screen"
-  },
-  {
-   "t": 3549,
-   "delta": "(Picture(\"done"
-  },
-  {
-   "t": 3549,
-   "delta": "\"), \"What to"
-  },
-  {
-   "t": 3575,
-   "delta": " do\", [l"
-  },
-  {
-   "t": 3575,
-   "delta": "4, l"
-  },
-  {
-   "t": 3575,
-   "delta": "5,"
-  },
-  {
-   "t": 3575,
-   "delta": " f5], ["
-  },
-  {
-   "t": 3575,
-   "delta": "b3, b"
-  },
-  {
-   "t": 3575,
-   "delta": "4], \"todo"
-  },
-  {
-   "t": 3598,
-   "delta": "\")\nl4"
-  },
-  {
-   "t": 3646,
-   "delta": " = Line(\"Go"
-  },
-  {
-   "t": 3673,
-   "delta": " to your appointment on"
-  },
-  {
-   "t": 3673,
-   "delta": " the"
-  },
-  {
-   "t": 3722,
-   "delta": " date shown.\", Picture"
-  },
-  {
-   "t": 3747,
-   "delta": "(\"calendar"
-  },
-  {
-   "t": 3747,
-   "delta": "\"))\nl5"
-  },
-  {
-   "t": 3800,
-   "delta": " = Line(\"Quote"
-  },
-  {
-   "t": 3821,
-   "delta": " your hospital"
-  },
-  {
-   "t": 3849,
-   "delta": " number if you call"
-  },
-  {
-   "t": 3849,
-   "delta": ".\", Picture(\""
-  },
-  {
-   "t": 3902,
-   "delta": "person"
-  },
-  {
-   "t": 3902,
-   "delta": "\"))\nf"
-  },
-  {
-   "t": 3925,
-   "delta": "5 = Fact(\""
-  },
-  {
-   "t": 3979,
-   "delta": "reference\", \"7"
-  },
-  {
-   "t": 3979,
+   "t": 3170,
    "delta": "731 "
   },
   {
-   "t": 4006,
+   "t": 3236,
    "delta": "0042"
   },
   {
-   "t": 4057,
+   "t": 3236,
    "delta": "\", \"Your hospital"
   },
   {
-   "t": 4086,
+   "t": 3278,
    "delta": " number\")\nb"
   },
   {
-   "t": 4086,
-   "delta": "3 = Big"
+   "t": 3278,
+   "delta": "2 = Big"
   },
   {
-   "t": 4135,
-   "delta": "Button(\"Ask a"
+   "t": 3300,
+   "delta": "Button(\"Call the"
   },
   {
-   "t": 4135,
-   "delta": " helper\", @Ask"
+   "t": 3338,
+   "delta": " hospital\", @Call"
   },
   {
-   "t": 4188,
-   "delta": "Helper(\"I have"
+   "t": 3338,
+   "delta": "(\"020"
   },
   {
-   "t": 4214,
-   "delta": " a hospital appointment on"
+   "t": 3338,
+   "delta": " 912"
   },
   {
-   "t": 4240,
-   "delta": " 202"
+   "t": 3392,
+   "delta": " 463"
   },
   {
-   "t": 4240,
-   "delta": "7-01"
+   "t": 3392,
+   "delta": "0\", \"R"
   },
   {
-   "t": 4268,
-   "delta": "-06 at"
+   "t": 3426,
+   "delta": "iverside Health Centre"
   },
   {
-   "t": 4290,
-   "delta": " 09:"
+   "t": 3462,
+   "delta": "\"), Picture"
   },
   {
-   "t": 4344,
-   "delta": "30."
+   "t": 3462,
+   "delta": "(\"phone\"))\n"
   },
   {
-   "t": 4344,
-   "delta": " My"
+   "t": 3490,
+   "delta": "b3 = Big"
   },
   {
-   "t": 4370,
-   "delta": " hospital"
-  },
-  {
-   "t": 4422,
-   "delta": " number is 7"
-  },
-  {
-   "t": 4422,
-   "delta": "73"
-  },
-  {
-   "t": 4444,
-   "delta": "1 00"
-  },
-  {
-   "t": 4496,
-   "delta": "42.\"), Picture"
-  },
-  {
-   "t": 4496,
-   "delta": "(\"person\"))\n"
-  },
-  {
-   "t": 4551,
-   "delta": "b4 = Big"
-  },
-  {
-   "t": 4551,
+   "t": 3490,
    "delta": "Button(\"I am"
   },
   {
-   "t": 4596,
+   "t": 3522,
    "delta": " done\", @Done"
   },
   {
-   "t": 4624,
+   "t": 3542,
    "delta": "(), Picture(\"done"
   },
   {
-   "t": 4648,
+   "t": 3542,
    "delta": "\"), \"secondary\")"
   }
  ],
@@ -656,321 +544,1142 @@
  "asks": [
   {
    "question": "What if I cannot come?",
+   "kind": "question",
    "chunks": [
     {
-     "t": 988,
+     "t": 1060,
      "delta": "root"
     },
     {
-     "t": 1006,
+     "t": 1085,
      "delta": " = Screens"
     },
     {
-     "t": 1039,
+     "t": 1109,
      "delta": "([a1,"
     },
     {
-     "t": 1089,
-     "delta": " a2, a"
+     "t": 1163,
+     "delta": " a2])"
     },
     {
-     "t": 1089,
-     "delta": "3])\na"
+     "t": 1163,
+     "delta": "\na1 ="
     },
     {
-     "t": 1129,
-     "delta": "1 ="
+     "t": 1195,
+     "delta": " Screen(P"
     },
     {
-     "t": 1168,
-     "delta": " Screen(Picture(\""
+     "t": 1249,
+     "delta": "icture(\"phone"
     },
     {
-     "t": 1193,
-     "delta": "phone\"), \"If"
+     "t": 1249,
+     "delta": "\"), \"If"
     },
     {
-     "t": 1193,
-     "delta": " you cannot come"
+     "t": 1333,
+     "delta": " you cannot come\","
     },
     {
-     "t": 1242,
-     "delta": "\", [l"
-    },
-    {
-     "t": 1243,
-     "delta": "1],"
-    },
-    {
-     "t": 1269,
-     "delta": " [],"
-    },
-    {
-     "t": 1293,
-     "delta": " \"info"
-    },
-    {
-     "t": 1346,
-     "delta": "\")\nl"
-    },
-    {
-     "t": 1346,
-     "delta": "1 = Line"
-    },
-    {
-     "t": 1374,
-     "delta": "(\"Call"
-    },
-    {
-     "t": 1424,
-     "delta": " the hospital to cancel"
-    },
-    {
-     "t": 1448,
-     "delta": ".\","
-    },
-    {
-     "t": 1448,
-     "delta": " Picture"
-    },
-    {
-     "t": 1469,
-     "delta": "(\"phone\"))\n"
-    },
-    {
-     "t": 1764,
-     "delta": "a2 ="
-    },
-    {
-     "t": 1764,
-     "delta": " Screen(Picture(\""
-    },
-    {
-     "t": 1764,
-     "delta": "number"
-    },
-    {
-     "t": 1764,
-     "delta": "\"), \"Phone"
-    },
-    {
-     "t": 1764,
-     "delta": " number\", [f"
-    },
-    {
-     "t": 1764,
-     "delta": "1], [b"
-    },
-    {
-     "t": 1764,
-     "delta": "1], \"todo"
-    },
-    {
-     "t": 1764,
-     "delta": "\")\nf"
-    },
-    {
-     "t": 1764,
-     "delta": "1 = Fact"
-    },
-    {
-     "t": 1764,
-     "delta": "(\"phone\", \""
-    },
-    {
-     "t": 1764,
-     "delta": "0163"
-    },
-    {
-     "t": 1764,
-     "delta": "2 96"
-    },
-    {
-     "t": 1781,
-     "delta": "0 12"
-    },
-    {
-     "t": 1833,
-     "delta": "3\","
-    },
-    {
-     "t": 1833,
-     "delta": " \"Hospital"
-    },
-    {
-     "t": 1855,
-     "delta": " phone"
-    },
-    {
-     "t": 1879,
-     "delta": "\")"
-    },
-    {
-     "t": 1933,
-     "delta": "\nb"
-    },
-    {
-     "t": 1933,
-     "delta": "1 ="
-    },
-    {
-     "t": 2076,
-     "delta": " BigButton(\"Call"
-    },
-    {
-     "t": 2076,
-     "delta": " now\", @Call"
-    },
-    {
-     "t": 2076,
-     "delta": "(\"01"
-    },
-    {
-     "t": 2076,
-     "delta": "632 "
-    },
-    {
-     "t": 2076,
-     "delta": "960 "
-    },
-    {
-     "t": 2076,
-     "delta": "123\","
-    },
-    {
-     "t": 2129,
-     "delta": " \"Riverside"
-    },
-    {
-     "t": 2148,
-     "delta": " Health Centre\"), Picture"
-    },
-    {
-     "t": 2148,
-     "delta": "(\"phone"
-    },
-    {
-     "t": 2169,
-     "delta": "\"))\na3"
-    },
-    {
-     "t": 2233,
-     "delta": " = Screen(Picture"
-    },
-    {
-     "t": 2251,
-     "delta": "(\"done\"), \""
-    },
-    {
-     "t": 2251,
-     "delta": "What to do\","
-    },
-    {
-     "t": 2298,
+     "t": 1333,
      "delta": " ["
     },
     {
-     "t": 2298,
-     "delta": "l2,"
+     "t": 1333,
+     "delta": "l"
     },
     {
-     "t": 2323,
-     "delta": " l3], ["
+     "t": 1390,
+     "delta": "1, l2"
     },
     {
-     "t": 2351,
-     "delta": "b2"
+     "t": 1390,
+     "delta": "], ["
     },
     {
-     "t": 2398,
-     "delta": "], \"todo"
+     "t": 1431,
+     "delta": "b1], \""
     },
     {
-     "t": 2398,
-     "delta": "\")\nl2"
+     "t": 1466,
+     "delta": "warning\")\nl"
     },
     {
-     "t": 2422,
-     "delta": " = Line(\""
+     "t": 1466,
+     "delta": "1 ="
     },
     {
-     "t": 2445,
-     "delta": "Say"
+     "t": 1492,
+     "delta": " Line(\"Call"
     },
     {
-     "t": 2494,
+     "t": 1547,
+     "delta": " the hospital as"
+    },
+    {
+     "t": 1576,
+     "delta": " soon as possible.\","
+    },
+    {
+     "t": 1608,
+     "delta": " Picture(\""
+    },
+    {
+     "t": 1608,
+     "delta": "phone\"))\nl"
+    },
+    {
+     "t": 1668,
+     "delta": "2 = Line"
+    },
+    {
+     "t": 1668,
+     "delta": "(\"Say"
+    },
+    {
+     "t": 1702,
      "delta": " your"
     },
     {
-     "t": 2494,
-     "delta": " name and"
+     "t": 1832,
+     "delta": " hospital number when"
     },
     {
-     "t": 2518,
-     "delta": " date"
+     "t": 1832,
+     "delta": " you call.\", Picture"
     },
     {
-     "t": 2542,
-     "delta": " of"
+     "t": 1832,
+     "delta": "(\"number\"))\n"
     },
     {
-     "t": 2592,
-     "delta": " birth.\", Picture(\""
+     "t": 1832,
+     "delta": "b1 = Big"
     },
     {
-     "t": 2616,
-     "delta": "person\"))\nl"
+     "t": 1888,
+     "delta": "Button(\"Call now"
     },
     {
-     "t": 2616,
-     "delta": "3 = Line(\""
+     "t": 1949,
+     "delta": "\", @Call(\""
     },
     {
-     "t": 2662,
-     "delta": "Give them"
+     "t": 1949,
+     "delta": "020 "
     },
     {
-     "t": 2686,
-     "delta": " your hospital number.\","
+     "t": 1949,
+     "delta": "912 "
     },
     {
-     "t": 2714,
-     "delta": " Picture"
+     "t": 1980,
+     "delta": "4630"
     },
     {
-     "t": 2714,
-     "delta": "(\"card"
+     "t": 2042,
+     "delta": "\", \"Rivers"
     },
     {
-     "t": 2734,
+     "t": 2073,
+     "delta": "ide Health Centre\"),"
+    },
+    {
+     "t": 2104,
+     "delta": " Picture(\"phone\"))"
+    },
+    {
+     "t": 2104,
+     "delta": "\na2 ="
+    },
+    {
+     "t": 2164,
+     "delta": " Screen(Picture(\""
+    },
+    {
+     "t": 2164,
+     "delta": "calendar"
+    },
+    {
+     "t": 2193,
+     "delta": "\"), \"What"
+    },
+    {
+     "t": 2248,
+     "delta": " to do\", ["
+    },
+    {
+     "t": 2248,
+     "delta": "f1,"
+    },
+    {
+     "t": 2274,
+     "delta": " f2, l"
+    },
+    {
+     "t": 2347,
+     "delta": "3], [b"
+    },
+    {
+     "t": 2347,
+     "delta": "2], \"todo"
+    },
+    {
+     "t": 2358,
+     "delta": "\")\nf"
+    },
+    {
+     "t": 2413,
+     "delta": "1 = Fact"
+    },
+    {
+     "t": 2413,
+     "delta": "(\"phone\", \""
+    },
+    {
+     "t": 2474,
+     "delta": "020 "
+    },
+    {
+     "t": 2474,
+     "delta": "912 "
+    },
+    {
+     "t": 2492,
+     "delta": "4630"
+    },
+    {
+     "t": 2520,
+     "delta": "\", \"Phone"
+    },
+    {
+     "t": 2578,
+     "delta": " number\")\nf"
+    },
+    {
+     "t": 2578,
+     "delta": "2 = Fact(\""
+    },
+    {
+     "t": 2631,
+     "delta": "reference\", \"7"
+    },
+    {
+     "t": 2631,
+     "delta": "73"
+    },
+    {
+     "t": 2667,
+     "delta": "1 00"
+    },
+    {
+     "t": 2715,
+     "delta": "42\", \""
+    },
+    {
+     "t": 2748,
+     "delta": "Your hospital number\")"
+    },
+    {
+     "t": 2748,
+     "delta": "\nl3 ="
+    },
+    {
+     "t": 2767,
+     "delta": " Line"
+    },
+    {
+     "t": 2837,
+     "delta": "(\"Tell"
+    },
+    {
+     "t": 2837,
+     "delta": " them"
+    },
+    {
+     "t": 2876,
+     "delta": " if you need extra"
+    },
+    {
+     "t": 2899,
+     "delta": " help.\", Picture(\""
+    },
+    {
+     "t": 2899,
+     "delta": "person"
+    },
+    {
+     "t": 2923,
      "delta": "\"))\nb2"
     },
     {
-     "t": 2760,
+     "t": 2977,
      "delta": " = Big"
     },
     {
-     "t": 2806,
+     "t": 2977,
      "delta": "Button(\"I am"
     },
     {
-     "t": 2832,
+     "t": 3031,
      "delta": " done\", @Done"
     },
     {
-     "t": 2856,
+     "t": 3063,
      "delta": "(), Picture(\"done"
     },
     {
-     "t": 2856,
+     "t": 3063,
      "delta": "\"), \"secondary"
     },
     {
-     "t": 2902,
+     "t": 3112,
+     "delta": "\")"
+    }
+   ]
+  },
+  {
+   "question": "How long will it take?",
+   "kind": "question",
+   "chunks": [
+    {
+     "t": 579,
+     "delta": "root"
+    },
+    {
+     "t": 596,
+     "delta": " = Screens"
+    },
+    {
+     "t": 621,
+     "delta": "([a1,"
+    },
+    {
+     "t": 667,
+     "delta": " a2])\n"
+    },
+    {
+     "t": 667,
+     "delta": "a1 = Screen"
+    },
+    {
+     "t": 714,
+     "delta": "(Picture(\"clock"
+    },
+    {
+     "t": 714,
+     "delta": "\"), \"How"
+    },
+    {
+     "t": 788,
+     "delta": " long is it"
+    },
+    {
+     "t": 788,
+     "delta": "?\", [l"
+    },
+    {
+     "t": 789,
+     "delta": "1],"
+    },
+    {
+     "t": 847,
+     "delta": " [],"
+    },
+    {
+     "t": 847,
+     "delta": " \"info\")\n"
+    },
+    {
+     "t": 887,
+     "delta": "l1 = Line"
+    },
+    {
+     "t": 887,
+     "delta": "(\"The appointment lasts"
+    },
+    {
+     "t": 887,
+     "delta": " about 30"
+    },
+    {
+     "t": 928,
+     "delta": " minutes.\", Picture(\""
+    },
+    {
+     "t": 949,
+     "delta": "clock\"))\na"
+    },
+    {
+     "t": 949,
+     "delta": "2 = Screen(P"
+    },
+    {
+     "t": 998,
+     "delta": "icture(\"phone"
+    },
+    {
+     "t": 1009,
+     "delta": "\"), \"What to"
+    },
+    {
+     "t": 1009,
+     "delta": " do\", [l"
+    },
+    {
+     "t": 1030,
+     "delta": "2,"
+    },
+    {
+     "t": 1051,
+     "delta": " f1"
+    },
+    {
+     "t": 1089,
+     "delta": "], [b"
+    },
+    {
+     "t": 1117,
+     "delta": "1], \"todo"
+    },
+    {
+     "t": 1117,
+     "delta": "\")\nl"
+    },
+    {
+     "t": 1155,
+     "delta": "2 = Line(\""
+    },
+    {
+     "t": 1155,
+     "delta": "Call if"
+    },
+    {
+     "t": 1235,
+     "delta": " you need more"
+    },
+    {
+     "t": 1235,
+     "delta": " time or"
+    },
+    {
+     "t": 1235,
+     "delta": " help.\", Picture"
+    },
+    {
+     "t": 1235,
+     "delta": "(\"phone\"))\n"
+    },
+    {
+     "t": 1305,
+     "delta": "f1 = Fact"
+    },
+    {
+     "t": 1305,
+     "delta": "(\"phone\", \""
+    },
+    {
+     "t": 1331,
+     "delta": "020 "
+    },
+    {
+     "t": 1331,
+     "delta": "912 "
+    },
+    {
+     "t": 1358,
+     "delta": "4630"
+    },
+    {
+     "t": 1365,
+     "delta": "\", \"Phone"
+    },
+    {
+     "t": 1410,
+     "delta": " number\")\nb"
+    },
+    {
+     "t": 1410,
+     "delta": "1 = Big"
+    },
+    {
+     "t": 1506,
+     "delta": "Button(\"Call the"
+    },
+    {
+     "t": 1506,
+     "delta": " hospital\", @"
+    },
+    {
+     "t": 1506,
+     "delta": "Call(\"02"
+    },
+    {
+     "t": 1506,
+     "delta": "0 "
+    },
+    {
+     "t": 1542,
+     "delta": "912 "
+    },
+    {
+     "t": 1542,
+     "delta": "4630"
+    },
+    {
+     "t": 1542,
+     "delta": "\", \"Rivers"
+    },
+    {
+     "t": 1598,
+     "delta": "ide Health Centre\"),"
+    },
+    {
+     "t": 1598,
+     "delta": " Picture(\"phone\"))"
+    }
+   ]
+  },
+  {
+   "question": "I do not understand the screen \"Your hospital appointment\". Write it again, even simpler.",
+   "kind": "simpler",
+   "chunks": [
+    {
+     "t": 714,
+     "delta": "root"
+    },
+    {
+     "t": 714,
+     "delta": " = Screens"
+    },
+    {
+     "t": 743,
+     "delta": "([a1,"
+    },
+    {
+     "t": 806,
+     "delta": " a2])"
+    },
+    {
+     "t": 806,
+     "delta": "\na1 ="
+    },
+    {
+     "t": 834,
+     "delta": " Screen(P"
+    },
+    {
+     "t": 900,
+     "delta": "icture(\"calendar"
+    },
+    {
+     "t": 932,
+     "delta": "\"), \"Your appointment"
+    },
+    {
+     "t": 932,
+     "delta": " day"
+    },
+    {
+     "t": 1000,
+     "delta": "\", [f"
+    },
+    {
+     "t": 1000,
+     "delta": "1],"
+    },
+    {
+     "t": 1028,
+     "delta": " [],"
+    },
+    {
+     "t": 1092,
+     "delta": " \"info\")\n"
+    },
+    {
+     "t": 1092,
+     "delta": "f1 = Fact"
+    },
+    {
+     "t": 1123,
+     "delta": "(\"date\", \""
+    },
+    {
+     "t": 1188,
+     "delta": "2027"
+    },
+    {
+     "t": 1188,
+     "delta": "-01-"
+    },
+    {
+     "t": 1226,
+     "delta": "06\", \""
+    },
+    {
+     "t": 1250,
+     "delta": "Day"
+    },
+    {
+     "t": 1342,
+     "delta": " of your"
+    },
+    {
+     "t": 1342,
+     "delta": " visit\")\na"
+    },
+    {
+     "t": 1375,
+     "delta": "2 = Screen"
+    },
+    {
+     "t": 1375,
+     "delta": "(Picture(\""
+    },
+    {
+     "t": 1444,
+     "delta": "clock\"), \"Time"
+    },
+    {
+     "t": 1478,
+     "delta": " and place\", ["
+    },
+    {
+     "t": 1478,
+     "delta": "f2, f"
+    },
+    {
+     "t": 1514,
+     "delta": "3], [],"
+    },
+    {
+     "t": 1575,
+     "delta": " \"info\")\n"
+    },
+    {
+     "t": 1575,
+     "delta": "f2 = Fact"
+    },
+    {
+     "t": 1635,
+     "delta": "(\"time\", \""
+    },
+    {
+     "t": 1635,
+     "delta": "09:3"
+    },
+    {
+     "t": 1664,
+     "delta": "0\","
+    },
+    {
+     "t": 1697,
+     "delta": " \"Time to"
+    },
+    {
+     "t": 1756,
+     "delta": " be there\")\n"
+    },
+    {
+     "t": 1756,
+     "delta": "f3 = Fact"
+    },
+    {
+     "t": 1821,
+     "delta": "(\"place\", \""
+    },
+    {
+     "t": 1821,
+     "delta": "Room 12"
+    },
+    {
+     "t": 1883,
+     "delta": ", Ground Floor,"
+    },
+    {
+     "t": 1914,
+     "delta": " Riverside Health Centre\","
+    },
+    {
+     "t": 1945,
+     "delta": " \"Where to go"
+    },
+    {
+     "t": 1975,
+     "delta": "\")"
+    }
+   ]
+  },
+  {
+   "question": "I do not understand the screen \"What to bring\". Write it again, even simpler.",
+   "kind": "simpler",
+   "chunks": [
+    {
+     "t": 662,
+     "delta": "root"
+    },
+    {
+     "t": 684,
+     "delta": " = Screens"
+    },
+    {
+     "t": 706,
+     "delta": "([a1,"
+    },
+    {
+     "t": 758,
+     "delta": " a2])"
+    },
+    {
+     "t": 758,
+     "delta": "\na1 ="
+    },
+    {
+     "t": 785,
+     "delta": " Screen(P"
+    },
+    {
+     "t": 831,
+     "delta": "icture(\"bag"
+    },
+    {
+     "t": 855,
+     "delta": "\"), \"Bring these"
+    },
+    {
+     "t": 855,
+     "delta": " things\", ["
+    },
+    {
+     "t": 893,
+     "delta": "l"
+    },
+    {
+     "t": 925,
+     "delta": "1, l2"
+    },
+    {
+     "t": 925,
+     "delta": ", l3],"
+    },
+    {
+     "t": 951,
+     "delta": " [],"
+    },
+    {
+     "t": 976,
+     "delta": " \"todo"
+    },
+    {
+     "t": 1028,
+     "delta": "\")\nl"
+    },
+    {
+     "t": 1028,
+     "delta": "1 = Line"
+    },
+    {
+     "t": 1083,
+     "delta": "(\"Bring this"
+    },
+    {
+     "t": 1106,
+     "delta": " letter.\", Picture(\""
+    },
+    {
+     "t": 1106,
+     "delta": "letter\"))\nl"
+    },
+    {
+     "t": 1147,
+     "delta": "2 = Line(\""
+    },
+    {
+     "t": 1187,
+     "delta": "Bring your medicine"
+    },
+    {
+     "t": 1197,
+     "delta": " list.\", Picture(\""
+    },
+    {
+     "t": 1197,
+     "delta": "pill\"))\nl"
+    },
+    {
+     "t": 1225,
+     "delta": "3 = Line(\""
+    },
+    {
+     "t": 1302,
+     "delta": "Bring glasses"
+    },
+    {
+     "t": 1302,
+     "delta": " or"
+    },
+    {
+     "t": 1329,
+     "delta": " hearing aid if"
+    },
+    {
+     "t": 1329,
+     "delta": " you"
+    },
+    {
+     "t": 1518,
+     "delta": " use them.\", Picture"
+    },
+    {
+     "t": 1518,
+     "delta": "(\"g"
+    },
+    {
+     "t": 1518,
+     "delta": "lasses\"))\na"
+    },
+    {
+     "t": 1518,
+     "delta": "2 = Screen"
+    },
+    {
+     "t": 1518,
+     "delta": "(Picture(\""
+    },
+    {
+     "t": 1518,
+     "delta": "clock\"), \"Arr"
+    },
+    {
+     "t": 1518,
+     "delta": "ive early\", ["
+    },
+    {
+     "t": 1519,
+     "delta": "l4"
+    },
+    {
+     "t": 1565,
+     "delta": "], [], \"info"
+    },
+    {
+     "t": 1565,
+     "delta": "\")\nl4"
+    },
+    {
+     "t": 1619,
+     "delta": " = Line(\"Come"
+    },
+    {
+     "t": 1619,
+     "delta": " ten"
+    },
+    {
+     "t": 1661,
+     "delta": " minutes before"
+    },
+    {
+     "t": 1661,
+     "delta": " "
+    },
+    {
+     "t": 1773,
+     "delta": "0"
+    },
+    {
+     "t": 1774,
+     "delta": "9:30"
+    },
+    {
+     "t": 1774,
+     "delta": ".\", Picture(\"clock"
+    },
+    {
+     "t": 1843,
+     "delta": "\"))"
+    }
+   ]
+  },
+  {
+   "question": "I do not understand the screen \"What to do\". Write it again, even simpler.",
+   "kind": "simpler",
+   "chunks": [
+    {
+     "t": 734,
+     "delta": "root"
+    },
+    {
+     "t": 775,
+     "delta": " = Screens"
+    },
+    {
+     "t": 784,
+     "delta": "([a1,"
+    },
+    {
+     "t": 839,
+     "delta": " a2])"
+    },
+    {
+     "t": 839,
+     "delta": "\na1 ="
+    },
+    {
+     "t": 895,
+     "delta": " Screen(Picture(\""
+    },
+    {
+     "t": 895,
+     "delta": "phone\"), \"If"
+    },
+    {
+     "t": 947,
+     "delta": " you cannot come"
+    },
+    {
+     "t": 948,
+     "delta": "\", ["
+    },
+    {
+     "t": 977,
+     "delta": "l"
+    },
+    {
+     "t": 1034,
+     "delta": "1],"
+    },
+    {
+     "t": 1034,
+     "delta": " ["
+    },
+    {
+     "t": 1074,
+     "delta": "b"
+    },
+    {
+     "t": 1092,
+     "delta": "1], \"warning"
+    },
+    {
+     "t": 1142,
+     "delta": "\")\nl"
+    },
+    {
+     "t": 1142,
+     "delta": "1 = Line"
+    },
+    {
+     "t": 1201,
+     "delta": "(\"Call"
+    },
+    {
+     "t": 1234,
+     "delta": " the hospital"
+    },
+    {
+     "t": 1234,
+     "delta": " now"
+    },
+    {
+     "t": 1295,
+     "delta": ".\", Picture(\"phone"
+    },
+    {
+     "t": 1295,
+     "delta": "\"))\nb"
+    },
+    {
+     "t": 1350,
+     "delta": "1 = Big"
+    },
+    {
+     "t": 1350,
+     "delta": "Button(\"Call"
+    },
+    {
+     "t": 1390,
+     "delta": " "
+    },
+    {
+     "t": 1402,
+     "delta": "020 "
+    },
+    {
+     "t": 1458,
+     "delta": "912 "
+    },
+    {
+     "t": 1458,
+     "delta": "4630"
+    },
+    {
+     "t": 1500,
+     "delta": "\", @"
+    },
+    {
+     "t": 1516,
+     "delta": "Call(\"02"
+    },
+    {
+     "t": 1571,
+     "delta": "0 91"
+    },
+    {
+     "t": 1571,
+     "delta": "2 46"
+    },
+    {
+     "t": 1619,
+     "delta": "30\", \""
+    },
+    {
+     "t": 1658,
+     "delta": "Riverside Health"
+    },
+    {
+     "t": 1658,
+     "delta": " Centre"
+    },
+    {
+     "t": 1710,
+     "delta": "\"), Picture(\"phone"
+    },
+    {
+     "t": 1726,
+     "delta": "\"))\na2"
+    },
+    {
+     "t": 1726,
+     "delta": " = Screen(Picture"
+    },
+    {
+     "t": 1778,
+     "delta": "(\"done\"), \""
+    },
+    {
+     "t": 1809,
+     "delta": "What to do\","
+    },
+    {
+     "t": 1809,
+     "delta": " ["
+    },
+    {
+     "t": 1833,
+     "delta": "l2"
+    },
+    {
+     "t": 1862,
+     "delta": ", f"
+    },
+    {
+     "t": 1925,
+     "delta": "1], [b"
+    },
+    {
+     "t": 1925,
+     "delta": "2"
+    },
+    {
+     "t": 1970,
+     "delta": "], \"todo"
+    },
+    {
+     "t": 1971,
+     "delta": "\")\nl"
+    },
+    {
+     "t": 1993,
+     "delta": "2 = Line"
+    },
+    {
+     "t": 2025,
+     "delta": "(\""
+    },
+    {
+     "t": 2050,
+     "delta": "Say"
+    },
+    {
+     "t": 2105,
+     "delta": " your"
+    },
+    {
+     "t": 2105,
+     "delta": " number is this"
+    },
+    {
+     "t": 2152,
+     "delta": ".\","
+    },
+    {
+     "t": 2152,
+     "delta": " Picture(\""
+    },
+    {
+     "t": 2177,
+     "delta": "number"
+    },
+    {
+     "t": 2232,
+     "delta": "\"))\nf"
+    },
+    {
+     "t": 2232,
+     "delta": "1 ="
+    },
+    {
+     "t": 2283,
+     "delta": " Fact(\"reference"
+    },
+    {
+     "t": 2283,
+     "delta": "\", \"77"
+    },
+    {
+     "t": 2321,
+     "delta": "31 0"
+    },
+    {
+     "t": 2339,
+     "delta": "042\","
+    },
+    {
+     "t": 2387,
+     "delta": " \"Your hospital number"
+    },
+    {
+     "t": 2421,
+     "delta": "\")\nb"
+    },
+    {
+     "t": 2421,
+     "delta": "2 = Big"
+    },
+    {
+     "t": 2467,
+     "delta": "Button(\"I am"
+    },
+    {
+     "t": 2467,
+     "delta": " done\", @"
+    },
+    {
+     "t": 2523,
+     "delta": "Done(), Picture(\""
+    },
+    {
+     "t": 2547,
+     "delta": "done\"), \"secondary"
+    },
+    {
+     "t": 2563,
      "delta": "\")"
     }
    ]
   }
  ],
- "finalProgram": "root = Screens([s1, s2, s3, s4])\ns1 = Screen(Picture(\"doctor\"), \"Your hospital appointment\", [l1, f1, f2, f3], [b1], \"info\")\nl1 = Line(\"Riverside Health Centre sent you this letter.\", Picture(\"letter\"))\nf1 = Fact(\"date\", \"2027-01-06\", \"Your appointment day\")\nf2 = Fact(\"time\", \"09:30\", \"Your appointment time\")\nf3 = Fact(\"place\", \"Room 12, Ground Floor, Riverside Health Centre\", \"Where to go\")\nb1 = BigButton(\"Add to my calendar\", @Remind(\"2027-01-06\", \"Hospital appointment\"), Picture(\"calendar\"))\ns2 = Screen(Picture(\"bag\"), \"What to bring\", [check1, l2], [], \"todo\")\ncheck1 = Checklist(\"Bring these things\", [\"This appointment letter\", \"List of your medicines\", \"Glasses or hearing aid if needed\"])\nl2 = Line(\"Arrive ten minutes early.\", Picture(\"clock\"))\ns3 = Screen(Picture(\"phone\"), \"Need to change?\", [l3, f4], [b2])\nl3 = Line(\"Call us if you cannot come.\", Picture(\"phone\"))\nf4 = Fact(\"phone\", \"01632 960 123\", \"Phone number\")\nb2 = BigButton(\"Call the hospital\", @Call(\"01632 960 123\", \"Riverside Health Centre\"), Picture(\"phone\"))\ns4 = Screen(Picture(\"done\"), \"What to do\", [l4, l5, f5], [b3, b4], \"todo\")\nl4 = Line(\"Go to your appointment on the date shown.\", Picture(\"calendar\"))\nl5 = Line(\"Quote your hospital number if you call.\", Picture(\"person\"))\nf5 = Fact(\"reference\", \"7731 0042\", \"Your hospital number\")\nb3 = BigButton(\"Ask a helper\", @AskHelper(\"I have a hospital appointment on 2027-01-06 at 09:30. My hospital number is 7731 0042.\"), Picture(\"person\"))\nb4 = BigButton(\"I am done\", @Done(), Picture(\"done\"), \"secondary\")"
+ "finalProgram": "root = Screens([s1, s2, s3])\ns1 = Screen(Picture(\"doctor\"), \"Your hospital appointment\", [l1, f1, f2, f3], [b1], \"info\")\nl1 = Line(\"Riverside Health Centre sent you this letter.\", Picture(\"letter\"))\nf1 = Fact(\"date\", \"2027-01-06\", \"Your appointment\")\nf2 = Fact(\"time\", \"09:30\", \"At this time\")\nf3 = Fact(\"place\", \"Room 12, Ground Floor, Riverside Health Centre\", \"Go to this place\")\nb1 = BigButton(\"Add to my calendar\", @Remind(\"2027-01-06\", \"Hospital appointment\"), Picture(\"calendar\"))\ns2 = Screen(Picture(\"bag\"), \"What to bring\", [check1, l2], [], \"todo\")\ncheck1 = Checklist(\"Bring these things\", [\"This letter\", \"List of your medicines\", \"Glasses or hearing aid if you use them\"])\nl2 = Line(\"Arrive ten minutes early.\", Picture(\"clock\"))\ns3 = Screen(Picture(\"phone\"), \"What to do\", [l3, f4, f5], [b2, b3], \"todo\")\nl3 = Line(\"Call us if you cannot come.\", Picture(\"phone\"))\nf4 = Fact(\"phone\", \"020 912 4630\", \"Phone number\")\nf5 = Fact(\"reference\", \"7731 0042\", \"Your hospital number\")\nb2 = BigButton(\"Call the hospital\", @Call(\"020 912 4630\", \"Riverside Health Centre\"), Picture(\"phone\"))\nb3 = BigButton(\"I am done\", @Done(), Picture(\"done\"), \"secondary\")"
 }

@@ -34,7 +34,7 @@ test('northfield: the pay helper shows the amount and bank details', async ({ pa
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('.ps-pay-amount')).toContainText('84')
-  await expect(dialog.getByText('GB12 NWBK 6016 1331 9268 19')).toBeVisible()
+  await expect(dialog.getByText('IE29 AIBK 9311 5212 3456 78')).toBeVisible()
   // Copy button present for the IBAN.
   await expect(dialog.getByRole('button', { name: /Copy/i }).first()).toBeVisible()
   await dialog.getByRole('button', { name: 'Close' }).first().click()
@@ -84,4 +84,40 @@ test('the first screen opens at its top, even after scrolling down to "Make it s
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await waitForScreens(page)
   await expect(page.locator('.ps-title').first()).toBeInViewport()
+})
+
+test('demo mode answers the questions it has, and says so for any other question', async ({
+  page,
+}) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  const before = await page.locator('.ps-pager-count').textContent()
+  await page.locator('#ask-input').fill('Can I pay with coins?')
+  await page.locator('#ask-input').press('Enter')
+  await expect(page.locator('.ps-status')).toContainText('choose one of the questions below')
+  // No answer to another question was replayed in its place.
+  await expect(page.locator('.ps-pager-count')).toHaveText(before ?? '')
+})
+
+test('"I do not understand this" adds a simpler screen after the current one', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'riverside')
+  await waitForScreens(page)
+  const total = Number((await page.locator('.ps-pager-count').textContent())?.split(' of ')[1])
+  await page.getByRole('button', { name: 'I do not understand this' }).click()
+  await waitForScreens(page)
+  await expect(page.locator('.ps-pager-count')).toContainText('2 of')
+  const after = Number((await page.locator('.ps-pager-count').textContent())?.split(' of ')[1])
+  expect(after).toBeGreaterThan(total)
+})
+
+test('brookside: rules broken by the first answer are repaired, and the reader is told', async ({
+  page,
+}) => {
+  await mockArasaac(page)
+  await openExample(page, 'brookside')
+  await waitForScreens(page)
+  await expect(page.locator('.ps-status[data-repair="true"]')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText('PCN')
 })
