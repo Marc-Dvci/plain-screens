@@ -35,6 +35,15 @@
   }
 }
 
+/* A phone shows the whole screen without scrolling: picture, title, the facts and the first button. */
+@media (max-width: 599px) {
+  :root {
+    --title: 34px;
+    --fact: 40px;
+    --gap: 22px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -1211,4 +1220,31 @@ a {
 
 .ps-how-step p {
   max-width: 28ch;
+}
+
+@media (max-width: 599px) {
+  .ps-screen-scroll {
+    padding-top: 16px;
+  }
+  .ps-screen {
+    gap: 14px;
+  }
+  .ps-screen-pic {
+    width: 112px;
+    height: 112px;
+  }
+  .ps-title {
+    margin-bottom: 18px;
+  }
+  .ps-fact {
+    padding: 14px 0;
+    gap: 16px;
+  }
+  .ps-fact-pic {
+    width: 56px;
+    height: 56px;
+  }
+  .ps-actions {
+    margin-top: 24px;
+  }
 }

@@ -18,6 +18,7 @@ export default defineConfig({
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } },
+      testIgnore: /phone\.spec\.ts/,
     },
   ],
   webServer: {
