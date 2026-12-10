@@ -4,8 +4,8 @@ import type { Fact, Language, Violation } from './types'
 
 /**
  * Every prompt the app sends. The system prompt is generated from the library
- * with generateSystemPrompt, so the component schemas ARE the rulebook the
- * model reads. The preamble adds who the reader is and the facts of the letter.
+ * with generateSystemPrompt, so the model reads the rules from the components'
+ * own schemas and descriptions. The preamble adds who the reader is and the facts of the letter.
  */
 
 const LANGUAGE_ENGLISH: Record<Language, string> = {

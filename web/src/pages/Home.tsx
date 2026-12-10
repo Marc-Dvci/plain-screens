@@ -71,6 +71,8 @@ export function Home({
   onLanguage: (language: Language) => void
 }): React.ReactElement {
   const [letters, setLetters] = useState<Letter[]>([])
+  // The letter whose removal is being confirmed, in the page itself rather than in a browser dialog.
+  const [confirming, setConfirming] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -110,8 +112,8 @@ export function Home({
           {letters.map((letter) => {
             const status = statusOf(letter)
             const remove = async (): Promise<void> => {
-              if (!window.confirm(t(language, 'removeConfirm', { sender: letter.sender }))) return
               await deleteLetter(letter.id)
+              setConfirming(null)
               setLetters((all) => all.filter((l) => l.id !== letter.id))
             }
             return (
@@ -134,10 +136,37 @@ export function Home({
                   type="button"
                   className="ps-letter-remove ps-tap"
                   aria-label={`${t(language, 'remove')}: ${letter.sender}`}
-                  onClick={() => void remove()}
+                  aria-expanded={confirming === letter.id}
+                  onClick={() => setConfirming(confirming === letter.id ? null : letter.id)}
                 >
                   <Icon name="close" />
                 </button>
+                {confirming === letter.id ? (
+                  <div
+                    className="ps-letter-confirm"
+                    role="group"
+                    aria-label={t(language, 'remove')}
+                  >
+                    <p>{t(language, 'removeConfirm', { sender: letter.sender })}</p>
+                    <div className="ps-letter-confirm-actions">
+                      <button
+                        type="button"
+                        className="ps-btn-primary ps-tap"
+                        onClick={() => void remove()}
+                      >
+                        {t(language, 'removeYes')}
+                      </button>
+                      <button
+                        type="button"
+                        className="ps-btn-secondary ps-tap"
+                        autoFocus
+                        onClick={() => setConfirming(null)}
+                      >
+                        {t(language, 'removeKeep')}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             )
           })}

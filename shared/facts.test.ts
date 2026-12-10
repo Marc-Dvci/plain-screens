@@ -3,6 +3,7 @@ import {
   allowedNumbers,
   digitRuns,
   filterFactsByText,
+  linkInLetter,
   normalizeSeparators,
   unexplainedNumbers,
   wordNumbers,
@@ -154,5 +155,26 @@ describe('wordNumbers', () => {
       { kind: 'reference', value: 'about thirty minutes', label: 'how long' },
     ])
     expect(unexplainedNumbers('It takes about 30 minutes.', allowed)).toEqual([])
+  })
+})
+
+describe('linkInLetter', () => {
+  const letter =
+    'Pay online at pay.northfield-energy.example or visit www.northfield-energy.example.'
+
+  it('accepts a link whose host the letter prints, with or without www', () => {
+    expect(linkInLetter('https://pay.northfield-energy.example/bill', letter)).toBe(true)
+    expect(linkInLetter('https://www.northfield-energy.example', letter)).toBe(true)
+  })
+
+  it('refuses a host the letter does not print, even a close one', () => {
+    expect(linkInLetter('https://pay-northfield-energy.example', letter)).toBe(false)
+    expect(linkInLetter('https://northfield-energy.example.evil.test', letter)).toBe(false)
+  })
+
+  it('refuses anything that is not a web link', () => {
+    expect(linkInLetter('file:///C:/bill.pdf', letter)).toBe(false)
+    expect(linkInLetter('javascript:alert(1)', letter)).toBe(false)
+    expect(linkInLetter('not a link', letter)).toBe(false)
   })
 })

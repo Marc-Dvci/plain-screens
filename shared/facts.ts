@@ -160,6 +160,22 @@ export function filterFactsByText(facts: Fact[], text: string): Fact[] {
 }
 
 /**
+ * Whether a web link is one the letter prints: its host (without "www.") appears in the letter's words. A link the
+ * model wrote but the letter does not give is never offered to the reader, so "Open my bank" cannot lead elsewhere.
+ */
+export function linkInLetter(url: string, text: string): boolean {
+  let host: string
+  try {
+    const parsed = new URL(url.trim())
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
+    host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+  } catch {
+    return false
+  }
+  return host.length > 0 && host.includes('.') && text.toLowerCase().includes(host)
+}
+
+/**
  * Every number a screen is allowed to print, as digits: each number in the letter's facts, read whole. An amount
  * also allows its whole units ("84" for "84.00 euros") and a time its unpadded hour ("9:30" for "09:30"). Dates
  * are written by the app from date facts, so a date's day or month alone is not a number a sentence may print.

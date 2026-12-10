@@ -3,13 +3,14 @@ import { z } from 'zod'
 import { FACT_KINDS } from './types'
 
 /**
- * The Easy Read rulebook, encoded as component schemas.
+ * The Easy Read component library: the only components the model can answer with.
  *
  * This module is the single source of truth for the library: the server builds
  * its system prompt from it, the checker parses programs against it, and
- * web/src/library gives the same schemas their React renderers. A `Line` is one
- * sentence, a `Screen` must have a `Picture`, a `Choice` has at most three
- * options — the model can only answer with these components.
+ * web/src/library gives the same schemas their React renderers. The schemas make
+ * a `Picture` part of every `Screen`; the descriptions state the other rules (a
+ * `Line` is one sentence, a `Choice` has at most three options), and
+ * shared/easyread.ts checks them in code.
  *
  * The renderers here are stubs: lang-core never calls them, it only reads the
  * schemas, names and descriptions to build prompts and JSON Schema.

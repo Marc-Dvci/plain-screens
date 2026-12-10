@@ -13,6 +13,16 @@ test('home is accessible', async ({ page }) => {
   await axeClean(page)
 })
 
+test('home with a letter and its remove confirmation open is accessible', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await page.goto('/?demo=1')
+  await page.getByRole('button', { name: /Remove/ }).click()
+  await page.getByRole('button', { name: 'Keep it' }).waitFor()
+  await axeClean(page)
+})
+
 test('read page is accessible', async ({ page }) => {
   await page.goto('/read?example=northfield&demo=1')
   await page.locator('.ps-preview img').waitFor()

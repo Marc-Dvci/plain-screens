@@ -10,6 +10,7 @@ import {
   dropStatements,
   mergeRepair,
   repairMessage,
+  screenCount,
 } from './pipeline'
 
 const parser = createParser(library.toJSONSchema(), 'Screens')
@@ -126,5 +127,13 @@ describe('repairMessage', () => {
   it('returns null when nothing was fixed', () => {
     const before = [v('line-too-long', 'l1')]
     expect(repairMessage(before, before, 'en')).toBeNull()
+  })
+})
+
+describe('screenCount', () => {
+  it('counts the screens of a program, and gives 0 for an answer with no screens', () => {
+    expect(screenCount(EXAMPLE_PROGRAMS.energy)).toBe(3)
+    expect(screenCount('')).toBe(0)
+    expect(screenCount('Sorry, I cannot help with that.')).toBe(0)
   })
 })

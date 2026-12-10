@@ -253,6 +253,7 @@ a {
 /* A letter row and its remove button share one rule line. */
 .ps-letter-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   border-top: var(--rule) solid var(--hairline);
 }
@@ -279,6 +280,28 @@ a {
   justify-content: center;
 }
 
+/* Removing a letter is confirmed in the page, in the app's own words and buttons. */
+.ps-letter-confirm {
+  flex-basis: 100%;
+  padding: 4px 0 20px;
+}
+
+.ps-letter-confirm p {
+  margin: 0 0 12px;
+  font-size: var(--body);
+  font-weight: 700;
+}
+
+.ps-letter-confirm-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.ps-letter-confirm-actions > button {
+  flex: 1;
+  min-height: 56px;
+}
+
 .ps-letter-row .ps-icon {
   width: 48px;
   height: 48px;
@@ -287,6 +310,17 @@ a {
 .ps-letter-text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* On the home list the sender is the row's heading: full size, wrapped, never cut. */
+.ps-letter-text .ps-letter-sender {
+  font-size: var(--body);
+  color: var(--ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ps-letter-sender {

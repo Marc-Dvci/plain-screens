@@ -1,4 +1,5 @@
-import type { Recording, RecordedChunk } from '@shared/types'
+import { t } from '@shared/i18n'
+import type { Language, LetterKind, Recording, RecordedChunk } from '@shared/types'
 import type { DeltaHandler, Transport } from './transport'
 
 /**
@@ -42,6 +43,22 @@ export async function loadRecording(name: string): Promise<Recording> {
 /** The questions shown as taps: the recorded questions, not the "simpler, please" requests. */
 export function suggestedQuestions(recording: Recording): string[] {
   return recording.asks.filter((ask) => ask.kind !== 'simpler').map((ask) => ask.question)
+}
+
+const KIND_QUESTIONS = {
+  bill: 'askBill',
+  appointment: 'askAppointment',
+  school: 'askSchool',
+  fine: 'askFine',
+  other: 'askOther',
+} as const
+
+/** Two questions to tap for a letter of the reader's own, chosen by the kind of letter, in the reader's language. */
+export function kindQuestions(kind: LetterKind, language: Language): string[] {
+  return t(language, KIND_QUESTIONS[kind] ?? 'askOther')
+    .split('|')
+    .map((q) => q.trim())
+    .filter(Boolean)
 }
 
 export interface DemoOptions {

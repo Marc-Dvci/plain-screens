@@ -1,8 +1,9 @@
 import { Renderer, type LibraryActionEvent } from '@openuidev/react-lang'
 import type { ParseResult } from '@openuidev/lang-core'
 import { buildICS } from '@shared/ics'
-import { formatDate, primaryAmount, primaryDate, relativeHint } from '@shared/dates'
+import { formatDate, plainAmounts, primaryAmount, primaryDate, relativeHint } from '@shared/dates'
 import { checkEasyRead } from '@shared/easyread'
+import { linkInLetter } from '@shared/facts'
 import { t } from '@shared/i18n'
 import { notUnderstandQuestion } from '@shared/prompts'
 import type { ExtractResult, Language, Letter as LetterRecord, Violation } from '@shared/types'
@@ -18,6 +19,7 @@ import { loadConfig } from '../lib/config'
 import {
   createDemoTransport,
   DemoQuestionError,
+  kindQuestions,
   loadRecording,
   suggestedQuestions,
 } from '../lib/demo'
@@ -27,6 +29,7 @@ import {
   dropStatements,
   mergeRepair,
   repairMessage,
+  screenCount,
 } from '../lib/pipeline'
 import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
 import { loadLetter, saveLetter } from '../lib/storage'
@@ -44,6 +47,10 @@ interface NavState {
 }
 
 const MAX_REPAIR_ROUNDS = 2
+
+/** When the work is done, what the reader was told about it stays: what a repair fixed, or what was left out. */
+const keepNotice = (prev: Status): Status =>
+  prev?.kind === 'repaired' || prev?.kind === 'info' ? prev : null
 
 /** Screens: one idea per screen, streamed, checked, repaired, with actions and read aloud. */
 export function Letter(): React.ReactElement {
@@ -175,11 +182,19 @@ export function Letter(): React.ReactElement {
           setResponseBoth(program)
         },
       )
+      if (screenCount(program) === 0) {
+        // Nothing readable came back: say so and offer to try again, never an empty page.
+        setStreamingBoth(false)
+        retryRef.current = () => void runScreens(record, extract, transport)
+        setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+        return
+      }
+      retryRef.current = null
       const final = await checkAndRepair(program, extract.facts, record.language, transport)
       setResponseBoth(final)
       persist({ program: final })
       if (checkEasyRead(final, extract.facts, record.language).length === 0) {
-        setStatus((prev) => (prev?.kind === 'repaired' ? prev : null))
+        setStatus(keepNotice)
       }
     },
     [checkAndRepair, persist, setResponseBoth, setStreamingBoth],
@@ -216,6 +231,7 @@ export function Letter(): React.ReactElement {
           setSuggestions(suggestedQuestions(recording))
         } else {
           transportRef.current = liveTransport
+          setSuggestions(kindQuestions(saved.kind, saved.language))
         }
         setReady(true)
         return
@@ -269,6 +285,7 @@ export function Letter(): React.ReactElement {
         transportRef.current = liveTransport
         extractRef.current = extract
         setLetterBoth(record)
+        setSuggestions(kindQuestions(extract.kind, language))
         setReady(true)
         await runScreens(record, extract, liveTransport)
         return
@@ -369,15 +386,23 @@ export function Letter(): React.ReactElement {
         )
         return
       }
-      retryRef.current = null
+      const before = screenCount(responseRef.current)
       const merged = appendAnswerScreens(responseRef.current, answer, indexRef.current)
+      if (screenCount(merged) <= before) {
+        // The answer held no screen: the reader stays where they are and can ask again.
+        setStreamingBoth(false)
+        retryRef.current = () => void ask(question)
+        setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+        return
+      }
+      retryRef.current = null
       setResponseBoth(merged)
       const final = await checkAndRepair(merged, extract.facts, record.language, transport)
       setResponseBoth(final)
       persist({ program: final })
       setStreamingBoth(false)
-      setIndexBoth(indexRef.current + 1)
-      setStatus(null)
+      setIndexBoth(Math.min(indexRef.current + 1, screenCount(final) - 1))
+      setStatus(keepNotice)
     },
     [checkAndRepair, persist, setIndexBoth, setResponseBoth, setStreamingBoth],
   )
@@ -415,7 +440,12 @@ export function Letter(): React.ReactElement {
       if (node.typeName === 'Line') text = words(p.text)
       else if (node.typeName === 'Fact') {
         const date = p.kind === 'date'
-        const value = date ? formatDate(words(p.value), record.language) : words(p.value)
+        // Read as the band shows it: "84 euros", not "84.00 euros".
+        const value = date
+          ? formatDate(words(p.value), record.language)
+          : p.kind === 'amount'
+            ? plainAmounts(words(p.value))
+            : words(p.value)
         // The day count on the band is read too ("in 30 days", "2 days late").
         const hint = date ? relativeHint(words(p.value), record.language) : null
         text = `${words(p.label)}. ${value}${hint ? `, ${hint}` : ''}`
@@ -456,7 +486,10 @@ export function Letter(): React.ReactElement {
               text(e.params.due) ||
               primaryDate(extract?.facts ?? [], extract?.deadlines ?? []) ||
               undefined,
-            url: text(e.params.url) || undefined,
+            // A payment link is offered only when the letter prints it.
+            url: linkInLetter(text(e.params.url), extract?.text ?? '')
+              ? text(e.params.url)
+              : undefined,
           }
           setOverlay({ type: 'pay', pay })
           break
@@ -485,9 +518,11 @@ export function Letter(): React.ReactElement {
           void ask(text(e.params.message) || e.humanFriendlyMessage || '')
           break
         case 'open_url': {
-          // Only web pages: a link the model wrote never opens another scheme.
+          // Only web pages the letter itself gives: a link the model wrote never opens on its own.
           const url = text(e.params.url)
-          if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener')
+          if (linkInLetter(url, extractRef.current?.text ?? ''))
+            window.open(url, '_blank', 'noopener')
+          else setStatus({ kind: 'info', message: t(language, 'linkNotInLetter') })
           break
         }
       }

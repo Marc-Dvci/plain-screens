@@ -122,6 +122,26 @@ test('brookside: rules broken by the first answer are repaired, and the reader i
   await expect(page.locator('body')).not.toContainText('PCN')
 })
 
+test('read aloud says an amount as the screen shows it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = []
+    ;(window as unknown as { spoken: string[] }).spoken = spoken
+    window.speechSynthesis.speak = (utterance: SpeechSynthesisUtterance) => {
+      spoken.push(utterance.text)
+    }
+  })
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await expect(page.locator('.ps-fact').first()).toContainText('84 euros')
+  await page.getByRole('button', { name: 'Read aloud' }).click()
+  const spoken = (
+    await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)
+  ).join(' ')
+  expect(spoken).toContain('84 euros')
+  expect(spoken).not.toContain('84.00')
+})
+
 test('read aloud speaks everything on the screen, checklist items included', async ({ page }) => {
   await page.addInitScript(() => {
     const spoken: string[] = []
@@ -150,7 +170,12 @@ test('a letter can be removed from the home list after a confirmation', async ({
   await expect(page.locator('.ps-letter-item')).toHaveCount(1)
   // The next step pairs the amount with its own date, from the screens' Pay button.
   await expect(page.locator('.ps-letter-status')).toContainText('84 euros')
-  page.once('dialog', (dialog) => void dialog.accept())
+  // The confirmation is in the page: "Keep it" closes it and keeps the letter, "Yes, remove it" removes it.
   await page.getByRole('button', { name: /Remove/ }).click()
+  await expect(page.getByText(/^Remove the letter from Northfield Energy/)).toBeVisible()
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  await expect(page.locator('.ps-letter-item')).toHaveCount(1)
+  await page.getByRole('button', { name: /Remove/ }).click()
+  await page.getByRole('button', { name: 'Yes, remove it' }).click()
   await expect(page.locator('.ps-letter-item')).toHaveCount(0)
 })

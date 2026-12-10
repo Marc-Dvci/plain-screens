@@ -83,6 +83,14 @@ const en = {
   rateLimited: 'Too many requests. Wait a few minutes and try again.',
   attribution:
     'Pictographic symbols are the property of the Government of Aragón and have been created by Sergio Palao for ARASAAC (https://arasaac.org), distributed under Creative Commons License BY-NC-SA.',
+  askBill: 'What happens if I pay late?|Can I pay in smaller amounts?',
+  askAppointment: 'What if I cannot come?|What should I bring?',
+  askSchool: 'What if the cost is a problem?|What should my child bring?',
+  askFine: 'How do I appeal?|What if I do not pay?',
+  askOther: 'What must I do?|What happens if I do nothing?',
+  linkNotInLetter: 'This link is not in the letter, so it was not opened.',
+  removeYes: 'Yes, remove it',
+  removeKeep: 'Keep it',
 }
 
 export type MessageKey = keyof typeof en
@@ -167,6 +175,14 @@ const fr: Record<MessageKey, string> = {
   rateLimited: 'Trop de demandes. Attendez quelques minutes et réessayez.',
   attribution:
     'Les symboles pictographiques sont la propriété du Gouvernement d’Aragon et ont été créés par Sergio Palao pour ARASAAC (https://arasaac.org), distribués sous licence Creative Commons BY-NC-SA.',
+  askBill: 'Que se passe-t-il si je paie en retard ?|Puis-je payer en plusieurs fois ?',
+  askAppointment: 'Et si je ne peux pas venir ?|Que dois-je apporter ?',
+  askSchool: 'Et si le prix est un problème ?|Que doit apporter mon enfant ?',
+  askFine: 'Comment contester ?|Que se passe-t-il si je ne paie pas ?',
+  askOther: 'Que dois-je faire ?|Que se passe-t-il si je ne fais rien ?',
+  linkNotInLetter: 'Ce lien n’est pas dans la lettre, il n’a pas été ouvert.',
+  removeYes: 'Oui, supprimer',
+  removeKeep: 'La garder',
 }
 
 const es: Record<MessageKey, string> = {
@@ -248,6 +264,14 @@ const es: Record<MessageKey, string> = {
   rateLimited: 'Demasiadas peticiones. Espera unos minutos e inténtalo otra vez.',
   attribution:
     'Los símbolos pictográficos son propiedad del Gobierno de Aragón y han sido creados por Sergio Palao para ARASAAC (https://arasaac.org), distribuidos bajo licencia Creative Commons BY-NC-SA.',
+  askBill: '¿Qué pasa si pago tarde?|¿Puedo pagar en partes?',
+  askAppointment: '¿Y si no puedo ir?|¿Qué debo llevar?',
+  askSchool: '¿Y si el precio es un problema?|¿Qué debe llevar mi hijo?',
+  askFine: '¿Cómo puedo recurrir?|¿Qué pasa si no pago?',
+  askOther: '¿Qué tengo que hacer?|¿Qué pasa si no hago nada?',
+  linkNotInLetter: 'Este enlace no está en la carta, así que no se abrió.',
+  removeYes: 'Sí, borrarla',
+  removeKeep: 'Guardarla',
 }
 
 const de: Record<MessageKey, string> = {
@@ -330,6 +354,14 @@ const de: Record<MessageKey, string> = {
   rateLimited: 'Zu viele Anfragen. Warten Sie ein paar Minuten und versuchen Sie es wieder.',
   attribution:
     'Die pictografischen Symbole sind Eigentum der Regierung von Aragón und wurden von Sergio Palao für ARASAAC (https://arasaac.org) erstellt, verteilt unter der Creative-Commons-Lizenz BY-NC-SA.',
+  askBill: 'Was passiert, wenn ich zu spät zahle?|Kann ich in Raten zahlen?',
+  askAppointment: 'Was, wenn ich nicht kommen kann?|Was soll ich mitbringen?',
+  askSchool: 'Was, wenn die Kosten ein Problem sind?|Was soll mein Kind mitbringen?',
+  askFine: 'Wie lege ich Widerspruch ein?|Was passiert, wenn ich nicht zahle?',
+  askOther: 'Was muss ich tun?|Was passiert, wenn ich nichts tue?',
+  linkNotInLetter: 'Dieser Link steht nicht im Brief. Er wurde nicht geöffnet.',
+  removeYes: 'Ja, löschen',
+  removeKeep: 'Behalten',
 }
 
 const ar: Record<MessageKey, string> = {
@@ -411,6 +443,14 @@ const ar: Record<MessageKey, string> = {
   rateLimited: 'طلبات كثيرة جدًا. انتظر دقائق وحاول مرة أخرى.',
   attribution:
     'الرموز التصويرية ملك لحكومة أراغون وأنشأها سيرخيو بالاو لصالح ARASAAC (https://arasaac.org)، وتوزع برخصة المشاع الإبداعي BY-NC-SA.',
+  askBill: 'ماذا يحدث إذا دفعت متأخرًا؟|هل يمكنني الدفع على دفعات؟',
+  askAppointment: 'ماذا لو لم أستطع الحضور؟|ماذا يجب أن أحضر معي؟',
+  askSchool: 'ماذا لو كانت التكلفة مشكلة؟|ماذا يجب أن يحضر طفلي؟',
+  askFine: 'كيف أعترض على المخالفة؟|ماذا يحدث إذا لم أدفع؟',
+  askOther: 'ماذا يجب أن أفعل؟|ماذا يحدث إذا لم أفعل شيئًا؟',
+  linkNotInLetter: 'هذا الرابط غير موجود في الرسالة، لذلك لم يُفتح.',
+  removeYes: 'نعم، احذفها',
+  removeKeep: 'احتفظ بها',
 }
 
 const uk: Record<MessageKey, string> = {
@@ -492,6 +532,14 @@ const uk: Record<MessageKey, string> = {
   rateLimited: 'Забагато запитів. Зачекайте кілька хвилин і спробуйте знову.',
   attribution:
     'Піктографічні символи є власністю Уряду Арагону, створені Серхіо Палао для ARASAAC (https://arasaac.org), поширюються за ліцензією Creative Commons BY-NC-SA.',
+  askBill: 'Що буде, якщо я заплачу пізно?|Чи можу я платити частинами?',
+  askAppointment: 'Що робити, якщо я не можу прийти?|Що мені взяти з собою?',
+  askSchool: 'Що робити, якщо мені важко заплатити?|Що має взяти моя дитина?',
+  askFine: 'Як оскаржити штраф?|Що буде, якщо я не заплачу?',
+  askOther: 'Що мені треба зробити?|Що буде, якщо я нічого не зроблю?',
+  linkNotInLetter: 'Цього посилання немає в листі, тому його не відкрито.',
+  removeYes: 'Так, видалити',
+  removeKeep: 'Залишити',
 }
 
 const pl: Record<MessageKey, string> = {
@@ -573,6 +621,14 @@ const pl: Record<MessageKey, string> = {
   rateLimited: 'Za dużo próśb. Poczekaj kilka minut i spróbuj znowu.',
   attribution:
     'Symbole piktograficzne są własnością Rządu Aragonii, stworzył je Sergio Palao dla ARASAAC (https://arasaac.org), udostępniane na licencji Creative Commons BY-NC-SA.',
+  askBill: 'Co się stanie, jeśli zapłacę po terminie?|Czy mogę zapłacić w ratach?',
+  askAppointment: 'Co, jeśli nie mogę przyjść?|Co mam ze sobą zabrać?',
+  askSchool: 'Co, jeśli koszt jest dla mnie problemem?|Co ma zabrać moje dziecko?',
+  askFine: 'Jak mogę się odwołać?|Co się stanie, jeśli nie zapłacę?',
+  askOther: 'Co muszę zrobić?|Co się stanie, jeśli nic nie zrobię?',
+  linkNotInLetter: 'Tego linku nie ma w liście, więc nie został otwarty.',
+  removeYes: 'Tak, usuń',
+  removeKeep: 'Zostaw',
 }
 
 const pt: Record<MessageKey, string> = {
@@ -654,6 +710,14 @@ const pt: Record<MessageKey, string> = {
   rateLimited: 'Demasiados pedidos. Espere uns minutos e tente outra vez.',
   attribution:
     'Os símbolos pictográficos são propriedade do Governo de Aragão e foram criados por Sergio Palao para ARASAAC (https://arasaac.org), distribuídos sob licença Creative Commons BY-NC-SA.',
+  askBill: 'O que acontece se eu pagar atrasado?|Posso pagar em prestações?',
+  askAppointment: 'E se eu não puder ir?|O que devo levar?',
+  askSchool: 'E se o preço for um problema?|O que o meu filho deve levar?',
+  askFine: 'Como posso recorrer?|O que acontece se eu não pagar?',
+  askOther: 'O que tenho de fazer?|O que acontece se eu não fizer nada?',
+  linkNotInLetter: 'Este link não está na carta, por isso não foi aberto.',
+  removeYes: 'Sim, remover',
+  removeKeep: 'Manter',
 }
 
 const MESSAGES: Record<Language, Record<MessageKey, string>> = { en, fr, es, de, ar, uk, pl, pt }

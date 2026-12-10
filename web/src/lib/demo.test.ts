@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Recording } from '@shared/types'
-import { createDemoTransport, DemoQuestionError, suggestedQuestions } from './demo'
+import { LANGUAGES, LETTER_KINDS, type Recording } from '@shared/types'
+import { createDemoTransport, DemoQuestionError, kindQuestions, suggestedQuestions } from './demo'
 import type { Transport } from './transport'
 
 const recording: Recording = {
@@ -104,5 +104,21 @@ describe('demo transport', () => {
 
   it('shows the recorded questions as taps, not the requests for a simpler screen', () => {
     expect(suggestedQuestions(recording)).toEqual(['What happens if I pay late?'])
+  })
+})
+
+describe('kindQuestions', () => {
+  it("gives a letter of the reader's own two questions to tap, for every kind and language", () => {
+    for (const kind of LETTER_KINDS) {
+      for (const language of LANGUAGES) {
+        const questions = kindQuestions(kind, language)
+        expect(questions, `${kind} ${language}`).toHaveLength(2)
+        for (const q of questions) expect(q.length).toBeGreaterThan(5)
+      }
+    }
+    expect(kindQuestions('bill', 'en')).toEqual([
+      'What happens if I pay late?',
+      'Can I pay in smaller amounts?',
+    ])
   })
 })

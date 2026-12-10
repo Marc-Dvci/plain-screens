@@ -111,10 +111,21 @@ export function isOverdue(value: string, today: Date = new Date()): boolean {
   return days !== null && days < 0
 }
 
-/** The date the home screen and the pay helper use: first deadline, else first date fact. */
-export function primaryDate(facts: Fact[], deadlines: Deadline[]): string | null {
-  const deadline = deadlines[0]
-  if (deadline && parseISODate(deadline.date)) return deadline.date
+/**
+ * The date the home screen and the pay helper fall back on when the screens carry no @Pay or @Remind: the earliest
+ * deadline still ahead (the last one when all have passed), else the first date fact.
+ */
+export function primaryDate(
+  facts: Fact[],
+  deadlines: Deadline[],
+  today: Date = new Date(),
+): string | null {
+  const dates = deadlines
+    .map((d) => d.date.trim())
+    .filter((d) => parseISODate(d))
+    .sort()
+  const deadline = dates.find((d) => !isOverdue(d, today)) ?? dates[dates.length - 1]
+  if (deadline) return deadline
   const fact = facts.find((f) => f.kind === 'date' && parseISODate(f.value))
   return fact ? fact.value.trim() : null
 }

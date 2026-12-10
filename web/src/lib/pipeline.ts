@@ -48,6 +48,13 @@ export function completeStatements(patch: string): string {
 
 const parser = createParser(library.toJSONSchema(), 'Screens')
 
+/** How many screens a program holds: 0 when it does not parse to `Screens`. */
+export function screenCount(program: string): number {
+  const root = parser.parse(program).root
+  if (!root || root.typeName !== 'Screens' || !Array.isArray(root.props.screens)) return 0
+  return root.props.screens.length
+}
+
 function renameStatements(node: ElementNode, prefix: string): void {
   if (node.statementId) {
     node.statementId = `${prefix}_${node.statementId}`

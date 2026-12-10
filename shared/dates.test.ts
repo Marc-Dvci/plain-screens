@@ -70,8 +70,23 @@ describe('primaryDate and primaryAmount', () => {
     { kind: 'amount', value: '84 euros', label: 'pay' },
     { kind: 'date', value: '2026-01-14', label: 'by' },
   ]
-  it('prefers the first deadline', () => {
-    expect(primaryDate(facts, [{ date: '2026-01-20', label: 'appeal' }])).toBe('2026-01-20')
+  it('prefers a deadline to a date fact', () => {
+    expect(primaryDate(facts, [{ date: '2026-01-20', label: 'appeal' }], TODAY)).toBe('2026-01-20')
+  })
+  it('takes the earliest deadline still ahead, whatever order the model listed them in', () => {
+    const deadlines = [
+      { date: '2026-01-30', label: 'appeal' },
+      { date: '2026-01-16', label: 'discount' },
+      { date: '2025-12-20', label: 'issued' },
+    ]
+    expect(primaryDate(facts, deadlines, TODAY)).toBe('2026-01-16')
+  })
+  it('takes the last deadline when all have passed', () => {
+    const deadlines = [
+      { date: '2025-12-01', label: 'a' },
+      { date: '2025-12-20', label: 'b' },
+    ]
+    expect(primaryDate(facts, deadlines, TODAY)).toBe('2025-12-20')
   })
   it('falls back to the first date fact', () => {
     expect(primaryDate(facts, [])).toBe('2026-01-14')
