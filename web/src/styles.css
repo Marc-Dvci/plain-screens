@@ -668,6 +668,11 @@ a {
   white-space: nowrap;
 }
 
+.ps-fact-value[data-long='true'] {
+  font-size: var(--body);
+  line-height: 1.35;
+}
+
 .ps-fact-label {
   font-size: 20px;
   color: var(--ink-2);

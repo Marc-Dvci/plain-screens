@@ -38,6 +38,8 @@ export const Fact = defineComponent({
           fontSize: `max(28px, min(var(--fact), calc(100cqi / ${(0.62 * value.length).toFixed(2)})))`,
         }
       : undefined
+    // A long value (an address, a room and a building) reads at text size, not as a headline number.
+    const long = !fit && value.length > 24
 
     return (
       <div className="ps-fact">
@@ -46,7 +48,7 @@ export const Fact = defineComponent({
         </span>
         <span className="ps-fact-text">
           <span className="ps-fact-label">{props.label ?? ''}</span>
-          <span className="ps-fact-value" data-fit={fit} style={style}>
+          <span className="ps-fact-value" data-fit={fit} data-long={long} style={style}>
             {kind === 'phone' ? <a href={`tel:${raw.replace(/[^\d+]/g, '')}`}>{value}</a> : value}
           </span>
           {hint ? (

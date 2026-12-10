@@ -547,12 +547,14 @@ export function Letter(): React.ReactElement {
             </div>
           ) : null}
           {/* Below the screen, not pinned over it: on a phone the screen keeps the whole view. */}
-          <AskBar
-            language={language}
-            onAsk={(question) => void ask(question)}
-            suggestions={suggestions.length > 0 ? suggestions : undefined}
-            disabled={isStreaming}
-          />
+          {count > 0 ? (
+            <AskBar
+              language={language}
+              onAsk={(question) => void ask(question)}
+              suggestions={suggestions.length > 0 ? suggestions : undefined}
+              disabled={isStreaming}
+            />
+          ) : null}
         </div>
 
         <nav className="ps-pager" aria-label={t(language, 'askAbout')}>

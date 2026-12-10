@@ -63,6 +63,19 @@ f2 = Fact("phone", "020 912 4630", "Phone to cancel")`
     expect(link.getAttribute('href')).toBe('tel:0209124630')
   })
 
+  it('sets a long address at reading size and keeps a number on one line', () => {
+    renderProgram(
+      `root = Screens([s1])
+s1 = Screen(Picture("post"), "Where to send it", [f1, f2])
+f1 = Fact("place", "Brookside Parking Services, PO Box 4471, Brookside, W23 P8K5", "Appeal address")
+f2 = Fact("reference", "88421376", "Your number")`,
+      ctx(),
+    )
+    const address = screen.getByText(/PO Box 4471/)
+    expect(address.getAttribute('data-long')).toBe('true')
+    expect(screen.getByText('88421376').getAttribute('data-fit')).toBe('true')
+  })
+
   it('loads an ARASAAC pictogram for the picture', async () => {
     vi.stubGlobal(
       'fetch',
