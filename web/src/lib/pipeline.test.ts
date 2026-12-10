@@ -11,6 +11,7 @@ import {
   mergeRepair,
   repairMessage,
   screenCount,
+  unreadableDateFacts,
 } from './pipeline'
 
 const parser = createParser(library.toJSONSchema(), 'Screens')
@@ -135,5 +136,16 @@ describe('screenCount', () => {
     expect(screenCount(EXAMPLE_PROGRAMS.energy)).toBe(3)
     expect(screenCount('')).toBe(0)
     expect(screenCount('Sorry, I cannot help with that.')).toBe(0)
+  })
+})
+
+describe('unreadableDateFacts', () => {
+  it('finds the date facts the app cannot write, and nothing else', () => {
+    const program = mergeRepair(
+      EXAMPLE_PROGRAMS.energy,
+      'f9 = Fact("date", "2027-02-30", "Pay by")\nf8 = Fact("date", "soon", "Then")\nf7 = Fact("amount", "47 euros", "Pay")\ns1 = Screen(Picture("pay"), "Pay", [f9, f8, f7])',
+    )
+    expect(unreadableDateFacts(program).sort()).toEqual(['f8', 'f9'])
+    expect(unreadableDateFacts(EXAMPLE_PROGRAMS.energy)).toEqual([])
   })
 })

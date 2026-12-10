@@ -130,9 +130,13 @@ export function primaryDate(
   return fact ? fact.value.trim() : null
 }
 
+/**
+ * The amount the home screen and the pay helper fall back on: the letter's only amount. A letter with several
+ * (30 euros by one date, 60 euros after) gives none, so an amount is never paired with another amount's date.
+ */
 export function primaryAmount(facts: Fact[]): string | null {
-  const fact = facts.find((f) => f.kind === 'amount')
-  return fact ? fact.value : null
+  const amounts = [...new Set(facts.filter((f) => f.kind === 'amount').map((f) => f.value.trim()))]
+  return amounts.length === 1 ? amounts[0]! : null
 }
 
 /**

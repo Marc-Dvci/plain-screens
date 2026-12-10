@@ -61,6 +61,15 @@ test('northfield: the helper screen is accessible', async ({ page }) => {
   await axeClean(page)
 })
 
+test('northfield: the words of the letter are accessible', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await page.getByRole('button', { name: 'Show the letter' }).click()
+  await page.getByRole('dialog').waitFor()
+  await axeClean(page)
+})
+
 test('northfield: pay helper is accessible', async ({ page }) => {
   await mockArasaac(page)
   await openExample(page, 'northfield')

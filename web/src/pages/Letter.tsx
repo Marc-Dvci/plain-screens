@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AskBar } from '../components/AskBar'
 import { HelperOverlay } from '../components/HelperOverlay'
+import { LetterTextOverlay } from '../components/LetterTextOverlay'
 import { Icon } from '../components/icons'
 import { PayOverlay, type PayDetails } from '../components/PayOverlay'
 import { library, LetterContext } from '../library'
@@ -30,6 +31,7 @@ import {
   mergeRepair,
   repairMessage,
   screenCount,
+  unreadableDateFacts,
 } from '../lib/pipeline'
 import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
 import { loadLetter, saveLetter } from '../lib/storage'
@@ -39,7 +41,8 @@ type Status = {
   kind: 'writing' | 'fixing' | 'repaired' | 'info' | 'error'
   message?: string
 } | null
-type OverlayState = { type: 'pay'; pay: PayDetails } | { type: 'helper'; summary: string } | null
+type OverlayState =
+  { type: 'pay'; pay: PayDetails } | { type: 'helper'; summary: string } | { type: 'letter' } | null
 interface NavState {
   extract?: ExtractResult
   example?: string
@@ -154,13 +157,14 @@ export function Letter(): React.ReactElement {
         setStatus(message ? { kind: 'repaired', message } : null)
         rounds += 1
       }
-      // A number the letter does not contain never reaches the reader: its statement goes, and the reader is told.
-      const unknown = violations.filter((v) => v.code === 'number-not-in-letter')
+      // A number the letter does not contain, or a date the app cannot write, never stays on a finished screen: its
+      // statement goes, and the reader is told.
+      const unknown = [
+        ...violations.filter((v) => v.code === 'number-not-in-letter').map((v) => v.statementId),
+        ...unreadableDateFacts(current),
+      ]
       if (unknown.length > 0) {
-        current = dropStatements(
-          current,
-          unknown.map((v) => v.statementId),
-        )
+        current = dropStatements(current, unknown)
         setResponseBoth(current)
         setStatus({ kind: 'info', message: t(language, 'droppedNumbers') })
       }
@@ -313,6 +317,11 @@ export function Letter(): React.ReactElement {
   }[]
   const count = screens.length
   const currentScreen = screens[currentIndex]
+
+  // If a removed statement took a screen with it, the reader stays on a screen that exists.
+  useEffect(() => {
+    if (count > 0 && currentIndex > count - 1) setIndexBoth(count - 1)
+  }, [count, currentIndex, setIndexBoth])
 
   // Stop speech and reset highlight whenever the reader navigates.
   useEffect(() => {
@@ -657,6 +666,17 @@ export function Letter(): React.ReactElement {
               disabled={isStreaming}
             />
           ) : null}
+          {letter.text ? (
+            <div style={{ maxWidth: 880, margin: '8px auto 0' }}>
+              <button
+                type="button"
+                className="ps-link ps-tap"
+                onClick={() => setOverlay({ type: 'letter' })}
+              >
+                {t(language, 'showLetter')}
+              </button>
+            </div>
+          ) : null}
         </div>
 
         <nav className="ps-pager" aria-label={t(language, 'screensNav')}>
@@ -685,6 +705,13 @@ export function Letter(): React.ReactElement {
 
         {overlay?.type === 'pay' ? (
           <PayOverlay pay={overlay.pay} language={language} onClose={() => setOverlay(null)} />
+        ) : null}
+        {overlay?.type === 'letter' ? (
+          <LetterTextOverlay
+            text={letter.text ?? ''}
+            language={language}
+            onClose={() => setOverlay(null)}
+          />
         ) : null}
         {overlay?.type === 'helper' ? (
           <HelperOverlay

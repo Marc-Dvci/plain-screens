@@ -5,6 +5,7 @@ import {
   mergeStatements,
   type ElementNode,
 } from '@openuidev/lang-core'
+import { parseISODate } from '@shared/dates'
 import { t } from '@shared/i18n'
 import type { Language, Violation } from '@shared/types'
 import { library } from '../library'
@@ -47,6 +48,32 @@ export function completeStatements(patch: string): string {
 }
 
 const parser = createParser(library.toJSONSchema(), 'Screens')
+
+/**
+ * The date facts whose value is not a real calendar day ("2027-02-30", "soon"). The app cannot write such a date
+ * for the reader, and its digits were never checked against the letter, so after the repairs it is removed like an
+ * unknown number.
+ */
+export function unreadableDateFacts(program: string): string[] {
+  const ids: string[] = []
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(visit)
+    else if (isElementNode(value)) {
+      const { props } = value
+      if (
+        value.typeName === 'Fact' &&
+        props.kind === 'date' &&
+        !parseISODate(typeof props.value === 'string' ? props.value : '') &&
+        value.statementId
+      ) {
+        ids.push(value.statementId)
+      }
+      Object.values(props).forEach(visit)
+    }
+  }
+  visit(parser.parse(program).root)
+  return [...new Set(ids)]
+}
 
 /** How many screens a program holds: 0 when it does not parse to `Screens`. */
 export function screenCount(program: string): number {

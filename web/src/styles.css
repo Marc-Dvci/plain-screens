@@ -1255,6 +1255,17 @@ a {
   color: var(--white);
 }
 
+/* The letter as it was read: plain text with its own line breaks, between two rules like the helper summary. */
+.ps-letter-words {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 20px;
+  line-height: 1.5;
+  padding: 24px 0;
+  border-top: var(--rule) solid var(--hairline);
+  border-bottom: var(--rule) solid var(--hairline);
+}
+
 .ps-helper-summary {
   font-size: var(--body);
   line-height: 1.45;

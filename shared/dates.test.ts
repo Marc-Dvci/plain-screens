@@ -81,6 +81,16 @@ describe('primaryDate and primaryAmount', () => {
     ]
     expect(primaryDate(facts, deadlines, TODAY)).toBe('2026-01-16')
   })
+  it('gives no fallback amount when the letter has several, so none is paired with the wrong date', () => {
+    const two: Fact[] = [
+      { kind: 'amount', value: '30 euros', label: 'discounted' },
+      { kind: 'amount', value: '60 euros', label: 'full' },
+    ]
+    expect(primaryAmount(two)).toBeNull()
+    expect(primaryAmount([...facts, { kind: 'amount', value: '84 euros', label: 'again' }])).toBe(
+      '84 euros',
+    )
+  })
   it('takes the last deadline when all have passed', () => {
     const deadlines = [
       { date: '2025-12-01', label: 'a' },

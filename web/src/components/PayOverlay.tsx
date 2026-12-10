@@ -53,7 +53,7 @@ function CopyRow({
 
 /**
  * The pay helper: amount huge, bank details with big Copy buttons, the due
- * date, and "Open my bank" when the letter gave a link. The app never takes or
+ * date, and "Open the payment page" when the letter prints that link. The app never takes or
  * moves money — it only shows what the letter asks for.
  */
 export function PayOverlay({
@@ -96,7 +96,7 @@ export function PayOverlay({
             rel="noopener noreferrer"
           >
             <Icon name="bank" />
-            {t(language, 'openMyBank')}
+            {t(language, 'openPayPage')}
           </a>
         ) : null}
         <button type="button" className="ps-btn-secondary ps-tap" onClick={onClose}>

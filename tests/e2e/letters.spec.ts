@@ -122,6 +122,18 @@ test('brookside: rules broken by the first answer are repaired, and the reader i
   await expect(page.locator('body')).not.toContainText('PCN')
 })
 
+test('the letter itself can be shown beside its screens', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await page.getByRole('button', { name: 'Show the letter' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Northfield Energy')
+  await expect(dialog).toContainText('IE29 AIBK')
+  await dialog.getByRole('button', { name: /Close/ }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('read aloud says an amount as the screen shows it', async ({ page }) => {
   await page.addInitScript(() => {
     const spoken: string[] = []
