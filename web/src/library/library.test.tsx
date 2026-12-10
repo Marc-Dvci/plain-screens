@@ -44,7 +44,7 @@ describe('Screen rendering', () => {
 s1 = Screen(Picture("doctor"), "Your appointment", [l1, f1, f2])
 l1 = Line("Come to the hospital.", Picture("hospital"))
 f1 = Fact("date", "2026-01-13", "Your appointment")
-f2 = Fact("phone", "01632 960 123", "Phone to cancel")`
+f2 = Fact("phone", "020 912 4630", "Phone to cancel")`
 
   it('shows the title and the line', () => {
     renderProgram(program, ctx())
@@ -59,8 +59,8 @@ f2 = Fact("phone", "01632 960 123", "Phone to cancel")`
 
   it('makes the phone a tappable tel link', () => {
     renderProgram(program, ctx())
-    const link = screen.getByRole('link', { name: '01632 960 123' })
-    expect(link.getAttribute('href')).toBe('tel:01632960123')
+    const link = screen.getByRole('link', { name: '020 912 4630' })
+    expect(link.getAttribute('href')).toBe('tel:0209124630')
   })
 
   it('loads an ARASAAC pictogram for the picture', async () => {

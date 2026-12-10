@@ -29,6 +29,8 @@ export interface RepairRequest {
 export interface AskRequest {
   question: string
   program: string
+  /** The letter's words (kept on the device with the letter). */
+  text?: string
   facts: Fact[]
   language: Language
 }

@@ -4,6 +4,7 @@ import { buildICS } from '@shared/ics'
 import { formatDate, primaryAmount, primaryDate } from '@shared/dates'
 import { checkEasyRead } from '@shared/easyread'
 import { t } from '@shared/i18n'
+import { notUnderstandQuestion } from '@shared/prompts'
 import type { ExtractResult, Language, Letter as LetterRecord, Violation } from '@shared/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -14,7 +15,12 @@ import { PayOverlay, type PayDetails } from '../components/PayOverlay'
 import { library, LetterContext } from '../library'
 import { liveTransport } from '../lib/api'
 import { loadConfig } from '../lib/config'
-import { createDemoTransport, loadRecording } from '../lib/demo'
+import {
+  createDemoTransport,
+  DemoQuestionError,
+  loadRecording,
+  suggestedQuestions,
+} from '../lib/demo'
 import { appendAnswerScreens, mergeRepair, repairMessage } from '../lib/pipeline'
 import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
 import { loadLetter, saveLetter } from '../lib/storage'
@@ -158,7 +164,7 @@ export function Letter(): React.ReactElement {
       if (saved) {
         setLetterBoth(saved)
         extractRef.current = {
-          text: '',
+          text: saved.text ?? '',
           language: saved.language,
           sender: saved.sender,
           kind: saved.kind,
@@ -169,10 +175,14 @@ export function Letter(): React.ReactElement {
         setChecklist(saved.checklist)
         setDone(saved.done)
         setResponseBoth(saved.program)
-        if (config.demo && saved.example) {
+        if (saved.example) {
+          // An example letter replays its recording; what the recording does not hold goes live when there is a key.
           const recording = await loadRecording(saved.example)
-          transportRef.current = createDemoTransport(recording)
-          setSuggestions(recording.asks.map((ask) => ask.question))
+          transportRef.current = createDemoTransport(recording, {
+            live: config.demo ? undefined : liveTransport,
+            screensDone: true,
+          })
+          setSuggestions(suggestedQuestions(recording))
         } else {
           transportRef.current = liveTransport
         }
@@ -192,16 +202,19 @@ export function Letter(): React.ReactElement {
           language,
           facts: extract.facts,
           deadlines: extract.deadlines,
+          text: extract.text,
           program: '',
           checklist: {},
           done: false,
           example: navState.example,
         }
-        const transport = createDemoTransport(recording)
+        const transport = createDemoTransport(recording, {
+          live: config.demo ? undefined : liveTransport,
+        })
         transportRef.current = transport
         extractRef.current = extract
         setLetterBoth(record)
-        setSuggestions(recording.asks.map((ask) => ask.question))
+        setSuggestions(suggestedQuestions(recording))
         setReady(true)
         await runScreens(record, extract, transport)
         return
@@ -217,6 +230,7 @@ export function Letter(): React.ReactElement {
           language,
           facts: extract.facts,
           deadlines: extract.deadlines,
+          text: extract.text,
           program: '',
           checklist: {},
           done: false,
@@ -296,12 +310,28 @@ export function Letter(): React.ReactElement {
       setStatus({ kind: 'writing' })
       setStreamingBoth(true)
       let answer = ''
-      await transport.ask(
-        { question, program: responseRef.current, facts: extract.facts, language: record.language },
-        (delta) => {
-          answer += delta
-        },
-      )
+      try {
+        await transport.ask(
+          {
+            question,
+            program: responseRef.current,
+            text: extract.text,
+            facts: extract.facts,
+            language: record.language,
+          },
+          (delta) => {
+            answer += delta
+          },
+        )
+      } catch (error) {
+        setStreamingBoth(false)
+        setStatus(
+          error instanceof DemoQuestionError
+            ? { kind: 'info', message: t(record.language, 'demoAskLine') }
+            : { kind: 'error', message: t(record.language, 'errorGeneric') },
+        )
+        return
+      }
       const merged = appendAnswerScreens(responseRef.current, answer, indexRef.current)
       setResponseBoth(merged)
       const final = await checkAndRepair(merged, extract.facts, record.language, transport)
@@ -413,7 +443,7 @@ export function Letter(): React.ReactElement {
 
   const notUnderstand = useCallback(() => {
     const title = typeof currentScreen?.props.title === 'string' ? currentScreen.props.title : ''
-    void ask(`I do not understand the screen "${title}". Write it again, even simpler.`)
+    void ask(notUnderstandQuestion(title))
   }, [ask, currentScreen])
 
   const touchX = useRef<number | null>(null)
@@ -503,17 +533,19 @@ export function Letter(): React.ReactElement {
               onParseResult={setParseResult}
             />
           </div>
-          <div style={{ maxWidth: 880, margin: '24px auto 0' }}>
-            <button
-              type="button"
-              className="ps-btn-secondary ps-tap"
-              onClick={notUnderstand}
-              disabled={isStreaming}
-            >
-              <Icon name="question" />
-              {t(language, 'notUnderstand')}
-            </button>
-          </div>
+          {count > 0 ? (
+            <div style={{ maxWidth: 880, margin: '24px auto 0' }}>
+              <button
+                type="button"
+                className="ps-btn-secondary ps-tap"
+                onClick={notUnderstand}
+                disabled={isStreaming}
+              >
+                <Icon name="question" />
+                {t(language, 'notUnderstand')}
+              </button>
+            </div>
+          ) : null}
           {/* Below the screen, not pinned over it: on a phone the screen keeps the whole view. */}
           <AskBar
             language={language}

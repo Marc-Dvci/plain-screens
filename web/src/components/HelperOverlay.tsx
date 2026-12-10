@@ -1,3 +1,4 @@
+import { formatDate } from '@shared/dates'
 import { t } from '@shared/i18n'
 import type { Language } from '@shared/types'
 import { useState } from 'react'
@@ -14,19 +15,21 @@ export function HelperOverlay({
   language: Language
   onClose: () => void
 }): React.ReactElement {
+  // The model writes dates as YYYY-MM-DD; the helper reads them the way the screens show them.
+  const text = summary.replace(/\d{4}-\d{2}-\d{2}/g, (iso) => formatDate(iso, language))
   const [copied, setCopied] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const share = async (): Promise<void> => {
     try {
-      await navigator.share({ text: summary })
+      await navigator.share({ text })
     } catch {
       // The reader cancelled the share sheet; nothing to do.
     }
   }
   const copy = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(summary)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -37,7 +40,7 @@ export function HelperOverlay({
   return (
     <Overlay title={t(language, 'askHelper')} language={language} onClose={onClose}>
       <p className="ps-secondary">{t(language, 'askHelperText')}</p>
-      <p className="ps-helper-summary">{summary}</p>
+      <p className="ps-helper-summary">{text}</p>
       <div className="ps-overlay-actions">
         {canShare ? (
           <button

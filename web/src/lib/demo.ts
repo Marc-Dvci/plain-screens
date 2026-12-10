@@ -6,6 +6,10 @@ import type { DeltaHandler, Transport } from './transport'
  * delta handler the live SSE stream uses. The screens, the repair patches and
  * the answers all arrive as deltas, so the Renderer, the checker and the merge
  * run exactly as they do for a live answer.
+ *
+ * A recording holds the answers to a few questions. A question it does not hold
+ * goes to the live model when the server has a key; without one, the demo says
+ * so instead of replaying an answer to a different question.
  */
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
@@ -19,32 +23,56 @@ async function replay(chunks: RecordedChunk[], onDelta: DeltaHandler): Promise<v
   }
 }
 
+/** Thrown when the demo has no recorded answer to a question and no live model to ask. */
+export class DemoQuestionError extends Error {
+  constructor(question: string) {
+    super(`No recorded answer to: ${question}`)
+    this.name = 'DemoQuestionError'
+  }
+}
+
+const normalise = (question: string): string => question.trim().replace(/\s+/g, ' ').toLowerCase()
+
 export async function loadRecording(name: string): Promise<Recording> {
   const response = await fetch(`/recordings/${name}.json`)
   if (!response.ok) throw new Error(`Recording not found: ${name}`)
   return (await response.json()) as Recording
 }
 
-export function createDemoTransport(recording: Recording): Transport {
-  let repairRound = 0
+/** The questions shown as taps: the recorded questions, not the "simpler, please" requests. */
+export function suggestedQuestions(recording: Recording): string[] {
+  return recording.asks.filter((ask) => ask.kind !== 'simpler').map((ask) => ask.question)
+}
+
+export interface DemoOptions {
+  /** A live transport for what the recording does not hold (live mode on an example letter). */
+  live?: Transport
+  /** The screens were already written (a saved letter reopened): no screen repair is left to replay. */
+  screensDone?: boolean
+}
+
+export function createDemoTransport(recording: Recording, options: DemoOptions = {}): Transport {
+  const { live } = options
+  let repairRound = options.screensDone ? recording.repairs.length : 0
   return {
-    async extract() {
-      return recording.extract
+    async extract(input) {
+      return live && (input.image || input.text) ? live.extract(input) : recording.extract
     },
     async screens(_request, onDelta) {
       return replay(recording.screens, onDelta)
     },
-    async repair(_request, onDelta) {
+    async repair(request, onDelta) {
       const round = recording.repairs[repairRound]
       repairRound += 1
       if (round) return replay(round.chunks, onDelta)
+      if (live) return live.repair(request, onDelta)
     },
     async ask(request, onDelta) {
-      const wanted = request.question.trim().toLowerCase()
-      const match =
-        recording.asks.find((ask) => ask.question.trim().toLowerCase() === wanted) ??
-        recording.asks[0]
+      const wanted = normalise(request.question)
+      const match = recording.asks.find((ask) => normalise(ask.question) === wanted)
       if (match) return replay(match.chunks, onDelta)
+      if (live) return live.ask(request, onDelta)
+      throw new DemoQuestionError(request.question)
     },
   }
 }

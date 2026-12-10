@@ -58,6 +58,8 @@ export const repairBodySchema = z.object({
 export const askBodySchema = z.object({
   question: z.string().max(2000),
   program: z.string().max(60_000),
+  /** The letter's words, so answers come from the letter and not from the screens alone. */
+  text: z.string().max(MAX_TEXT_CHARS).default(''),
   facts: z.array(factSchema),
   language: languageSchema,
 })

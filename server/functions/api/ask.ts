@@ -21,7 +21,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!hasModelKey(env)) return errorResponse(503, 'No model key configured.')
   const parsed = await validateBody(request, askBodySchema)
   if ('error' in parsed) return parsed.error
-  const { question, program, language } = parsed.data
+  const { question, program, language, text } = parsed.data
   const facts: Fact[] = parsed.data.facts.map((fact) => ({
     kind: toFactKind(fact.kind),
     value: fact.value,
@@ -29,7 +29,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }))
   const messages = [
     { role: 'system' as const, content: askSystemPrompt(language, facts) },
-    { role: 'user' as const, content: askUserMessage(question, program, language) },
+    { role: 'user' as const, content: askUserMessage(question, program, language, text) },
   ]
   return sseFromDeltas(chatStream(env, messages))
 }

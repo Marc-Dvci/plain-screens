@@ -24,7 +24,7 @@ export const EXTRACT_SYSTEM = `You read letters for people who find reading hard
 - "language": the language of the letter, one of "en", "fr", "es", "de", "ar", "uk", "pl", "pt".
 - "sender": the organisation or person who sent the letter.
 - "kind": one of "bill", "appointment", "school", "fine", "other".
-- "facts": an array of { "kind", "value", "label" }. kind is "amount", "date", "time", "place", "phone", "person" or "reference". Copy every value exactly from the letter: amounts as digits with the currency word ("84 euros"), dates as YYYY-MM-DD, times as HH:MM, phone numbers, IBAN and references as printed. label is a short plain phrase like "You must pay" or "Pay by this day". Include EVERY number the reader must act on: every amount (full and discounted), every date (appointment, due date, discount deadline, return-by date), every time, phone number, reference, IBAN, room number, and every day-count period like "14 days" or "28 days" (as a "reference" fact). If the letter says "pay within 14 days for a discount", include both the "14 days" reference fact and the discount deadline as a date fact.
+- "facts": an array of { "kind", "value", "label" }. kind is "amount", "date", "time", "place", "phone", "person" or "reference". Copy every value exactly from the letter: amounts as digits with the currency word ("84 euros"), dates as YYYY-MM-DD, times as HH:MM, phone numbers, IBAN and references as printed. label is a short plain phrase like "You must pay" or "Pay by this day". Include EVERY number the reader must act on: every amount (full and discounted), every date (appointment, due date, discount deadline, return-by date), every time, phone number, reference, IBAN, room number, every postal address the reader must send something to (as a "place" fact, copied in full with its postal code), and every day-count period like "14 days" or "28 days" (as a "reference" fact). If the letter says "pay within 14 days for a discount", include both the "14 days" reference fact and the discount deadline as a date fact.
 - "deadlines": an array of { "date": "YYYY-MM-DD", "label" } for EVERY date something must be done by, including due dates, discount deadlines and return-by dates.
 Never invent a number. Every digit in a fact must appear in the letter.`
 
@@ -35,11 +35,11 @@ s1 = Screen(Picture("pay"), "Pay your energy bill", [l1, f1, f2], [b1], "todo")
 l1 = Line("Northfield Energy sent you this bill.", Picture("letter"))
 f1 = Fact("amount", "84 euros", "You must pay")
 f2 = Fact("date", "2026-01-14", "Pay by this day")
-b1 = BigButton("Pay now", @Pay("84 euros", "1234567890", "GB12 NWBK 6016 1331 9268 19", "https://pay.northfield-energy.example", "2026-01-14"), Picture("pay"), "primary")
+b1 = BigButton("Pay now", @Pay("84 euros", "1234567890", "IE29 AIBK 9311 5212 3456 78", "https://pay.northfield-energy.example", "2026-01-14"), Picture("pay"), "primary")
 s2 = Screen(Picture("phone"), "Need help?", [l2, f3], [b2])
 l2 = Line("Call us if you cannot pay.", Picture("phone"))
-f3 = Fact("phone", "0800 123 4567", "Free phone")
-b2 = BigButton("Call Northfield", @Call("0800 123 4567", "Northfield Energy"), Picture("phone"))
+f3 = Fact("phone", "020 914 5520", "Free phone")
+b2 = BigButton("Call Northfield", @Call("020 914 5520", "Northfield Energy"), Picture("phone"))
 s3 = Screen(Picture("done"), "What to do", [l3, l4], [b3, b4], "todo")
 l3 = Line("Pay 84 euros now.", Picture("pay"))
 l4 = Line("Then mark this letter done.", Picture("done"))
@@ -57,8 +57,8 @@ s2 = Screen(Picture("bag"), "What to bring", [check1], [], "todo")
 check1 = Checklist("Bring these things", ["This letter", "Your medicine list", "Your glasses"])
 s3 = Screen(Picture("phone"), "What to do", [l2, f4], [b2, b3], "todo")
 l2 = Line("Call us if you cannot come.", Picture("phone"))
-f4 = Fact("phone", "01632 960 123", "Phone to cancel")
-b2 = BigButton("Call the hospital", @Call("01632 960 123", "Riverside Health Centre"), Picture("phone"))
+f4 = Fact("phone", "020 912 4630", "Phone to cancel")
+b2 = BigButton("Call the hospital", @Call("020 912 4630", "Riverside Health Centre"), Picture("phone"))
 b3 = BigButton("I am done", @Done(), Picture("done"), "secondary")`,
 
   school: `root = Screens([s1, s2, s3])
@@ -81,15 +81,15 @@ export const EXAMPLE_FACTS: Record<'energy' | 'appointment' | 'school', Fact[]> 
   energy: [
     { kind: 'amount', value: '84 euros', label: 'You must pay' },
     { kind: 'date', value: '2026-01-14', label: 'Pay by this day' },
-    { kind: 'phone', value: '0800 123 4567', label: 'Free phone' },
+    { kind: 'phone', value: '020 914 5520', label: 'Free phone' },
     { kind: 'reference', value: '1234567890', label: 'Payment number' },
-    { kind: 'reference', value: 'GB12 NWBK 6016 1331 9268 19', label: 'Bank account' },
+    { kind: 'reference', value: 'IE29 AIBK 9311 5212 3456 78', label: 'Bank account' },
   ],
   appointment: [
     { kind: 'date', value: '2026-02-03', label: 'Your appointment' },
     { kind: 'time', value: '09:30', label: 'At this time' },
     { kind: 'place', value: 'Room 12', label: 'Go to this room' },
-    { kind: 'phone', value: '01632 960 123', label: 'Phone to cancel' },
+    { kind: 'phone', value: '020 912 4630', label: 'Phone to cancel' },
   ],
   school: [
     { kind: 'amount', value: '12 euros', label: 'The trip costs' },
@@ -114,9 +114,13 @@ ${factsBlock(facts)}
 Rules for the screens:
 - The first screen carries the main message. The last screen is titled "What to do" (in ${name}) and carries the actions.
 - One idea per screen. Title of at most 6 words. At most 5 lines per screen.
-- Each Line is one short sentence of at most 15 words.
+- Each Line is ONE short sentence of at most 15 words. A second idea goes on its own Line.
 - Every Screen has a Picture with one simple English keyword.
+- Leave out what the reader does not need to act on (billing periods, legal small print, the date of the letter).
+- A date is always its own Fact, never part of a Line, title, checklist item or choice.
 - Dates as YYYY-MM-DD in Fact values, @Remind and @Pay. The app writes the date for the reader and adds relative hints like "in 12 days": never write weekday names or day counts yourself.
+- Never write "today", "tomorrow" or "yesterday": the reader may open the screens on any day. Show the date as a Fact instead. A period the letter gives keeps its starting point: "within 28 days of the date on the letter", never "28 days from today".
+- Keep every condition the letter puts on an instruction. If the letter says "Do not pay if you intend to appeal", write "If you want to appeal, do not pay." Never turn a conditional instruction into an order, and never leave out what happens when the reader does nothing.
 - Amounts as digits with the currency word, like "84 euros".
 - No abbreviations (write "Doctor", not "Dr."), no ALL-CAPS words, no jargon.
 - A Choice has at most 3 short options. A screen has at most 2 BigButtons.
@@ -179,11 +183,22 @@ export function askSystemPrompt(language: Language, facts: Fact[]): string {
       ...PROMPT_FLAGS,
       preamble: `${easyReadPreamble(language, facts)}
 
-The reader asked a question about the letter. Answer with NEW screens that answer the question, following all the rules above. If the reader says they do not understand a screen, write that screen again, even simpler: shorter sentences, fewer words, the same facts. Name your statements a1, a2, ... and root = Screens([...]). The app appends your screens to the letter.`,
+The reader asked a question about the letter. Answer with NEW screens that answer the question, following all the rules above. Answer only from what the letter says. When the letter does not answer the question, say so on the first screen ("The letter does not say.") and show who to ask, with the sender's phone number from the facts. Never give advice the letter does not give. If the reader says they do not understand a screen, write that screen again, even simpler: shorter sentences, fewer words, the same facts. Name your statements a1, a2, ... and root = Screens([...]). The app appends your screens to the letter.`,
     },
   })
 }
 
-export function askUserMessage(question: string, program: string, language: Language): string {
-  return `The letter's screens so far:\n\n${program}\n\nThe reader asks: "${question}"\n\nAnswer in ${LANGUAGE_ENGLISH[language]} with new screens. Answer with the OpenUI Lang program only.`
+/** What "I do not understand this" asks for, on the screen the reader is on. */
+export function notUnderstandQuestion(title: string): string {
+  return `I do not understand the screen "${title}". Write it again, even simpler.`
+}
+
+export function askUserMessage(
+  question: string,
+  program: string,
+  language: Language,
+  text = '',
+): string {
+  const letter = text.trim() ? `The letter:\n\n${text.trim()}\n\n` : ''
+  return `${letter}The letter's screens so far:\n\n${program}\n\nThe reader asks: "${question}"\n\nAnswer in ${LANGUAGE_ENGLISH[language]} with new screens, from what the letter says. Answer with the OpenUI Lang program only.`
 }
