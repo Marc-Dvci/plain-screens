@@ -60,6 +60,7 @@ export interface ExtractResult {
 
 export const VIOLATION_CODES = [
   'line-too-long',
+  'one-sentence',
   'title-too-long',
   'too-many-lines',
   'missing-picture',
@@ -69,6 +70,7 @@ export const VIOLATION_CODES = [
   'all-caps',
   'number-not-in-letter',
   'date-format',
+  'relative-day',
 ] as const
 export type ViolationCode = (typeof VIOLATION_CODES)[number]
 
@@ -87,6 +89,8 @@ export interface Letter {
   language: Language
   facts: Fact[]
   deadlines: Deadline[]
+  /** The letter's words as read, kept on the device so questions are answered from the letter. */
+  text?: string
   /** The final OpenUI Lang program that renders the screens. */
   program: string
   /** Checklist ticks, keyed by checklist name. */
@@ -109,6 +113,8 @@ export interface RecordedRepair {
 
 export interface RecordedAsk {
   question: string
+  /** "question": a question shown as a tap; "simpler": "I do not understand this" on one screen. */
+  kind?: 'question' | 'simpler'
   chunks: RecordedChunk[]
 }
 

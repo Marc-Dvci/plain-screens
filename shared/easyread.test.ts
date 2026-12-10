@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { allCapsWords, checkEasyRead, countWords, hasAbbreviation } from './easyread'
+import {
+  allCapsWords,
+  checkEasyRead,
+  countWords,
+  dateInText,
+  hasAbbreviation,
+  relativeDay,
+  sentenceCount,
+} from './easyread'
 import { EXAMPLE_FACTS, EXAMPLE_PROGRAMS } from './prompts'
 import type { Fact } from './types'
 
@@ -144,5 +152,125 @@ f1 = Fact("date", "14/01/2026", "Pay by")`
     const p = program('').replace('You must pay 84 euros.', 'Pay NOW please.')
     const violation = checkEasyRead(p, facts, 'en').find((v) => v.code === 'all-caps')
     expect(violation?.statementId).toBe('l1')
+  })
+
+  it('flags two sentences on one line, as the line that must be split', () => {
+    const p = program('').replace(
+      'You must pay 84 euros.',
+      'Appeal within 28 days. Do not pay yet.',
+    )
+    const violation = checkEasyRead(p, facts, 'en').find((v) => v.code === 'one-sentence')
+    expect(violation?.statementId).toBe('l1')
+  })
+
+  it('flags two sentences in a choice question and in a checklist item', () => {
+    const p = `root = Screens([s1])
+s1 = Screen(Picture("pay"), "Pay", [c1, k1])
+c1 = Choice("Can you pay? Tell us.", ["Yes", "No"])
+k1 = Checklist("Bring", ["Your letter. Your glasses."])`
+    const ids = checkEasyRead(p, facts, 'en')
+      .filter((v) => v.code === 'one-sentence')
+      .map((v) => v.statementId)
+    expect(ids).toEqual(['c1', 'k1'])
+  })
+
+  it('flags a date written inside a sentence, which the app cannot write for the reader', () => {
+    const p = `root = Screens([s1])
+s1 = Screen(Picture("pay"), "Pay", [k1])
+k1 = Checklist("Do these things", ["Pay 84 euros by 2026-01-14"])`
+    const violation = checkEasyRead(p, facts, 'en').find((v) => v.code === 'date-format')
+    expect(violation?.statementId).toBe('k1')
+  })
+
+  it('lets the helper summary carry a date, which the helper screen writes out', () => {
+    const p = program('').replace(
+      '@Pay("84 euros")',
+      '@AskHelper("I must pay 84 euros by 2026-01-14.")',
+    )
+    expect(checkEasyRead(p, facts, 'en')).toEqual([])
+  })
+
+  it('flags "today" or "tomorrow" written by the model, in the screens language', () => {
+    const en = program('').replace('You must pay 84 euros.', 'You have 28 days from today.')
+    expect(checkEasyRead(en, facts, 'en').map((v) => v.code)).toContain('relative-day')
+    const fr = program('').replace('You must pay 84 euros.', 'Payez avant demain.')
+    expect(checkEasyRead(fr, facts, 'fr').map((v) => v.code)).toContain('relative-day')
+  })
+})
+
+describe('sentenceCount', () => {
+  it.each([
+    ['You must pay 84 euros.', 1],
+    ['Pay 84.00 euros at 09:30.', 1],
+    ['Room 12, Ground Floor', 1],
+    ['Appeal within 28 days. Do not pay yet.', 2],
+    ['Can you come? Call us!', 2],
+    ['هل تستطيع الحضور؟ اتصل بنا.', 2],
+    ['', 0],
+  ])('counts %j as %i', (text, expected) => {
+    expect(sentenceCount(text)).toBe(expected)
+  })
+})
+
+describe('relativeDay', () => {
+  it.each([
+    ['Call us today.', 'en', 'today'],
+    ['Come back tomorrow.', 'en', 'tomorrow'],
+    ["Appelez aujourd'hui.", 'fr', "aujourd'hui"],
+    ['Bitte morgen zahlen.', 'de', 'morgen'],
+    ['Zahlen Sie bis heute.', 'de', 'heute'],
+    ['Zapłać jutro.', 'pl', 'jutro'],
+    ['Pague amanhã.', 'pt', 'amanhã'],
+    ['Зателефонуйте сьогодні.', 'uk', 'сьогодні'],
+    ['اتصل اليوم.', 'ar', 'اليوم'],
+  ] as const)('finds the word in %j', (text, language, word) => {
+    expect(relativeDay(text, language)).toBe(word)
+  })
+
+  it.each([
+    ['Pay by the date on the letter.', 'en'],
+    ['Todays and holidays are not the same word.', 'en'],
+    ['Guten Morgen, bitte zahlen.', 'de'],
+    ['Venga por la mañana.', 'es'],
+  ] as const)('passes %j', (text, language) => {
+    expect(relativeDay(text, language)).toBeNull()
+  })
+})
+
+describe('dateInText', () => {
+  it.each([
+    'Pay by 2027-01-08.',
+    'Pay by 08/01/2027.',
+    'Pay 30 euros by 24 December 2026.',
+    'Come on December 24.',
+    'Payez avant le 8 janvier.',
+    'Pague antes del 8 de enero.',
+    'Zahlen Sie bis 8. Januar.',
+    'Zapłać do 8 stycznia.',
+  ])('finds a date in %j', (text) => {
+    expect(dateInText(text)).toBe(true)
+  })
+
+  it.each([
+    'Pay by the date shown.',
+    'You may pay 30 euros.',
+    'Come ten minutes before 09:30.',
+    'Room 12, Ground Floor',
+  ])('finds none in %j', (text) => {
+    expect(dateInText(text)).toBe(false)
+  })
+})
+
+describe('buttons among the lines', () => {
+  it('are counted and checked like the screen buttons', () => {
+    const p = `root = Screens([s1])
+s1 = Screen(Picture("pay"), "Pay", [l1, b1, b2], [b3])
+l1 = Line("You must pay 84 euros.")
+b1 = BigButton("One", @Call("999", "Bank"))
+b2 = BigButton("Two", @Done())
+b3 = BigButton("Three", @Done())`
+    const codes = checkEasyRead(p, facts, 'en').map((v) => v.code)
+    expect(codes).toContain('too-many-buttons')
+    expect(codes).toContain('number-not-in-letter')
   })
 })

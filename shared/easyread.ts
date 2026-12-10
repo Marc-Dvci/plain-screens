@@ -60,6 +60,37 @@ export function allCapsWords(text: string): string[] {
   return found
 }
 
+/**
+ * Sentences in a line: a full stop, question or exclamation mark followed by a space and
+ * more words ends one. "84.00" and "09:30" never split, because no space follows the mark.
+ */
+export function sentenceCount(text: string): number {
+  const trimmed = text.trim()
+  if (!trimmed) return 0
+  return 1 + (trimmed.match(/[.!?؟。](?=\s+\S)/gu) ?? []).length
+}
+
+/**
+ * Words for "today", "tomorrow" and "yesterday" in each language the screens are written in.
+ * The model does not know the day the reader opens the screens; the app writes "in 12 days"
+ * from the letter's dates instead. German "Morgen" (morning) and Spanish "la mañana" are not
+ * "tomorrow" and pass.
+ */
+const RELATIVE_DAYS: Record<Language, RegExp> = {
+  en: /(?<!\p{L})(?:today|tomorrow|yesterday|tonight)(?!\p{L})/iu,
+  fr: /(?<!\p{L})(?:aujourd['’]hui|demain|hier|ce soir)(?!\p{L})/iu,
+  es: /(?<!\p{L})(?:hoy|(?<!la )mañana|ayer|esta noche)(?!\p{L})/iu,
+  de: /(?<!\p{L})(?:[Hh]eute|morgen|[Gg]estern|[Üü]bermorgen)(?!\p{L})/u,
+  ar: /(?<!\p{L})(?:اليوم|غدا|غدًا|غداً|أمس|الليلة)(?!\p{L})/u,
+  uk: /(?<!\p{L})(?:сьогодні|завтра|вчора|учора)(?!\p{L})/iu,
+  pl: /(?<!\p{L})(?:dziś|dzisiaj|jutro|wczoraj)(?!\p{L})/iu,
+  pt: /(?<!\p{L})(?:hoje|amanhã|ontem)(?!\p{L})/iu,
+}
+
+export function relativeDay(text: string, language: Language): string | null {
+  return text.match(RELATIVE_DAYS[language])?.[0] ?? null
+}
+
 function isElement(value: unknown): value is ElementNode {
   return (
     typeof value === 'object' &&
@@ -114,8 +145,44 @@ function push(ctx: Ctx, code: ViolationCode, statementId: string, message: strin
 }
 
 /** Prose rules (abbreviations, capitals) and number rules on one reader-facing string. */
-function checkText(ctx: Ctx, text: string, statementId: string, prose: boolean): void {
+/** A date written as digits inside a sentence ("2027-01-08", "08/01/2027"): the app cannot write it for the reader. */
+const DATE_IN_TEXT = /(?<!\d)(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4})(?!\d)/
+
+/** A written date ("24 December 2026", "December 24", "24 de diciembre") in the scripts the screens use. */
+const MONTHS = [
+  'january|february|march|april|may|june|july|august|september|october|november|december',
+  'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre',
+  'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre',
+  'januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember',
+  'janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro',
+  'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia',
+  'січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня',
+].join('|')
+const WRITTEN_DATE = new RegExp(
+  `(?<!\\d)\\d{1,2}\\.?\\s+(?:de\\s+)?(?:${MONTHS})(?!\\p{L})|(?<!\\p{L})(?:${MONTHS})\\s+\\d{1,2}(?!\\d)`,
+  'iu',
+)
+
+export function dateInText(text: string): boolean {
+  return DATE_IN_TEXT.test(text) || WRITTEN_DATE.test(text)
+}
+
+function checkText(
+  ctx: Ctx,
+  text: string,
+  statementId: string,
+  prose: boolean,
+  datesAllowed = false,
+): void {
   if (!text) return
+  if (prose && !datesAllowed && dateInText(text)) {
+    push(
+      ctx,
+      'date-format',
+      statementId,
+      `Do not write a date inside a sentence. Put it in a date Fact, and the app writes it for the reader: "${text}"`,
+    )
+  }
   if (prose) {
     if (hasAbbreviation(text)) {
       push(
@@ -128,6 +195,15 @@ function checkText(ctx: Ctx, text: string, statementId: string, prose: boolean):
     const caps = allCapsWords(text)
     if (caps.length > 0) {
       push(ctx, 'all-caps', statementId, `Do not write words in all capitals: ${caps.join(', ')}`)
+    }
+    const day = relativeDay(text, ctx.language)
+    if (day) {
+      push(
+        ctx,
+        'relative-day',
+        statementId,
+        `Do not write "${day}": the app writes the time left from the letter's dates. Use the date fact instead: "${text}"`,
+      )
     }
   }
   for (const number of unexplainedNumbers(text, ctx.allowed)) {
@@ -151,6 +227,18 @@ function checkDate(ctx: Ctx, value: string, statementId: string): void {
   }
 }
 
+/** One sentence per line, question or checklist item: two ideas go on two lines. */
+function checkOneSentence(ctx: Ctx, text: string, id: string): void {
+  if (sentenceCount(text) > 1) {
+    push(
+      ctx,
+      'one-sentence',
+      id,
+      `Write one sentence here, and put the next idea on its own line: "${text}"`,
+    )
+  }
+}
+
 function checkLine(ctx: Ctx, node: ElementNode): void {
   const id = idOf(node)
   const text = str(node.props.text)
@@ -162,6 +250,7 @@ function checkLine(ctx: Ctx, node: ElementNode): void {
       `This sentence has more than 15 words. Make it shorter: "${text}"`,
     )
   }
+  checkOneSentence(ctx, text, id)
   checkText(ctx, text, id, true)
 }
 
@@ -186,6 +275,7 @@ function checkChoice(ctx: Ctx, node: ElementNode): void {
   if (countWords(question, ctx.language) > 15) {
     push(ctx, 'line-too-long', id, `The question is longer than 15 words: "${question}"`)
   }
+  checkOneSentence(ctx, question, id)
   checkText(ctx, question, id, true)
   for (const option of options) checkText(ctx, option, id, true)
 }
@@ -198,6 +288,7 @@ function checkChecklist(ctx: Ctx, node: ElementNode): void {
     if (countWords(item, ctx.language) > 15) {
       push(ctx, 'line-too-long', id, `This checklist item is longer than 15 words: "${item}"`)
     }
+    checkOneSentence(ctx, item, id)
     checkText(ctx, item, id, true)
   }
 }
@@ -210,7 +301,8 @@ function checkButton(ctx: Ctx, node: ElementNode): void {
       // A URL is not reader-facing prose and may contain digits of its own.
       if (key === 'url') continue
       const dataParam = ['phone', 'amount', 'iban', 'reference', 'due', 'date'].includes(key)
-      checkText(ctx, value, id, !dataParam)
+      // The helper summary is shown to a helper with its dates written out (HelperOverlay).
+      checkText(ctx, value, id, !dataParam, key === 'summary')
       if ((step.name === 'Pay' && key === 'due') || (step.name === 'Remind' && key === 'date')) {
         checkDate(ctx, value, id)
       }
@@ -251,7 +343,11 @@ function checkScreen(ctx: Ctx, node: ElementNode): void {
     }
   }
 
-  const actions = asElements(node.props.actions)
+  // A button the model put among the lines is still a button on the screen.
+  const actions = [
+    ...lines.filter((line) => line.typeName === 'BigButton'),
+    ...asElements(node.props.actions),
+  ]
   if (actions.length > 2) {
     push(ctx, 'too-many-buttons', id, `A screen has at most 2 buttons; this has ${actions.length}.`)
   }

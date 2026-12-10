@@ -68,11 +68,11 @@ export function repairMessage(
     (b) => !after.some((a) => a.code === b.code && a.statementId === b.statementId),
   )
   if (fixed.length === 0) return null
-  const sentences = fixed.filter((v) => v.code === 'line-too-long').length
-  const titles = fixed.filter((v) => v.code === 'title-too-long').length
-  const numbers = fixed.filter(
-    (v) => v.code === 'number-not-in-letter' || v.code === 'date-format',
+  const sentences = fixed.filter(
+    (v) => v.code === 'line-too-long' || v.code === 'one-sentence',
   ).length
+  const titles = fixed.filter((v) => v.code === 'title-too-long').length
+  const numbers = fixed.filter((v) => v.code === 'number-not-in-letter').length
   if (sentences > 0) {
     return sentences === 1
       ? t(language, 'fixedSentencesOne')
