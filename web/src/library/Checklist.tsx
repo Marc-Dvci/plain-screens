@@ -10,13 +10,16 @@ export const Checklist = defineComponent({
   name: spec.name,
   description: spec.description,
   props: spec.props,
-  component: ({ props }: ComponentRenderProps<Props>) => {
-    const { checklist, toggleChecklist } = useLetter()
+  component: ({ props, statementId }: ComponentRenderProps<Props>) => {
+    const { checklist, toggleChecklist, activeLineId } = useLetter()
     const name = props.name ?? ''
     const items = props.items ?? []
     const state = checklist[name] ?? []
     return (
-      <fieldset className="ps-checklist">
+      <fieldset
+        className="ps-checklist"
+        data-active={statementId != null && statementId === activeLineId}
+      >
         <legend>{name}</legend>
         {items.map((item, index) => (
           <label key={index} className="ps-check-row">

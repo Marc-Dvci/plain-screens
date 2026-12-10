@@ -635,6 +635,16 @@ a {
   margin: -8px -12px;
 }
 
+/* The part being read aloud: a checklist, a choice, a fact band or a button. */
+.ps-checklist[data-active='true'],
+.ps-choice[data-active='true'],
+.ps-fact[data-active='true'],
+.ps-bigbtn[data-active='true'] {
+  outline: 4px solid var(--yellow);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
 /* Fact: a signage band — pictogram, small label, huge value. */
 .ps-fact {
   display: flex;

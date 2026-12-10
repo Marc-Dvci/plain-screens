@@ -2,7 +2,9 @@ import { createParser } from '@openuidev/lang-core'
 import { EXAMPLE_PROGRAMS } from '@shared/prompts'
 import { describe, expect, it } from 'vitest'
 import { library } from '../library'
-import { appendAnswerScreens, mergeRepair, repairMessage } from './pipeline'
+import { checkEasyRead } from '@shared/easyread'
+import { EXAMPLE_FACTS } from '@shared/prompts'
+import { appendAnswerScreens, dropStatements, mergeRepair, repairMessage } from './pipeline'
 
 const parser = createParser(library.toJSONSchema(), 'Screens')
 
@@ -19,6 +21,26 @@ describe('mergeRepair', () => {
     expect(merged).not.toContain('Pay 84 euros now.')
     expect(parser.parse(merged).meta.errors).toEqual([])
     expect(screenTitles(merged)).toHaveLength(3)
+  })
+})
+
+describe('dropStatements', () => {
+  it('removes a line that still shows an unknown number, and the screen stays', () => {
+    const broken = mergeRepair(
+      EXAMPLE_PROGRAMS.energy,
+      'l3 = Line("Pay 99 euros now.", Picture("pay"))',
+    )
+    expect(checkEasyRead(broken, EXAMPLE_FACTS.energy, 'en').map((v) => v.code)).toContain(
+      'number-not-in-letter',
+    )
+    const dropped = dropStatements(broken, ['l3'])
+    expect(dropped).not.toContain('99 euros')
+    expect(checkEasyRead(dropped, EXAMPLE_FACTS.energy, 'en')).toEqual([])
+    expect(screenTitles(dropped)).toHaveLength(3)
+  })
+
+  it('never removes the root', () => {
+    expect(dropStatements(EXAMPLE_PROGRAMS.energy, ['root'])).toBe(EXAMPLE_PROGRAMS.energy)
   })
 })
 

@@ -15,8 +15,8 @@ export const Fact = defineComponent({
   name: spec.name,
   description: spec.description,
   props: spec.props,
-  component: ({ props }: ComponentRenderProps<Props>) => {
-    const { language } = useLetter()
+  component: ({ props, statementId }: ComponentRenderProps<Props>) => {
+    const { language, activeLineId } = useLetter()
     const kind = props.kind ?? 'reference'
     const raw = props.value ?? ''
     const keyword = KIND_KEYWORD[kind] ?? 'document'
@@ -42,7 +42,7 @@ export const Fact = defineComponent({
     const long = !fit && value.length > 24
 
     return (
-      <div className="ps-fact">
+      <div className="ps-fact" data-active={statementId != null && statementId === activeLineId}>
         <span className="ps-fact-pic">
           <Pictogram keyword={keyword} label={props.label} />
         </span>

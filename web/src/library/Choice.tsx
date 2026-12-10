@@ -1,6 +1,7 @@
 import { defineComponent, useTriggerAction, type ComponentRenderProps } from '@openuidev/react-lang'
 import { Choice as spec } from '@shared/library-spec'
 import type { z } from 'zod'
+import { useLetter } from './context'
 
 type Props = z.infer<typeof spec.props>
 
@@ -9,11 +10,12 @@ export const Choice = defineComponent({
   name: spec.name,
   description: spec.description,
   props: spec.props,
-  component: ({ props }: ComponentRenderProps<Props>) => {
+  component: ({ props, statementId }: ComponentRenderProps<Props>) => {
     const triggerAction = useTriggerAction()
+    const { activeLineId } = useLetter()
     const options = props.options ?? []
     return (
-      <div className="ps-choice">
+      <div className="ps-choice" data-active={statementId != null && statementId === activeLineId}>
         <p className="ps-choice-question">{props.question ?? ''}</p>
         <div className="ps-choice-options">
           {options.map((option, index) => (

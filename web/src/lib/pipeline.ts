@@ -9,6 +9,16 @@ import { t } from '@shared/i18n'
 import type { Language, Violation } from '@shared/types'
 import { library } from '../library'
 
+/**
+ * Remove statements from the program, as OpenUI's edit mode does with `id = null`. Used for a statement that
+ * still shows a number the letter does not contain after the repairs: the reader never sees that number.
+ */
+export function dropStatements(program: string, ids: string[]): string {
+  const unique = [...new Set(ids)].filter((id) => id && id !== 'root')
+  if (unique.length === 0) return program
+  return mergeStatements(program, unique.map((id) => `${id} = null`).join('\n'), 'root')
+}
+
 /** Merge a repair patch (only the changed statements) into the program. */
 export function mergeRepair(program: string, patch: string): string {
   return mergeStatements(program, patch, 'root')

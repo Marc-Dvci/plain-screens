@@ -121,3 +121,23 @@ test('brookside: rules broken by the first answer are repaired, and the reader i
   await expect(page.locator('.ps-status[data-repair="true"]')).toBeVisible()
   await expect(page.locator('body')).not.toContainText('PCN')
 })
+
+test('read aloud speaks everything on the screen, checklist items included', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = []
+    ;(window as unknown as { spoken: string[] }).spoken = spoken
+    window.speechSynthesis.speak = (utterance: SpeechSynthesisUtterance) => {
+      spoken.push(utterance.text)
+    }
+  })
+  await mockArasaac(page)
+  await openExample(page, 'riverside')
+  await waitForScreens(page)
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.ps-checklist')).toBeVisible()
+  await page.getByRole('button', { name: 'Read aloud' }).click()
+  const spoken = await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)
+  const items = await page.locator('.ps-check-row span').allTextContents()
+  expect(items.length).toBeGreaterThan(0)
+  for (const item of items) expect(spoken.join(' ')).toContain(item)
+})

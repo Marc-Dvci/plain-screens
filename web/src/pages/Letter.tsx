@@ -21,7 +21,7 @@ import {
   loadRecording,
   suggestedQuestions,
 } from '../lib/demo'
-import { appendAnswerScreens, mergeRepair, repairMessage } from '../lib/pipeline'
+import { appendAnswerScreens, dropStatements, mergeRepair, repairMessage } from '../lib/pipeline'
 import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
 import { loadLetter, saveLetter } from '../lib/storage'
 import type { Transport } from '../lib/transport'
@@ -123,8 +123,18 @@ export function Letter(): React.ReactElement {
         setResponseBoth(current)
         violations = checkEasyRead(current, facts, language)
         const message = repairMessage(before, violations, language)
-        setStatus({ kind: 'repaired', message: message ?? t(language, 'fixedGeneral') })
+        // Say what was fixed, and nothing when the repair fixed nothing.
+        setStatus(message ? { kind: 'repaired', message } : null)
         rounds += 1
+      }
+      // A number the letter does not contain never reaches the reader: its statement goes.
+      const unknown = violations.filter((v) => v.code === 'number-not-in-letter')
+      if (unknown.length > 0) {
+        current = dropStatements(
+          current,
+          unknown.map((v) => v.statementId),
+        )
+        setResponseBoth(current)
       }
       setStreamingBoth(false)
       return current
@@ -279,8 +289,12 @@ export function Letter(): React.ReactElement {
       if (overlay) return
       const target = event.target as HTMLElement | null
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
-      if (event.key === 'ArrowRight') setIndexBoth(Math.min(indexRef.current + 1, count - 1))
-      if (event.key === 'ArrowLeft') setIndexBoth(Math.max(indexRef.current - 1, 0))
+      // Right to left (Arabic): the next screen is to the left.
+      const rtl = letterRef.current?.language === 'ar'
+      const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
+      const backward = rtl ? 'ArrowRight' : 'ArrowLeft'
+      if (event.key === forward) setIndexBoth(Math.min(indexRef.current + 1, count - 1))
+      if (event.key === backward) setIndexBoth(Math.max(indexRef.current - 1, 0))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -362,16 +376,27 @@ export function Letter(): React.ReactElement {
       componentId?: string
       props: Record<string, unknown>
     }[]
-    for (const node of nodes) {
+    const words = (value: unknown): string => (typeof value === 'string' ? value : '')
+    const list = (value: unknown): string[] =>
+      Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : []
+    const actions = (
+      Array.isArray(currentScreen.props.actions) ? currentScreen.props.actions : []
+    ) as typeof nodes
+    // Everything on the screen is read, in order: lines, facts, checklists, choices, then the buttons.
+    for (const node of [...nodes, ...actions]) {
+      if (!node || typeof node !== 'object') continue
       const lineId = node.statementId ?? node.componentId ?? ''
-      if (node.typeName === 'Line' && typeof node.props.text === 'string') {
-        lines.push({ id: lineId, text: node.props.text })
-      } else if (node.typeName === 'Fact') {
-        const label = typeof node.props.label === 'string' ? node.props.label : ''
-        const raw = typeof node.props.value === 'string' ? node.props.value : ''
-        const value = node.props.kind === 'date' ? formatDate(raw, record.language) : raw
-        lines.push({ id: lineId, text: `${label}. ${value}` })
-      }
+      const p = node.props
+      let text = ''
+      if (node.typeName === 'Line') text = words(p.text)
+      else if (node.typeName === 'Fact') {
+        const value =
+          p.kind === 'date' ? formatDate(words(p.value), record.language) : words(p.value)
+        text = `${words(p.label)}. ${value}`
+      } else if (node.typeName === 'Checklist') text = [words(p.name), ...list(p.items)].join('. ')
+      else if (node.typeName === 'Choice') text = [words(p.question), ...list(p.options)].join('. ')
+      else if (node.typeName === 'BigButton') text = words(p.label)
+      if (text.trim()) lines.push({ id: lineId, text })
     }
     if (lines.length === 0) return
     setSpeaking(true)
@@ -456,7 +481,9 @@ export function Letter(): React.ReactElement {
     const delta = end - touchX.current
     touchX.current = null
     if (Math.abs(delta) < 60) return
-    if (delta < 0) setIndexBoth(Math.min(indexRef.current + 1, count - 1))
+    // A swipe towards the start of the line turns the page: left in English, right in Arabic.
+    const towardsStart = letterRef.current?.language === 'ar' ? delta > 0 : delta < 0
+    if (towardsStart) setIndexBoth(Math.min(indexRef.current + 1, count - 1))
     else setIndexBoth(Math.max(indexRef.current - 1, 0))
   }
 
@@ -557,7 +584,7 @@ export function Letter(): React.ReactElement {
           ) : null}
         </div>
 
-        <nav className="ps-pager" aria-label={t(language, 'askAbout')}>
+        <nav className="ps-pager" aria-label={t(language, 'screensNav')}>
           <button
             type="button"
             className="ps-pager-btn"

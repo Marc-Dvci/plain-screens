@@ -30,10 +30,26 @@ for (const name of EXAMPLES) {
     await openExample(page, name)
     await waitForScreens(page)
     await axeClean(page)
-    await gotoLastScreen(page)
-    await axeClean(page)
+    const next = page.getByRole('button', { name: 'Next' })
+    while (!(await next.isDisabled())) {
+      await next.click()
+      await axeClean(page)
+    }
   })
 }
+
+test('northfield: the helper screen is accessible', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await gotoLastScreen(page)
+  await page
+    .getByRole('button', { name: /Ask a helper/i })
+    .first()
+    .click()
+  await page.getByRole('dialog').waitFor()
+  await axeClean(page)
+})
 
 test('northfield: pay helper is accessible', async ({ page }) => {
   await mockArasaac(page)
