@@ -2,7 +2,7 @@ import { parseISODate } from '../../../shared/dates'
 import { filterFactsByText } from '../../../shared/facts'
 import { EXTRACT_SYSTEM } from '../../../shared/prompts'
 import type { ExtractResult, Fact } from '../../../shared/types'
-import { hasModelKey, type Env } from '../../lib/env'
+import { hasModelKey, reserveCall, type Env } from '../../lib/env'
 import {
   clientIp,
   errorResponse,
@@ -54,10 +54,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!withinRateLimit(clientIp(request))) {
     return errorResponse(429, 'Too many requests. Wait a few minutes and try again.')
   }
-  if (!hasModelKey(env)) return errorResponse(503, 'No model key configured.')
+  if (!hasModelKey(env, request)) return errorResponse(503, 'No model key configured.')
 
   const contentType = request.headers.get('Content-Type') ?? ''
   let userContent: string | ContentPart[]
+  let original: string | undefined
   let hintLanguage = 'en'
   let isPhoto = false
 
@@ -81,6 +82,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const parsed = await validateBody(request, extractJsonBodySchema)
     if ('error' in parsed) return parsed.error
     hintLanguage = parsed.data.language
+    original = parsed.data.text
     userContent = `Read this letter and return the JSON object:\n\n${parsed.data.text}`
   }
 
@@ -92,6 +94,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   let extracted: ReturnType<typeof extractSchema.parse> | null = null
   for (let attempt = 0; attempt < 2; attempt += 1) {
     // Reading a photo is worth the model's reasoning; pasted text is read as it is.
+    if (!(await reserveCall(env)))
+      return errorResponse(429, 'Model budget unavailable. Try a recorded example.')
     const content = await chatComplete(env, messages, { vision: true, thinking: isPhoto })
     const validated = extractSchema.safeParse(parseJson(content))
     if (validated.success) {
@@ -113,22 +117,21 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     value: fact.value,
     label: fact.label,
   }))
+  const source = original ?? extracted.text
   const result: ExtractResult = {
-    text: extracted.text,
+    text: source,
     language: extracted.language ? toLanguage(extracted.language) : toLanguage(hintLanguage),
     sender: extracted.sender,
     kind: toKind(extracted.kind),
-    facts: filterFactsByText(facts, extracted.text),
+    facts: filterFactsByText(facts, source),
     // A deadline is a date too: kept only when the letter prints it.
     deadlines: extracted.deadlines
       .filter((deadline) => parseISODate(deadline.date))
       .map((deadline) => ({ date: deadline.date.trim(), label: deadline.label }))
       .filter(
         (deadline) =>
-          filterFactsByText(
-            [{ kind: 'date', value: deadline.date, label: deadline.label }],
-            extracted.text,
-          ).length === 1,
+          filterFactsByText([{ kind: 'date', value: deadline.date, label: deadline.label }], source)
+            .length === 1,
       ),
   }
   return Response.json(result)

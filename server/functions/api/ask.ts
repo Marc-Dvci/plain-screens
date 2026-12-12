@@ -1,6 +1,6 @@
 import { askSystemPrompt, askUserMessage } from '../../../shared/prompts'
 import type { Fact } from '../../../shared/types'
-import { hasModelKey, type Env } from '../../lib/env'
+import { hasModelKey, reserveCall, type Env } from '../../lib/env'
 import {
   askBodySchema,
   clientIp,
@@ -18,7 +18,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!withinRateLimit(clientIp(request))) {
     return errorResponse(429, 'Too many requests. Wait a few minutes and try again.')
   }
-  if (!hasModelKey(env)) return errorResponse(503, 'No model key configured.')
+  if (!hasModelKey(env, request)) return errorResponse(503, 'No model key configured.')
   const parsed = await validateBody(request, askBodySchema)
   if ('error' in parsed) return parsed.error
   const { question, program, language, text } = parsed.data
@@ -31,5 +31,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     { role: 'system' as const, content: askSystemPrompt(language, facts) },
     { role: 'user' as const, content: askUserMessage(question, program, language, text) },
   ]
+  if (!(await reserveCall(env)))
+    return errorResponse(429, 'Model budget unavailable. Try a recorded example.')
   return sseFromDeltas(chatStream(env, messages))
 }

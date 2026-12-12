@@ -42,12 +42,12 @@ describe('filterFactsByText', () => {
     const facts: Fact[] = [{ kind: 'amount', value: '99 euros', label: 'pay' }]
     expect(filterFactsByText(facts, text)).toHaveLength(0)
   })
-  it('keeps facts without digits (a place, a person)', () => {
+  it('drops unsupported places and people', () => {
     const facts: Fact[] = [
       { kind: 'place', value: 'Riverside Health Centre', label: 'where' },
       { kind: 'person', value: 'Anna Smith', label: 'who' },
     ]
-    expect(filterFactsByText(facts, text)).toHaveLength(2)
+    expect(filterFactsByText(facts, text)).toHaveLength(0)
   })
   it('keeps a date whose month is printed as a word', () => {
     const facts: Fact[] = [{ kind: 'date', value: '2026-01-14', label: 'by' }]
@@ -75,10 +75,10 @@ describe('filterFactsByText', () => {
       filterFactsByText(facts, 'The appointment will last about thirty minutes.'),
     ).toHaveLength(1)
   })
-  it('keeps a date the letter prints without its year', () => {
+  it('does not infer an omitted year from a different date', () => {
     const facts: Fact[] = [{ kind: 'date', value: '2027-01-06', label: 'appointment' }]
     const letter = 'Date: 7 December 2026. Come on Wednesday 6 January at 09:30.'
-    expect(filterFactsByText(facts, letter)).toHaveLength(1)
+    expect(filterFactsByText(facts, letter)).toHaveLength(0)
   })
   it('drops part of a printed number offered as a number of its own', () => {
     const facts: Fact[] = [{ kind: 'reference', value: '917', label: 'part of the phone' }]
@@ -162,8 +162,8 @@ describe('linkInLetter', () => {
   const letter =
     'Pay online at pay.northfield-energy.example or visit www.northfield-energy.example.'
 
-  it('accepts a link whose host the letter prints, with or without www', () => {
-    expect(linkInLetter('https://pay.northfield-energy.example/bill', letter)).toBe(true)
+  it('requires the literal path as well as the site', () => {
+    expect(linkInLetter('https://pay.northfield-energy.example/bill', letter)).toBe(false)
     expect(linkInLetter('https://www.northfield-energy.example', letter)).toBe(true)
   })
 

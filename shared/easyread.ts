@@ -1,5 +1,6 @@
+import { actionSteps } from './actions'
 import { createParser, type ElementNode, type ParseResult, type Parser } from '@openuidev/lang-core'
-import { allowedNumbers, unexplainedNumbers } from './facts'
+import { allowedNumbers, unexplainedNumbers, money } from './facts'
 import { getHeadlessLibrary } from './library-spec'
 import { parseISODate } from './dates'
 import { ALL_MONTH_NAMES } from './months'
@@ -113,31 +114,10 @@ function idOf(node: ElementNode): string {
   return node.statementId ?? node.componentId ?? 'root'
 }
 
-/** Flatten an action AST (a single @step or Action([...])) into named string params. */
-function actionSteps(ast: unknown): { name: string; params: Record<string, string> }[] {
-  if (typeof ast !== 'object' || ast === null) return []
-  const node = ast as {
-    k?: string
-    name?: string
-    args?: unknown[]
-    mappedProps?: Record<string, unknown>
-  }
-  if (node.k !== 'Comp') return []
-  if (node.name === 'Action') {
-    const list = node.args?.[0] as { k?: string; els?: unknown[] } | undefined
-    return list?.k === 'Arr' ? (list.els ?? []).flatMap(actionSteps) : []
-  }
-  const params: Record<string, string> = {}
-  for (const [key, value] of Object.entries(node.mappedProps ?? {})) {
-    const v = value as { k?: string; v?: unknown }
-    if (v.k === 'Str' && typeof v.v === 'string') params[key] = v.v
-  }
-  return [{ name: node.name ?? '', params }]
-}
-
 interface Ctx {
   language: Language
   allowed: Set<string>
+  facts: Fact[]
   violations: Violation[]
 }
 
@@ -351,7 +331,58 @@ function checkScreen(ctx: Ctx, node: ElementNode): void {
   if (actions.length > 2) {
     push(ctx, 'too-many-buttons', id, `A screen has at most 2 buttons; this has ${actions.length}.`)
   }
-  for (const action of actions) checkButton(ctx, action)
+  for (const action of actions) {
+    checkButton(ctx, action)
+    for (const step of actionSteps(action.props.action)) {
+      const shown = (kind: string) =>
+        lines
+          .filter((l) => l.typeName === 'Fact' && l.props.kind === kind)
+          .map((l) => str(l.props.value))
+      const mismatch = (key: string) =>
+        push(
+          ctx,
+          'number-not-in-letter',
+          idOf(action),
+          `The ${key} does not match the value on this screen. Copy the exact value and its role or omit this action.`,
+        )
+      if (step.name === 'Pay') {
+        const amounts = shown('amount')
+        const dates = shown('date')
+        const p = step.params
+        if (amounts.some((a) => !money(a) || money(a) !== money(p.amount ?? ''))) mismatch('amount')
+        if (dates.some((d) => d !== p.due)) mismatch('deadline')
+        for (const key of ['iban', 'reference'] as const) {
+          if (p[key] && !ctx.facts.some((f) => f.kind === 'reference' && f.value === p[key]))
+            mismatch(key)
+        }
+        const references = ctx.facts.filter(
+          (f) => f.kind === 'reference' && /(?:bill|payment) reference|pcn number/i.test(f.label),
+        )
+        if (p.reference && references.length && !references.some((f) => f.value === p.reference))
+          mismatch('payment reference')
+        const deadlines = ctx.facts.filter(
+          (f) => f.kind === 'date' && /pay by|due date|discount deadline/i.test(f.label),
+        )
+        if (p.due && deadlines.length && !deadlines.some((f) => f.value === p.due))
+          mismatch('payment deadline')
+        if (
+          new Set(ctx.facts.filter((f) => f.kind === 'amount').map((f) => money(f.value))).size > 1
+        ) {
+          const offers = ctx.facts.filter((f) => f.kind === 'amount' && /discount/i.test(f.label))
+          if (
+            offers.length !== 1 ||
+            money(offers[0]!.value) !== money(p.amount ?? '') ||
+            !ctx.facts.some(
+              (f) => f.kind === 'date' && /discount/i.test(f.label) && f.value === p.due,
+            )
+          )
+            mismatch('offer')
+        }
+      }
+      if (step.name === 'Remind' && shown('date').some((d) => d !== step.params.date))
+        mismatch('date')
+    }
+  }
 }
 
 /**
@@ -360,7 +391,7 @@ function checkScreen(ctx: Ctx, node: ElementNode): void {
  */
 export function checkEasyRead(program: string, facts: Fact[], language: Language): Violation[] {
   const result: ParseResult = getParser().parse(program)
-  const ctx: Ctx = { language, allowed: allowedNumbers(facts), violations: [] }
+  const ctx: Ctx = { facts, language, allowed: allowedNumbers(facts), violations: [] }
 
   // A Screen the parser dropped for a missing picture is reported here, so repair can restore it.
   for (const error of result.meta.errors) {

@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS model_usage (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  used INTEGER NOT NULL CHECK (used >= 0)
+);

@@ -1,3 +1,4 @@
+import { screenActions } from './actions'
 import { t } from './i18n'
 import type { Deadline, Fact, Language } from './types'
 
@@ -55,7 +56,10 @@ function utcMidnight(date: Date): number {
 export function daysUntil(value: string, today: Date = new Date()): number | null {
   const date = parseISODate(value)
   if (!date) return null
-  return Math.round((utcMidnight(date) - utcMidnight(today)) / 86_400_000)
+  return Math.round(
+    (utcMidnight(date) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) /
+      86_400_000,
+  )
 }
 
 /** "in 12 days", "2 days late", "today": computed by code, in the language of the screens. */
@@ -149,14 +153,13 @@ export function nextStep(
   | { kind: 'pay'; amount: string; date: string }
   | { kind: 'remind'; title: string; date: string }
   | null {
-  const pay =
-    /@Pay\(\s*"([^"]+)"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"(\d{4}-\d{2}-\d{2})"/.exec(
-      program,
-    )
-  if (pay && parseISODate(pay[2]!)) return { kind: 'pay', amount: pay[1]!, date: pay[2]! }
-  const remind = /@Remind\(\s*"(\d{4}-\d{2}-\d{2})"\s*,\s*"([^"]+)"/.exec(program)
-  if (remind && parseISODate(remind[1]!))
-    return { kind: 'remind', title: remind[2]!, date: remind[1]! }
+  const actions = screenActions(program)
+  const pay = actions.find((a) => a.name === 'Pay')?.params
+  if (pay?.amount && pay.due && parseISODate(pay.due))
+    return { kind: 'pay', amount: pay.amount, date: pay.due }
+  const remind = actions.find((a) => a.name === 'Remind')?.params
+  if (remind?.date && remind.title && parseISODate(remind.date))
+    return { kind: 'remind', date: remind.date, title: remind.title }
   return null
 }
 

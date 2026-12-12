@@ -107,14 +107,16 @@ describe('primaryDate and primaryAmount', () => {
 
 describe('nextStep', () => {
   it("takes the amount and its date from the same Pay action, not the letter's first amount", () => {
-    const program = `b1 = BigButton("Pay 30 euros", @Pay("30 euros", "88421376", "", "https://pay.example", "2026-12-24"), Picture("pay"))
+    const program = `root = Screens([s])\ns = Screen(Picture("pay"), "Amount", [], [b1])\nb1 = BigButton("Pay 30 euros", @Pay("30 euros", "88421376", "", "https://pay.example", "2026-12-24"), Picture("pay"))
 f5 = Fact("amount", "60 euros", "Full charge")`
     expect(nextStep(program)).toEqual({ kind: 'pay', amount: '30 euros', date: '2026-12-24' })
   })
 
   it('falls back to a reminder when there is nothing to pay', () => {
     expect(
-      nextStep('b1 = BigButton("Add", @Remind("2027-01-06", "Hospital appointment"))'),
+      nextStep(
+        'root = Screens([s])\ns = Screen(Picture("date"), "Date", [], [b1])\nb1 = BigButton("Add", @Remind("2027-01-06", "Hospital appointment"))',
+      ),
     ).toEqual({
       kind: 'remind',
       title: 'Hospital appointment',

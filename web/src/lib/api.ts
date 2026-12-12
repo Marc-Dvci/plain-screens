@@ -20,7 +20,7 @@ async function readSSE(response: Response, onDelta: DeltaHandler): Promise<void>
   let buffer = ''
   for (;;) {
     const { done, value } = await reader.read()
-    if (done) break
+    if (done) throw new Error('Incomplete response')
     buffer += decoder.decode(value, { stream: true })
     let split: number
     while ((split = buffer.indexOf('\n\n')) >= 0) {
@@ -53,6 +53,7 @@ async function safeError(response: Response): Promise<string> {
 async function postJSON(url: string, body: unknown): Promise<Response> {
   return fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(90000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
@@ -65,7 +66,11 @@ export const liveTransport: Transport = {
       const form = new FormData()
       form.append('image', input.image, 'letter.jpg')
       form.append('language', input.language)
-      response = await fetch('/api/extract', { method: 'POST', body: form })
+      response = await fetch('/api/extract', {
+        method: 'POST',
+        signal: AbortSignal.timeout(90000),
+        body: form,
+      })
     } else {
       response = await postJSON('/api/extract', {
         text: input.text ?? '',

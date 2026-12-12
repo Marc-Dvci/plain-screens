@@ -19,7 +19,7 @@ function call(handler: unknown, request: Request, env: Env): Promise<Response> {
 }
 
 function post(path: string, body: unknown, ip = freshIp()): Request {
-  return new Request(`http://local${path}`, {
+  return new Request(`http://localhost${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -69,7 +69,7 @@ afterEach(() => {
 
 describe('/api/config', () => {
   it('reports demo mode without a key, and live mode with one', async () => {
-    const request = new Request('http://local/api/config')
+    const request = new Request('http://localhost/api/config')
     expect(await (await call(config, request, {})).json()).toEqual({ demo: true })
     expect(await (await call(config, request, LIVE)).json()).toEqual({ demo: false })
   })
@@ -123,7 +123,7 @@ describe('request guards', () => {
       new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'big.jpg', { type: 'image/jpeg' }),
     )
     form.append('language', 'en')
-    const request = new Request('http://local/api/extract', {
+    const request = new Request('http://localhost/api/extract', {
       method: 'POST',
       headers: { 'CF-Connecting-IP': freshIp() },
       body: form,
@@ -207,7 +207,7 @@ describe('/api/extract', () => {
             {
               message: {
                 content: JSON.stringify({
-                  text: letter,
+                  text: letter + ' Also pay 17 euros by 8 February 2027.',
                   language: 'en',
                   sender: 'Northfield Energy',
                   kind: 'bill',
@@ -239,5 +239,28 @@ describe('/api/extract', () => {
     }
     expect(result.facts.map((f) => f.value)).toEqual(['84 euros', '2027-01-08'])
     expect(result.deadlines.map((d) => d.date)).toEqual(['2027-01-08'])
+  })
+})
+
+describe('shared model budget', () => {
+  it('uses demo mode on a public host without a counter', async () => {
+    const request = new Request('https://plain.example/api/config')
+    expect(await (await call(config, request, LIVE)).json()).toEqual({ demo: true })
+  })
+
+  it('stops requests when a reservation fails', async () => {
+    const first = vi.fn().mockResolvedValue(null)
+    const bind = vi.fn(() => ({ first }))
+    const env = {
+      ...LIVE,
+      MODEL_BUDGET: { prepare: () => ({ bind }) } as unknown as D1Database,
+      MODEL_CALL_LIMIT: '2',
+    }
+    const request = new Request('https://plain.example/api/ask', post('/api/ask', ASK))
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    expect((await call(ask, request, env)).status).toBe(429)
+    expect(bind).toHaveBeenCalledWith(2)
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

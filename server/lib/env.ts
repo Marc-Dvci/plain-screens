@@ -4,6 +4,8 @@ export interface Env {
   MODEL_NAME?: string
   MODEL_VISION_NAME?: string
   MODEL_API_KEY?: string
+  MODEL_BUDGET?: D1Database
+  MODEL_CALL_LIMIT?: string
 }
 
 export const DEFAULT_BASE_URL = 'https://api.thesys.dev/v1'
@@ -26,6 +28,29 @@ export function modelConfig(env: Env): ModelConfig {
   }
 }
 
-export function hasModelKey(env: Env): boolean {
-  return Boolean(env.MODEL_API_KEY && env.MODEL_API_KEY.length > 0)
+export function hasModelKey(env: Env, request: Request): boolean {
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(request.url).hostname)
+  const limit = Number(env.MODEL_CALL_LIMIT)
+  return Boolean(
+    env.MODEL_API_KEY &&
+    ((local && !env.MODEL_BUDGET && !env.MODEL_CALL_LIMIT) ||
+      (env.MODEL_BUDGET && Number.isSafeInteger(limit) && limit > 0)),
+  )
+}
+
+/** One atomic reservation for every provider call, including retries. No document data. */
+export async function reserveCall(env: Env): Promise<boolean> {
+  if (!env.MODEL_BUDGET) return !env.MODEL_CALL_LIMIT
+  const limit = Number(env.MODEL_CALL_LIMIT)
+  if (!Number.isSafeInteger(limit) || limit < 1) return false
+  try {
+    const row = await env.MODEL_BUDGET.prepare(
+      'INSERT INTO model_usage(id,used) VALUES(1,1) ON CONFLICT(id) DO UPDATE SET used=used+1 WHERE used < ? RETURNING used',
+    )
+      .bind(limit)
+      .first()
+    return row !== null
+  } catch {
+    return false
+  }
 }

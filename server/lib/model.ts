@@ -38,6 +38,7 @@ export async function chatComplete(
   const { url, key } = endpoint(env)
   const response = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(75000),
     headers: {
       'Content-Type': 'application/json',
       ...(key ? { Authorization: `Bearer ${key}` } : {}),
@@ -45,6 +46,7 @@ export async function chatComplete(
     body: JSON.stringify({
       model: options.vision ? config.visionModel : config.model,
       messages,
+      max_tokens: 4096,
       stream: false,
       temperature: options.temperature ?? 0.2,
       // Qwen-style thinking models reason at length before answering; the screens
@@ -70,6 +72,7 @@ export async function* chatStream(
   const { url, key } = endpoint(env)
   const response = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(75000),
     headers: {
       'Content-Type': 'application/json',
       ...(key ? { Authorization: `Bearer ${key}` } : {}),
@@ -77,6 +80,7 @@ export async function* chatStream(
     body: JSON.stringify({
       model: config.model,
       messages,
+      max_tokens: 4096,
       stream: true,
       temperature: options.temperature ?? 0.2,
       ...thinkingField(config.baseUrl, false),
@@ -90,7 +94,7 @@ export async function* chatStream(
   let buffer = ''
   for (;;) {
     const { done, value } = await reader.read()
-    if (done) break
+    if (done) throw new Error('The model stream ended early.')
     buffer += decoder.decode(value, { stream: true })
     let split: number
     while ((split = buffer.indexOf('\n')) >= 0) {

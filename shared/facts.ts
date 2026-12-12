@@ -1,4 +1,5 @@
-import { namesMonth } from './months'
+import { MONTH_NAMES } from './months'
+import { parseISODate } from './dates'
 import type { Fact } from './types'
 
 /**
@@ -106,78 +107,132 @@ export function wordNumbers(text: string): string[] {
   return found
 }
 
-/**
- * The numbers a letter prints: `whole` holds each printed number read whole (and the numbers it writes in words);
- * `parts` also holds each group of a number ("14", "01", "2026" in "14/01/2026"), for checking a date's day and year.
- */
-function letterNumbers(text: string): { whole: Set<string>; parts: Set<string> } {
-  const whole = new Set<string>(wordNumbers(text))
-  const parts = new Set<string>(whole)
-  for (const token of text.match(NUMBER) ?? []) {
-    const groups = token.match(/\d+/g) ?? []
-    whole.add(groups.join(''))
-    parts.add(groups.join(''))
-    for (const group of groups) parts.add(group)
-    // An amount printed with cents ("84.00") is also the whole-unit amount ("84").
-    const cents = /^(\d+)[.,]\d{2}$/.exec(token)
-    if (cents) whole.add(cents[1]!)
+export interface SourceSpan {
+  start: number
+  end: number
+}
+
+const currency: Record<string, string> = {
+  euro: 'EUR',
+  euros: 'EUR',
+  eur: 'EUR',
+  '€': 'EUR',
+  '£': 'GBP',
+  gbp: 'GBP',
+  pound: 'GBP',
+  pounds: 'GBP',
+  $: 'USD',
+  usd: 'USD',
+  dollar: 'USD',
+  dollars: 'USD',
+  zł: 'PLN',
+  pln: 'PLN',
+  '₴': 'UAH',
+  uah: 'UAH',
+}
+const unit = '(?:euros?|eur|€|£|gbp|pounds?|\\$|usd|dollars?|zł|pln|₴|uah)'
+const digits = '(?:\\d{1,3}(?:[., \\u00a0]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?'
+const moneyPattern = `(?<![\\p{L}\\d.,+\\-])(?:${unit}[ \\t]*${digits}|${digits}[ \\t]*${unit})(?![\\p{L}\\d]|[.,]\\d)`
+
+/** Include amounts the model may have overlooked when it extracted the letter. */
+export function printedAmounts(text: string): Set<string | null> {
+  return new Set(Array.from(text.matchAll(new RegExp(moneyPattern, 'giu')), (m) => money(m[0])))
+}
+
+/** Compare a full amount and currency, keeping cents out of integer reference numbers. */
+export function money(value: string): string | null {
+  const match = new RegExp('^' + moneyPattern + '$', 'iu').exec(value.trim())
+  if (!match) return null
+  const name = match[0].replace(/[0-9.,\s]/g, '').toLowerCase()
+  const number = match[0].replace(/[^\d.,\s]/g, '').trim()
+  const cents = /[.,](\d{1,2})$/.exec(number)
+  const major = number.slice(0, cents?.index ?? number.length)
+  if (
+    /[.,\s]/.test(major) &&
+    (!/^\d{1,3}([.,\s])\d{3}(?:\1\d{3})*$/.test(major) || (cents && major.includes(cents[0][0]!)))
+  )
+    return null
+  const minor = Number(major.replace(/\D/g, '')) * 100 + Number((cents?.[1] ?? '').padEnd(2, '0'))
+  return currency[name] && Number.isSafeInteger(minor) ? currency[name] + ':' + minor : null
+}
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function datePattern(value: string): RegExp | null {
+  if (!parseISODate(value)) return null
+  const [year, month, day] = value.split('-')
+  const m = Number(month),
+    d = Number(day)
+  const names = MONTH_NAMES[m - 1]?.join('|')
+  const date = `(?:${value}|0?${d}[/.-]0?${m}[/.-]${year}|0?${d}\\.?\\s+(?:de\\s+)?(?:${names})\\.?\\s+(?:de\\s+)?${year}|(?:${names})\\s+0?${d},?\\s+${year})`
+  return new RegExp(`(?<!\\d)${date}(?!\\d)`, 'giu')
+}
+
+export function evidence(fact: Pick<Fact, 'kind' | 'value'>, text: string): SourceSpan[] {
+  const value = fact.value.trim()
+  if (!value) return []
+  let pattern: RegExp | null
+  if (fact.kind === 'date') pattern = datePattern(value)
+  else if (fact.kind === 'amount') {
+    if (!money(value)) return []
+    pattern = new RegExp(moneyPattern, 'giu')
+  } else if (fact.kind === 'phone') {
+    if (!/^\+?[\d ()-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, ''))) return []
+    pattern = /((?<![\d+])\+?\d(?:[ ()-]*\d){5,14})(?!\d|[ ()-]+\d)/g
+  } else {
+    if (fact.kind === 'time' && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return []
+    const exact = escaped(value).replace(/\s+/g, '[ \\t]+')
+    pattern = new RegExp(`(?<![\\p{L}\\d])${exact}(?![\\p{L}\\d])`, 'giu')
   }
-  return { whole, parts }
+  if (!pattern) return []
+  const spans: SourceSpan[] = []
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index!,
+      end = start + match[0].length
+    if (
+      fact.kind === 'reference' &&
+      (/[\p{L}\d][./_-]$/u.test(text.slice(0, start)) || /^[./_-][\p{L}\d]/u.test(text.slice(end)))
+    )
+      continue
+    if (fact.kind === 'amount' && money(match[0]) !== money(value)) continue
+    if (fact.kind === 'phone' && match[0].replace(/[ ()-]/g, '') !== value.replace(/[ ()-]/g, ''))
+      continue
+    if (
+      fact.kind === 'reference' &&
+      /^\d/.test(value) &&
+      (/\d[ .:/-]$/.test(text.slice(0, start)) || /^[ .:/-]\d/.test(text.slice(end)))
+    )
+      continue
+    spans.push({ start, end })
+  }
+  return spans
 }
 
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
-
-/**
- * Keep only facts whose numbers the letter really prints. Facts without digits (a place name, a person) carry
- * no number to verify and stay. A date is extracted as YYYY-MM-DD but printed many ways ("14/01/2026",
- * "14 January 2026", "Wednesday 6 January"): its year and day must be printed, and its month too, as a word in
- * any language the app reads or inside a numeric date.
- */
 export function filterFactsByText(facts: Fact[], text: string): Fact[] {
-  const { whole, parts } = letterNumbers(text)
-  // Years the letter prints; a date printed without one ("Wednesday 6 January") takes a year close to them.
-  const years = [...parts].filter((n) => /^(19|20)\d\d$/.test(n)).map(Number)
-  return facts.filter((fact) => {
-    const iso = ISO_DATE.exec(fact.value.trim())
-    if (iso) {
-      const [, year, month, day] = iso as unknown as [string, string, string, string]
-      const d = String(Number(day))
-      const m = String(Number(month))
-      const dayOk = parts.has(day) || parts.has(d)
-      const numeric = [
-        `${day}${month}${year}`,
-        `${d}${m}${year}`,
-        `${d}${month}${year}`,
-        `${year}${month}${day}`,
-      ]
-      const monthOk = namesMonth(text, Number(month) - 1) || numeric.some((n) => whole.has(n))
-      const yearOk =
-        parts.has(year) || years.length === 0 || years.some((y) => Math.abs(y - Number(year)) <= 1)
-      return yearOk && dayOk && monthOk
-    }
-    return numberTokens(fact.value).every((token) => whole.has(token))
-  })
+  return facts.filter((fact) => evidence(fact, text).length > 0)
 }
 
-/**
- * Whether a web link is one the letter prints: its host (without "www.") appears in the letter's words. A link the
- * model wrote but the letter does not give is never offered to the reader, so "Open my bank" cannot lead elsewhere.
- */
+/** A complete printed destination, including path and query. */
 export function linkInLetter(url: string, text: string): boolean {
-  let host: string
   try {
-    const parsed = new URL(url.trim())
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false
-    host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+    const parsed = new URL(url)
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.username ||
+      parsed.password ||
+      parsed.port ||
+      /[\s\\]/.test(url)
+    )
+      return false
+    const site =
+      parsed.host + (parsed.pathname === '/' ? '' : parsed.pathname) + parsed.search + parsed.hash
+    const literal = escaped(site)
+    return new RegExp(`(?:^|[\\s(])(?:https://)?${literal}/?(?=$|\\s|[),.;](?:$|\\s))`).test(text)
   } catch {
     return false
   }
-  if (!host.includes('.')) return false
-  // The whole site name, not a piece of a longer one: "parking.example" is not in "brookside-parking.example".
-  const escaped = host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?:^|[^a-z0-9.-])(?:www\\.)?${escaped}(?![a-z0-9-]|\\.[a-z0-9])`).test(
-    text.toLowerCase(),
-  )
 }
 
 /**
@@ -188,22 +243,30 @@ export function linkInLetter(url: string, text: string): boolean {
 export function allowedNumbers(facts: Fact[]): Set<string> {
   const allowed = new Set<string>()
   for (const fact of facts) {
+    if (fact.kind === 'amount') {
+      const key = money(fact.value)
+      if (key) {
+        allowed.add(key)
+        const minor = Number(key.split(':')[1])
+        if (minor % 100 === 0) allowed.add(String(minor / 100))
+      }
+      continue
+    }
     for (const token of numberTokens(fact.value)) allowed.add(token)
     for (const token of wordNumbers(fact.value)) allowed.add(token)
     const time = /^(\d{1,2}):(\d{2})/.exec(fact.value.trim())
     if (time) allowed.add(`${Number(time[1])}${time[2]}`)
-    if (fact.kind === 'amount') {
-      const amount = /(\d+)(?:[.,](\d{1,2}))?/.exec(fact.value)
-      if (amount) {
-        allowed.add(amount[1]!)
-        if (amount[2]) allowed.add(amount[1]! + amount[2].padEnd(2, '0'))
-      }
-    }
   }
   return allowed
 }
 
 /** Numbers printed in a piece of screen text that no fact accounts for. */
 export function unexplainedNumbers(text: string, allowed: Set<string>): string[] {
-  return numberTokens(text).filter((token) => !allowed.has(token))
+  const missing: string[] = []
+  const rest = text.replace(new RegExp(moneyPattern, 'giu'), (raw: string) => {
+    const key = money(raw)
+    if (!key || !allowed.has(key)) missing.push(raw.replace(/\D/g, ''))
+    return ' '
+  })
+  return [...missing, ...numberTokens(rest).filter((token) => !allowed.has(token))]
 }

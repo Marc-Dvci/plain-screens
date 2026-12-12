@@ -98,6 +98,9 @@ export interface Letter {
   done: boolean
   /** Set when the letter came from an example; used to replay its recording. */
   example?: string
+  choice?: 'pay' | 'appeal' | 'help'
+  originalProgram?: string
+  local?: boolean
 }
 
 /** One SSE delta with its arrival time in ms from the start of the stream. */
