@@ -6,6 +6,9 @@ import { Icon } from './icons'
 import { Overlay } from './Overlay'
 
 export interface PayDetails {
+  preview?: boolean
+  offerId?: string
+  source?: string
   amount: string
   reference?: string
   iban?: string
@@ -69,6 +72,7 @@ export function PayOverlay({
   const overdue = due ? isOverdue(due) : false
   return (
     <Overlay title={t(language, 'pay')} language={language} onClose={onClose}>
+      {pay.preview ? <p className="ps-notice">Example only. No payment will be sent.</p> : null}
       <p className="ps-pay-amount">{plainAmounts(pay.amount)}</p>
       {due ? (
         <p className="ps-pay-due" data-overdue={overdue}>
@@ -77,6 +81,14 @@ export function PayOverlay({
         </p>
       ) : null}
 
+      {pay.source ? (
+        <details className="ps-offer">
+          <summary className="ps-link ps-tap">{t(language, 'showLetter')}</summary>
+          <blockquote className="ps-letter-words" dir="auto">
+            {pay.source}
+          </blockquote>
+        </details>
+      ) : null}
       {pay.iban || pay.reference ? (
         <>
           <h3 className="ps-section-label">{t(language, 'bankDetails')}</h3>

@@ -2,6 +2,7 @@ import { defineComponent, type ComponentRenderProps } from '@openuidev/react-lan
 import { Fact as spec } from '@shared/library-spec'
 import { formatDate, isOverdue, plainAmounts, relativeHint } from '@shared/dates'
 import type { z } from 'zod'
+import { sourceLabel } from '../lib/local'
 import { useLetter } from './context'
 import { Pictogram } from './Pictogram'
 import { KIND_KEYWORD } from './arasaac'
@@ -16,9 +17,10 @@ export const Fact = defineComponent({
   description: spec.description,
   props: spec.props,
   component: ({ props, statementId }: ComponentRenderProps<Props>) => {
-    const { language, activeLineId } = useLetter()
+    const { language, activeLineId, isStreaming, example, canCall, showSource } = useLetter()
     const kind = props.kind ?? 'reference'
     const raw = props.value ?? ''
+    if (isStreaming) return null
     const keyword = KIND_KEYWORD[kind] ?? 'document'
 
     let value = kind === 'amount' ? plainAmounts(raw) : raw
@@ -47,9 +49,20 @@ export const Fact = defineComponent({
           <Pictogram keyword={keyword} label={props.label} />
         </span>
         <span className="ps-fact-text">
-          <span className="ps-fact-label">{props.label ?? ''}</span>
+          <span className="ps-fact-top">
+            <span className="ps-fact-label">{props.label ?? ''}</span>
+            {showSource && !isStreaming ? (
+              <button className="ps-source" type="button" onClick={() => showSource(kind, raw)}>
+                {sourceLabel(language)}
+              </button>
+            ) : null}
+          </span>
           <span className="ps-fact-value" data-fit={fit} data-long={long} style={style}>
-            {kind === 'phone' ? <a href={`tel:${raw.replace(/[^\d+]/g, '')}`}>{value}</a> : value}
+            {kind === 'phone' && !isStreaming && !example && (!canCall || canCall(raw)) ? (
+              <a href={`tel:${raw.replace(/[^\d+]/g, '')}`}>{value}</a>
+            ) : (
+              value
+            )}
           </span>
           {hint ? (
             <span className="ps-fact-hint" data-overdue={overdue}>

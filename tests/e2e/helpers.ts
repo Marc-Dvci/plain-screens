@@ -11,6 +11,19 @@ const PIXEL = Buffer.from(
 
 /** Serve ARASAAC from fixtures so the e2e run never depends on the live pictogram API. */
 export async function mockArasaac(page: Page): Promise<void> {
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'))
+  await page.route('**/recordings/*.json', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    for (const chunks of [
+      json.screens,
+      ...json.repairs.map((r: { chunks: unknown[] }) => r.chunks),
+      ...json.asks.map((a: { chunks: unknown[] }) => a.chunks),
+    ]) {
+      for (const chunk of chunks) chunk.t = Math.round(chunk.t / 40)
+    }
+    await route.fulfill({ json })
+  })
   await page.route('https://api.arasaac.org/**', (route) => route.fulfill({ json: [{ id: 6625 }] }))
   await page.route('https://static.arasaac.org/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
@@ -24,9 +37,9 @@ export async function openExample(page: Page, name: ExampleName): Promise<void> 
   await page.waitForURL(/\/letter\//)
 }
 
-/** The ask input is disabled while streaming; enabled means the answer has finished. */
+/** Read aloud is disabled while streaming; enabled means the answer has finished. */
 export async function waitForScreens(page: Page): Promise<void> {
-  await expect(page.locator('#ask-input')).toBeEnabled({ timeout: 150_000 })
+  await expect(page.locator('.ps-pager-read')).toBeEnabled({ timeout: 150_000 })
 }
 
 /** Turn to the last screen using the pager. */

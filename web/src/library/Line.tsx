@@ -12,7 +12,8 @@ export const Line = defineComponent({
   description: spec.description,
   props: spec.props,
   component: ({ props, renderNode, statementId }: ComponentRenderProps<Props>) => {
-    const { activeLineId } = useLetter()
+    const { activeLineId, isStreaming } = useLetter()
+    if (isStreaming && /\d/.test(props.text ?? '')) return null
     const active = statementId != null && statementId === activeLineId
     return (
       <div className="ps-line" data-active={active}>

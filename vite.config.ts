@@ -13,5 +13,14 @@ export default defineConfig({
   },
   server: { port: 5173 },
   preview: { port: 4173 },
-  build: { outDir: 'dist', target: 'es2022' },
+  build: {
+    outDir: 'dist',
+    target: 'es2022',
+    // Keep the framework cacheable across changes to screens and action checks.
+    rollupOptions: {
+      output: {
+        manualChunks: { framework: ['react', 'react-dom/client', 'react-router-dom'] },
+      },
+    },
+  },
 })

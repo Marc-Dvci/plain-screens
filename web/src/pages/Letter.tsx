@@ -1,9 +1,14 @@
 import { Renderer, type LibraryActionEvent } from '@openuidev/react-lang'
 import type { ParseResult } from '@openuidev/lang-core'
 import { buildICS } from '@shared/ics'
-import { formatDate, plainAmounts, primaryAmount, primaryDate, relativeHint } from '@shared/dates'
+import { formatDate, plainAmounts, relativeHint } from '@shared/dates'
 import { checkEasyRead } from '@shared/easyread'
-import { linkInLetter } from '@shared/facts'
+import { type SourceSpan } from '@shared/facts'
+import { actionSteps, screenActions } from '@shared/actions'
+import { payment, reminder, matches, checkedPhone, sourceFor } from '@shared/tasks'
+import { choose } from '../lib/decision'
+import { localCopy, searchNotice } from '../lib/local'
+import type { FactKind } from '@shared/types'
 import { t } from '@shared/i18n'
 import { notUnderstandQuestion } from '@shared/prompts'
 import type { ExtractResult, Language, Letter as LetterRecord, Violation } from '@shared/types'
@@ -16,7 +21,6 @@ import { Icon } from '../components/icons'
 import { PayOverlay, type PayDetails } from '../components/PayOverlay'
 import { library, LetterContext } from '../library'
 import { liveTransport } from '../lib/api'
-import { loadConfig } from '../lib/config'
 import {
   createDemoTransport,
   DemoQuestionError,
@@ -42,7 +46,10 @@ type Status = {
   message?: string
 } | null
 type OverlayState =
-  { type: 'pay'; pay: PayDetails } | { type: 'helper'; summary: string } | { type: 'letter' } | null
+  | { type: 'pay'; pay: PayDetails }
+  | { type: 'helper'; summary: string }
+  | { type: 'letter'; span?: SourceSpan }
+  | null
 interface NavState {
   extract?: ExtractResult
   example?: string
@@ -50,6 +57,41 @@ interface NavState {
 }
 
 const MAX_REPAIR_ROUNDS = 2
+
+function authorize(
+  record: LetterRecord,
+  name: string,
+  params: Record<string, unknown>,
+  index: number,
+) {
+  const found = screenActions(record.program).some((action) => matches(action, name, params, index))
+  if (!found || record.local) return false
+  switch (name) {
+    case 'Pay':
+      return payment(record)?.index === index
+    case 'Remind':
+      return !!reminder(record, index)
+    case 'Call':
+      return typeof params.phone === 'string' && checkedPhone(record, params.phone)
+    case 'AskHelper':
+      return typeof params.summary === 'string'
+    case 'Done':
+      return true
+    default:
+      return false
+  }
+}
+
+function reviewed(record: LetterRecord, program: string) {
+  return !checkEasyRead(program, record.facts, record.language).some(
+    (v) => v.code === 'number-not-in-letter' || v.code === 'date-format',
+  )
+}
+
+function initial(record: LetterRecord) {
+  if (record.example !== 'brookside') return record
+  return choose(record, record.choice)
+}
 
 /** When the work is done, what the reader was told about it stays: what a repair fixed, or what was left out. */
 const keepNotice = (prev: Status): Status =>
@@ -74,6 +116,7 @@ export function Letter(): React.ReactElement {
   const [overlay, setOverlay] = useState<OverlayState>(null)
   const [done, setDone] = useState(false)
   const [ready, setReady] = useState(false)
+  const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState<string[]>([])
 
   // Refs mirror the state the async pipeline reads, so loops never see a stale closure.
@@ -104,6 +147,12 @@ export function Letter(): React.ReactElement {
   // What "Try again" repeats after a question fails.
   const retryRef = useRef<(() => void) | null>(null)
   const setStreamingBoth = useCallback((value: boolean) => {
+    if (value) {
+      setOverlay(null)
+      stopSpeech()
+      setSpeaking(false)
+      setActiveLineId(null)
+    }
     streamingRef.current = value
     setIsStreaming(value)
   }, [])
@@ -118,7 +167,9 @@ export function Letter(): React.ReactElement {
       if (!current) return
       const next = { ...current, ...patch }
       setLetterBoth(next)
-      void saveLetter(next)
+      void saveLetter(next).catch(() =>
+        setStatus({ kind: 'error', message: t(next.language, 'errorGeneric') }),
+      )
     },
     [setLetterBoth],
   )
@@ -168,7 +219,8 @@ export function Letter(): React.ReactElement {
         setResponseBoth(current)
         setStatus({ kind: 'info', message: t(language, 'droppedNumbers') })
       }
-      setStreamingBoth(false)
+      if (!screenCount(current) || !reviewed({ ...letterRef.current!, facts, language }, current))
+        throw new Error('Review failed')
       return current
     },
     [setResponseBoth, setStreamingBoth],
@@ -177,39 +229,50 @@ export function Letter(): React.ReactElement {
   const runScreens = useCallback(
     async (record: LetterRecord, extract: ExtractResult, transport: Transport) => {
       setStreamingBoth(true)
-      setStatus({ kind: 'writing' })
-      let program = ''
-      await transport.screens(
-        { text: extract.text, facts: extract.facts, language: record.language },
-        (delta) => {
-          program += delta
-          setResponseBoth(program)
-        },
-      )
-      if (screenCount(program) === 0) {
-        // Nothing readable came back: say so and offer to try again, never an empty page.
+      try {
+        setStatus({ kind: 'writing' })
+        let program = ''
+        await transport.screens(
+          { text: extract.text, facts: extract.facts, language: record.language },
+          (delta) => {
+            program += delta
+            setResponseBoth(program)
+          },
+        )
+        if (screenCount(program) === 0) {
+          // Nothing readable came back: say so and offer to try again, never an empty page.
+          setResponseBoth('')
+          setStreamingBoth(false)
+          retryRef.current = () => void runScreens(record, extract, transport)
+          setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+          return
+        }
+        retryRef.current = null
+        const final = await checkAndRepair(program, extract.facts, record.language, transport)
+        const complete = initial({ ...record, program: final })
+        setResponseBoth(complete.program)
+        persist(complete)
+        setIndexBoth(0)
+        setStreamingBoth(false)
+        if (checkEasyRead(final, extract.facts, record.language).length === 0) {
+          setStatus(keepNotice)
+        }
+      } catch {
+        setResponseBoth('')
         setStreamingBoth(false)
         retryRef.current = () => void runScreens(record, extract, transport)
         setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
-        return
-      }
-      retryRef.current = null
-      const final = await checkAndRepair(program, extract.facts, record.language, transport)
-      setResponseBoth(final)
-      persist({ program: final })
-      if (checkEasyRead(final, extract.facts, record.language).length === 0) {
-        setStatus(keepNotice)
       }
     },
-    [checkAndRepair, persist, setResponseBoth, setStreamingBoth],
+    [checkAndRepair, persist, setResponseBoth, setStreamingBoth, setIndexBoth],
   )
 
   // Initialise: reload a saved letter, or run the pipeline from the navigation state.
   useEffect(() => {
     let cancelled = false
     async function init(): Promise<void> {
-      const config = await loadConfig()
-      const saved = id ? await loadLetter(id) : undefined
+      const loaded = id ? await loadLetter(id) : undefined
+      const saved = loaded ? { ...initial(loaded), done: loaded.done } : undefined
       if (cancelled) return
       if (saved) {
         setLetterBoth(saved)
@@ -225,11 +288,15 @@ export function Letter(): React.ReactElement {
         setChecklist(saved.checklist)
         setDone(saved.done)
         setResponseBoth(saved.program)
+        if (saved.local) {
+          setReady(true)
+          return
+        }
         if (saved.example) {
-          // An example letter replays its recording; what the recording does not hold goes live when there is a key.
+          // Examples never send an unrecorded question to a live provider.
           const recording = await loadRecording(saved.example)
           transportRef.current = createDemoTransport(recording, {
-            live: config.demo ? undefined : liveTransport,
+            live: undefined,
             screensDone: true,
           })
           setSuggestions(suggestedQuestions(recording))
@@ -244,7 +311,7 @@ export function Letter(): React.ReactElement {
         const recording = await loadRecording(navState.example)
         if (cancelled) return
         const extract = recording.extract
-        const language = navState.language ?? extract.language
+        const language = extract.language
         const record: LetterRecord = {
           id: id ?? '',
           createdAt: Date.now(),
@@ -260,7 +327,7 @@ export function Letter(): React.ReactElement {
           example: navState.example,
         }
         const transport = createDemoTransport(recording, {
-          live: config.demo ? undefined : liveTransport,
+          live: undefined,
         })
         transportRef.current = transport
         extractRef.current = extract
@@ -395,23 +462,30 @@ export function Letter(): React.ReactElement {
         )
         return
       }
-      const before = screenCount(responseRef.current)
-      const merged = appendAnswerScreens(responseRef.current, answer, indexRef.current)
-      if (screenCount(merged) <= before) {
-        // The answer held no screen: the reader stays where they are and can ask again.
+      try {
+        const before = screenCount(responseRef.current)
+        const merged = appendAnswerScreens(responseRef.current, answer, indexRef.current)
+        if (screenCount(merged) <= before) {
+          // The answer held no screen: the reader stays where they are and can ask again.
+          setStreamingBoth(false)
+          retryRef.current = () => void ask(question)
+          setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+          return
+        }
+        retryRef.current = null
+        setResponseBoth(merged)
+        const final = await checkAndRepair(merged, extract.facts, record.language, transport)
+        setResponseBoth(final)
+        persist({ program: final })
+        setStreamingBoth(false)
+        setIndexBoth(Math.min(indexRef.current + 1, screenCount(final) - 1))
+        setStatus(keepNotice)
+      } catch {
+        setResponseBoth(record.program)
         setStreamingBoth(false)
         retryRef.current = () => void ask(question)
         setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
-        return
       }
-      retryRef.current = null
-      setResponseBoth(merged)
-      const final = await checkAndRepair(merged, extract.facts, record.language, transport)
-      setResponseBoth(final)
-      persist({ program: final })
-      setStreamingBoth(false)
-      setIndexBoth(Math.min(indexRef.current + 1, screenCount(final) - 1))
-      setStatus(keepNotice)
     },
     [checkAndRepair, persist, setIndexBoth, setResponseBoth, setStreamingBoth],
   )
@@ -424,7 +498,14 @@ export function Letter(): React.ReactElement {
       return
     }
     const record = letterRef.current
-    if (!record || !currentScreen) return
+    if (
+      !record ||
+      !currentScreen ||
+      streamingRef.current ||
+      record.program !== responseRef.current ||
+      (!record.local && !reviewed(record, record.program))
+    )
+      return
     const lines: SpeechLine[] = []
     const title = currentScreen.props.title
     if (typeof title === 'string' && title) lines.push({ id: '__title', text: title })
@@ -460,7 +541,11 @@ export function Letter(): React.ReactElement {
         text = `${words(p.label)}. ${value}${hint ? `, ${hint}` : ''}`
       } else if (node.typeName === 'Checklist') text = [words(p.name), ...list(p.items)].join('. ')
       else if (node.typeName === 'Choice') text = [words(p.question), ...list(p.options)].join('. ')
-      else if (node.typeName === 'BigButton') text = words(p.label)
+      else if (node.typeName === 'BigButton') {
+        const step = actionSteps(p.action)[0]
+        if (step && authorize(record, step.name, step.params, indexRef.current))
+          text = words(p.label)
+      }
       if (text.trim()) lines.push({ id: lineId, text })
     }
     if (lines.length === 0) return
@@ -479,34 +564,54 @@ export function Letter(): React.ReactElement {
         humanFriendlyMessage?: string
       }
       const record = letterRef.current
-      const language = record?.language ?? 'en'
+      if (
+        !record ||
+        streamingRef.current ||
+        record.program !== responseRef.current ||
+        !reviewed(record, record.program)
+      )
+        return
+      if (
+        e.type !== 'continue_conversation' &&
+        !authorize(record, e.type, e.params ?? {}, indexRef.current)
+      ) {
+        setOverlay({ type: 'letter' })
+        return
+      }
+      const language = record.language
       const text = (value: unknown): string => (typeof value === 'string' ? value : '')
       switch (e.type) {
         case 'Call':
-          window.location.assign(`tel:${text(e.params.phone).replace(/[^\d+]/g, '')}`)
+          if (record.example) {
+            setOverlay({
+              type: 'letter',
+              span: sourceFor(record, { kind: 'phone', value: text(e.params.phone) }),
+            })
+          } else window.location.assign(`tel:${text(e.params.phone).replace(/[^\d+]/g, '')}`)
           break
         case 'Pay': {
-          const extract = extractRef.current
-          const pay: PayDetails = {
-            amount: text(e.params.amount) || primaryAmount(extract?.facts ?? []) || '',
-            reference: text(e.params.reference) || undefined,
-            iban: text(e.params.iban) || undefined,
-            due:
-              text(e.params.due) ||
-              primaryDate(extract?.facts ?? [], extract?.deadlines ?? []) ||
-              undefined,
-            // A payment link is offered only when the letter prints it.
-            url: linkInLetter(text(e.params.url), extract?.text ?? '')
-              ? text(e.params.url)
-              : undefined,
-          }
-          setOverlay({ type: 'pay', pay })
+          const offer = payment(record)
+          if (!offer) return
+          setOverlay({
+            type: 'pay',
+            pay: {
+              amount: offer.amount,
+              reference: offer.reference,
+              due: offer.due,
+              iban: offer.iban,
+              url: record.example ? undefined : offer.url,
+              preview: !!record.example,
+              offerId: offer.id,
+              source: record.text?.slice(offer.spans.offer.start, offer.spans.offer.end),
+            },
+          })
           break
         }
         case 'Remind': {
-          const date = text(e.params.date)
-          const title = text(e.params.title)
-          const ics = buildICS(date, title, `plain-screens-${id ?? 'letter'}`)
+          const task = reminder(record, indexRef.current)
+          if (!task) return
+          const { date, title, appointment } = task
+          const ics = buildICS(date, title, `plain-screens-${id ?? 'letter'}`, appointment)
           const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
           const anchor = document.createElement('a')
           anchor.href = url
@@ -526,14 +631,6 @@ export function Letter(): React.ReactElement {
         case 'continue_conversation':
           void ask(text(e.params.message) || e.humanFriendlyMessage || '')
           break
-        case 'open_url': {
-          // Only web pages the letter itself gives: a link the model wrote never opens on its own.
-          const url = text(e.params.url)
-          if (linkInLetter(url, extractRef.current?.text ?? ''))
-            window.open(url, '_blank', 'noopener')
-          else setStatus({ kind: 'info', message: t(language, 'linkNotInLetter') })
-          break
-        }
       }
     },
     [ask, id, persist],
@@ -566,6 +663,47 @@ export function Letter(): React.ReactElement {
     else setIndexBoth(Math.max(indexRef.current - 1, 0))
   }
 
+  const pick = useCallback(
+    (choice: LetterRecord['choice']) => {
+      const current = letterRef.current
+      if (!current || streamingRef.current || current.example !== 'brookside') return
+      const next = choose(current, choice)
+      stopSpeech()
+      setSpeaking(false)
+      setActiveLineId(null)
+      setOverlay(null)
+      setStatus(null)
+      setDone(false)
+      setResponseBoth(next.program)
+      setIndexBoth(0)
+      window.scrollTo({ top: 0 })
+      persist(next)
+    },
+    [persist, setIndexBoth, setResponseBoth],
+  )
+
+  useEffect(() => {
+    const refresh = () => {
+      const record = letterRef.current
+      if (!record || streamingRef.current || !record.program) return
+      if (!payment(record)) {
+        setOverlay((old) => (old?.type === 'pay' ? null : old))
+        if (
+          record.example === 'brookside' &&
+          record.choice === 'pay' &&
+          screenActions(record.program).some((a) => a.name === 'Pay')
+        )
+          pick('pay')
+      }
+    }
+    const timer = setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [pick])
+
   if (!ready || !letter) {
     const lang = letter?.language ?? 'en'
     // A letter that could not be opened says so, with the way back, instead of loading for ever.
@@ -590,6 +728,16 @@ export function Letter(): React.ReactElement {
     )
   }
 
+  const locked =
+    isStreaming ||
+    !letter.program ||
+    response !== letter.program ||
+    (!letter.local && !reviewed(letter, letter.program))
+  const blocked =
+    !locked &&
+    screenActions(letter.program).some(
+      (a) => a.index === currentIndex && !authorize(letter, a.name, a.params, currentIndex),
+    )
   const language = letter.language
   const dir = language === 'ar' ? 'rtl' : 'ltr'
   const statusMessage =
@@ -601,7 +749,50 @@ export function Letter(): React.ReactElement {
 
   return (
     <LetterContext.Provider
-      value={{ language, currentIndex, checklist, toggleChecklist, activeLineId, isStreaming }}
+      value={{
+        language,
+        currentIndex,
+        checklist,
+        toggleChecklist,
+        activeLineId,
+        isStreaming: locked,
+        example: !!letter.example,
+        canCall: (phone) => checkedPhone(letter, phone),
+        pick:
+          letter.example === 'brookside' && !letter.choice
+            ? (index) => pick((['pay', 'appeal', 'help'] as const)[index])
+            : undefined,
+        allowed: (label) => {
+          const actions = screenActions(letter.program).filter(
+            (a) => a.index === currentIndex && a.label === label,
+          )
+          const step = actions[0]
+          return (
+            !locked &&
+            actions.length === 1 &&
+            !!step &&
+            authorize(letter, step.name, step.params, currentIndex)
+          )
+        },
+        showSource: (kind, value) => {
+          const text = letter.text ?? ''
+          const offer = payment(letter)
+          const found =
+            offer &&
+            ((kind === 'amount' && value === offer.amount) ||
+              (kind === 'date' && value === offer.due))
+              ? offer.spans.offer
+              : sourceFor(letter, { kind: kind as FactKind, value })
+          const start = found ? text.lastIndexOf('\n', found.start - 1) + 1 : 0
+          const end = found ? text.indexOf('\n', found.end) : -1
+          stopSpeech()
+          setSpeaking(false)
+          setOverlay({
+            type: 'letter',
+            span: found ? { start, end: end < 0 ? text.length : end } : undefined,
+          })
+        },
+      }}
     >
       <div className="ps-letter" lang={language} dir={dir}>
         <div className="ps-letter-top">
@@ -619,6 +810,7 @@ export function Letter(): React.ReactElement {
             type="button"
             className="ps-pager-read"
             data-speaking={speaking}
+            disabled={locked || blocked}
             onClick={readAloud}
             style={{ borderColor: 'var(--ink)', color: 'var(--ink)' }}
           >
@@ -651,6 +843,19 @@ export function Letter(): React.ReactElement {
               {t(language, 'doneText')}
             </div>
           ) : null}
+          {letter.choice && !locked ? (
+            <button className="ps-link ps-tap ps-change" onClick={() => pick(undefined)}>
+              Change my choice
+            </button>
+          ) : null}
+          {blocked ? (
+            <p className="ps-notice" role="status">
+              {t(language, 'checkOriginal')}{' '}
+              <button className="ps-link ps-tap" onClick={() => setOverlay({ type: 'letter' })}>
+                {t(language, 'showLetter')}
+              </button>
+            </p>
+          ) : null}
           <div className="ps-screen-stage" aria-busy={isStreaming}>
             <Renderer
               response={response}
@@ -660,7 +865,7 @@ export function Letter(): React.ReactElement {
               onParseResult={setParseResult}
             />
           </div>
-          {count > 0 ? (
+          {count > 0 && !letter.local && letter.example !== 'brookside' ? (
             <div style={{ maxWidth: 880, margin: '24px auto 0' }}>
               <button
                 type="button"
@@ -674,13 +879,37 @@ export function Letter(): React.ReactElement {
             </div>
           ) : null}
           {/* Below the screen, not pinned over it: on a phone the screen keeps the whole view. */}
-          {count > 0 ? (
+          {count > 0 && !letter.local && letter.example !== 'brookside' ? (
             <AskBar
               language={language}
               onAsk={(question) => void ask(question)}
               suggestions={suggestions.length > 0 ? suggestions : undefined}
               disabled={isStreaming}
             />
+          ) : null}
+          {letter.local ? (
+            <form
+              className="ps-search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const span = searchNotice(letter.text ?? '', search)
+                if (span) {
+                  setOverlay({ type: 'letter', span })
+                  setStatus(null)
+                } else setStatus({ kind: 'info', message: localCopy(language)[3] })
+              }}
+            >
+              <label htmlFor="find">{localCopy(language)[2]}</label>
+              <input
+                id="find"
+                className="ps-textarea"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <button type="submit" className="ps-btn-secondary ps-tap">
+                {t(language, 'showLetter')}
+              </button>
+            </form>
           ) : null}
           {letter.text ? (
             <div style={{ maxWidth: 880, margin: '8px auto 0' }}>
@@ -719,21 +948,35 @@ export function Letter(): React.ReactElement {
           </button>
         </nav>
 
-        {overlay?.type === 'pay' ? (
-          <PayOverlay pay={overlay.pay} language={language} onClose={() => setOverlay(null)} />
+        {overlay?.type === 'pay' && !locked && payment(letter)?.id === overlay.pay.offerId ? (
+          <PayOverlay
+            pay={overlay.pay}
+            language={language}
+            onClose={() => {
+              stopSpeech()
+              setOverlay(null)
+            }}
+          />
         ) : null}
         {overlay?.type === 'letter' ? (
           <LetterTextOverlay
             text={letter.text ?? ''}
+            span={overlay.span}
             language={language}
-            onClose={() => setOverlay(null)}
+            onClose={() => {
+              stopSpeech()
+              setOverlay(null)
+            }}
           />
         ) : null}
         {overlay?.type === 'helper' ? (
           <HelperOverlay
             summary={overlay.summary}
             language={language}
-            onClose={() => setOverlay(null)}
+            onClose={() => {
+              stopSpeech()
+              setOverlay(null)
+            }}
           />
         ) : null}
       </div>

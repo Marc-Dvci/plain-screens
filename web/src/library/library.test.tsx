@@ -2,6 +2,7 @@
 import { Renderer } from '@openuidev/react-lang'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { clearPictogramCache } from './arasaac'
 import { LetterContext, library, type LetterContextValue } from './index'
 
 function ctx(overrides: Partial<LetterContextValue> = {}): LetterContextValue {
@@ -36,6 +37,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  clearPictogramCache()
   vi.unstubAllGlobals()
 })
 

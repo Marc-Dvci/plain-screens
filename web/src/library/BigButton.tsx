@@ -12,11 +12,13 @@ export const BigButton = defineComponent({
   props: spec.props,
   component: ({ props, renderNode, statementId }: ComponentRenderProps<Props>) => {
     const triggerAction = useTriggerAction()
-    const { activeLineId } = useLetter()
+    const { activeLineId, isStreaming, allowed } = useLetter()
     const variant = props.variant ?? 'primary'
+    if (!isStreaming && allowed && !allowed(props.label ?? '')) return null
     return (
       <button
         type="button"
+        disabled={isStreaming}
         className="ps-bigbtn"
         data-variant={variant}
         data-active={statementId != null && statementId === activeLineId}

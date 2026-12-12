@@ -1,11 +1,8 @@
-import {
-  formatDate,
-  isOverdue,
-  nextStep,
-  plainAmounts,
-  primaryAmount,
-  primaryDate,
-} from '@shared/dates'
+import { payment, reminder } from '@shared/tasks'
+import { resumeAppeal } from '../lib/decision'
+import { localCopy } from '../lib/local'
+import { loadConfig } from '../lib/config'
+import { formatDate, isOverdue, plainAmounts } from '@shared/dates'
 import { t } from '@shared/i18n'
 import { EXAMPLE_NAMES, type ExampleName, type Language, type Letter } from '@shared/types'
 import { useEffect, useState } from 'react'
@@ -34,17 +31,33 @@ const EXAMPLE_META: Record<
 
 function statusOf(letter: Letter): { text: string; overdue: boolean; done: boolean } {
   if (letter.done) return { text: t(letter.language, 'done'), overdue: false, done: true }
-  // The screens' own Pay or Remind action keeps an amount with its date; the facts are the fallback.
-  const step = nextStep(letter.program)
-  if (step?.kind === 'remind') {
+  if (letter.choice === 'appeal') {
+    const ref = letter.facts.find(
+      (f) => f.kind === 'reference' && /PCN number/i.test(f.label),
+    )?.value
     return {
-      text: `${step.title} · ${formatDate(step.date, letter.language)}`,
+      text:
+        'Continue your appeal' +
+        (ref && letter.text?.includes(ref) ? ' ' + ref : '') +
+        ' · ' +
+        resumeAppeal(letter),
+      overdue: false,
+      done: false,
+    }
+  }
+  if (letter.example === 'brookside' && letter.choice !== 'pay')
+    return { text: 'Compare paying and appealing', overdue: false, done: false }
+  const step = reminder(letter)
+  if (step) {
+    return {
+      text: `${step.title} · ${formatDate(step.date, letter.language)}${step.appointment ? ' · ' + step.appointment.time : ''}`,
       overdue: isOverdue(step.date),
       done: false,
     }
   }
-  const amount = step?.kind === 'pay' ? step.amount : primaryAmount(letter.facts)
-  const date = step?.kind === 'pay' ? step.date : primaryDate(letter.facts, letter.deadlines)
+  const offer = payment(letter)
+  const amount = offer?.amount,
+    date = offer?.due
   if (amount && date) {
     return {
       text: t(letter.language, 'statusPay', {
@@ -70,12 +83,16 @@ export function Home({
   language: Language
   onLanguage: (language: Language) => void
 }): React.ReactElement {
+  const [demo, setDemo] = useState(true)
   const [letters, setLetters] = useState<Letter[]>([])
   // The letter whose removal is being confirmed, in the page itself rather than in a browser dialog.
   const [confirming, setConfirming] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
+    void loadConfig().then((c) => {
+      if (alive) setDemo(c.demo)
+    })
     void listLetters().then((loaded) => {
       if (alive) setLetters(loaded)
     })
@@ -84,6 +101,26 @@ export function Home({
     }
   }, [])
 
+  const start = (
+    <>
+      <p className="ps-tagline">
+        {demo ? t(language, 'howStep3') + ' ' + localCopy(language)[4] : t(language, 'tagline')}
+      </p>
+
+      <div className="ps-home-cta">
+        {demo ? (
+          <Link to="/read?example=brookside" className="ps-btn-primary ps-yellow">
+            <Icon name="parking" />
+            {t(language, 'payOrAppeal')}
+          </Link>
+        ) : null}
+        <Link to="/read" className={demo ? 'ps-btn-secondary ps-tap' : 'ps-btn-primary ps-yellow'}>
+          <Icon name={demo ? 'document' : 'camera'} />
+          {t(language, 'readALetter')}
+        </Link>
+      </div>
+    </>
+  )
   return (
     <div className="ps-page">
       <div className="ps-brand">
@@ -95,14 +132,7 @@ export function Home({
         </svg>
         <h1>Plain Screens</h1>
       </div>
-      <p className="ps-tagline">{t(language, 'tagline')}</p>
-
-      <div className="ps-home-cta">
-        <Link to="/read" className="ps-btn-primary ps-yellow">
-          <Icon name="camera" />
-          {t(language, 'readALetter')}
-        </Link>
-      </div>
+      {letters.length === 0 ? start : null}
 
       <h2 className="ps-section-label">{t(language, 'myLetters')}</h2>
       {letters.length === 0 ? (
@@ -173,6 +203,7 @@ export function Home({
         </div>
       )}
 
+      {letters.length > 0 ? <div className="ps-new">{start}</div> : null}
       <h2 className="ps-section-label">{t(language, 'tryExample')}</h2>
       <div>
         {EXAMPLE_NAMES.map((name) => (

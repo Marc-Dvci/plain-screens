@@ -15,6 +15,11 @@ export interface LetterContextValue {
   /** statementId of the line currently spoken, for highlighting. */
   activeLineId: string | null
   isStreaming: boolean
+  example?: boolean
+  canCall?: (phone: string) => boolean
+  allowed?: (label: string) => boolean
+  showSource?: (kind: string, value: string) => void
+  pick?: (index: number) => void
 }
 
 const fallback: LetterContextValue = {

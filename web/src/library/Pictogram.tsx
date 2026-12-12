@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '../components/icons'
 import { useEffect, useState } from 'react'
 import { fetchPictogramUrl } from './arasaac'
 
@@ -17,6 +18,7 @@ export function Pictogram({
   const [url, setUrl] = useState<string | null | undefined>(undefined)
 
   useEffect(() => {
+    if (keyword === 'stop') return
     let alive = true
     setUrl(undefined)
     void fetchPictogramUrl(keyword).then((resolved) => {
@@ -28,6 +30,12 @@ export function Pictogram({
   }, [keyword])
 
   const alt = label ?? keyword
+  if (keyword === 'stop')
+    return (
+      <span className="ps-warning-symbol" role="img" aria-label={alt}>
+        <Icon name="warning" />
+      </span>
+    )
 
   if (url === undefined) {
     return (
@@ -49,8 +57,38 @@ export function Pictogram({
   }
 
   if (url === null) {
-    return <span className="ps-pictogram-fallback">{alt}</span>
+    const icons: Record<string, IconName> = {
+      money: 'bank',
+      pay: 'bank',
+      car: 'parking',
+      person: 'person',
+      clock: 'clock',
+      telephone: 'phone',
+      phone: 'phone',
+      calendar: 'calendar',
+      letter: 'letter',
+      write: 'document',
+      mail: 'letter',
+      done: 'check',
+      stop: 'warning',
+      document: 'document',
+    }
+    const icon = icons[keyword]
+    return (
+      <span className="ps-pictogram-fallback" role="img" aria-label={alt}>
+        {icon ? <Icon name={icon} /> : alt}
+      </span>
+    )
   }
 
-  return <img className="ps-pictogram" src={url} alt={alt} loading="lazy" decoding="async" />
+  return (
+    <img
+      onError={() => setUrl(null)}
+      className="ps-pictogram"
+      src={url}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+    />
+  )
 }

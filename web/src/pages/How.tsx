@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { loadConfig } from '../lib/config'
+import { localCopy } from '../lib/local'
 import { t } from '@shared/i18n'
 import type { Language } from '@shared/types'
 import { Link } from 'react-router-dom'
@@ -5,7 +8,23 @@ import { Icon } from '../components/icons'
 
 /** "How this works", in four plain steps, with the privacy note and the attribution. */
 export function How({ language }: { language: Language }): React.ReactElement {
-  const steps = ['howStep1', 'howStep2', 'howStep3', 'howStep4'] as const
+  const [demo, setDemo] = useState(true)
+  useEffect(() => {
+    void loadConfig().then((c) => setDemo(c.demo))
+  }, [])
+  const steps = demo
+    ? [
+        localCopy(language)[4],
+        localCopy(language)[1],
+        t(language, 'howStep3'),
+        t(language, 'howStep4'),
+      ]
+    : [
+        t(language, 'howStep1'),
+        t(language, 'howStep2'),
+        t(language, 'howStep3'),
+        t(language, 'howStep4'),
+      ]
   return (
     <div className="ps-page">
       <h1 className="ps-title" style={{ fontSize: 36 }}>
@@ -17,7 +36,7 @@ export function How({ language }: { language: Language }): React.ReactElement {
             <span className="ps-how-num" aria-hidden="true">
               {index + 1}
             </span>
-            <p>{t(language, key)}</p>
+            <p>{key}</p>
           </div>
         ))}
       </div>

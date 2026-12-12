@@ -12,7 +12,7 @@ export const Choice = defineComponent({
   props: spec.props,
   component: ({ props, statementId }: ComponentRenderProps<Props>) => {
     const triggerAction = useTriggerAction()
-    const { activeLineId } = useLetter()
+    const { activeLineId, isStreaming, pick } = useLetter()
     const options = props.options ?? []
     return (
       <div className="ps-choice" data-active={statementId != null && statementId === activeLineId}>
@@ -23,7 +23,10 @@ export const Choice = defineComponent({
               key={index}
               type="button"
               className="ps-choice-option ps-tap"
-              onClick={() => triggerAction(option)}
+              disabled={isStreaming}
+              onClick={() =>
+                pick && statementId === 'decision' ? pick(index) : triggerAction(option)
+              }
             >
               {option}
             </button>

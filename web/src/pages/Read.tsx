@@ -1,3 +1,6 @@
+import { localNotice, localCopy } from '../lib/local'
+import { saveLetter } from '../lib/storage'
+import { EXAMPLE_NAMES } from '@shared/types'
 import { t } from '@shared/i18n'
 import type { ExtractResult, Language } from '@shared/types'
 import { useEffect, useRef, useState } from 'react'
@@ -21,12 +24,17 @@ export function Read({
 }): React.ReactElement {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const example = params.get('example')
+  const [consent, setConsent] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const example = custom ? undefined : EXAMPLE_NAMES.find((n) => n === params.get('example'))
+  const [paste, setPaste] = useState('')
+  const [review, setReview] = useState<ExtractResult | null>(null)
+  const [reviewText, setReviewText] = useState('')
   const [language, setLanguage] = useState<Language>(defaultLanguage)
   const [preview, setPreview] = useState<Preview>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [demo, setDemo] = useState(false)
+  const [demo, setDemo] = useState<boolean | null>(null)
   const objectUrl = useRef<string | null>(null)
 
   useEffect(() => {
@@ -65,33 +73,73 @@ export function Read({
       setError(t(language, 'photoTooBig'))
       return
     }
-    const blob = await resizeImage(file)
+    setCustom(true)
+    setConsent(false)
+    setPaste('')
+    setReview(null)
+    setBusy(true)
+    let blob: Blob
+    try {
+      blob = await resizeImage(file)
+    } catch {
+      setPreview(null)
+      setError(t(language, 'errorGeneric'))
+      return
+    } finally {
+      setBusy(false)
+    }
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current)
     const url = URL.createObjectURL(blob)
     objectUrl.current = url
     setPreview({ kind: 'image', url, blob })
   }
 
+  const saveLocal = async () => {
+    const id = newLetterId()
+    setBusy(true)
+    try {
+      await saveLetter(localNotice(paste, language, id))
+      onLanguage(language)
+      window.scrollTo({ top: 0 })
+      navigate(`/letter/${id}`)
+    } catch {
+      setError(t(language, 'errorGeneric'))
+      setBusy(false)
+    }
+  }
+
   const makeSimple = async (): Promise<void> => {
     setError(null)
     const id = newLetterId()
-    if (demo) {
+    if (demo === null || busy) return
+    if (demo || example) {
       if (example) {
         window.scrollTo({ top: 0 })
-        navigate(`/letter/${id}`, { state: { example, language } })
-      } else {
-        setError(t(language, 'demoNotice'))
+        navigate(`/letter/${id}`, { state: { example, language: 'en' } })
+      } else if (paste.trim()) {
+        await saveLocal()
       }
       return
     }
-    if (!preview) return
+    if (!preview || !consent) return
     setBusy(true)
     try {
-      const extract: ExtractResult = await liveTransport.extract(
-        preview.kind === 'image'
-          ? { image: preview.blob, language }
-          : { text: preview.text, language },
-      )
+      const extract: ExtractResult =
+        review && reviewText === review.text
+          ? review
+          : await liveTransport.extract(
+              review
+                ? { text: reviewText, language }
+                : preview.kind === 'image'
+                  ? { image: preview.blob, language }
+                  : { text: preview.text, language },
+            )
+      if (preview.kind === 'image' && !review) {
+        setReview(extract)
+        setReviewText(extract.text)
+        setBusy(false)
+        return
+      }
       onLanguage(language)
       window.scrollTo({ top: 0 })
       navigate(`/letter/${id}`, { state: { extract, language } })
@@ -107,37 +155,54 @@ export function Read({
         {t(language, 'readALetter')}
       </h1>
 
-      <div className="ps-read-actions">
-        <label className="ps-btn-primary ps-yellow ps-file-btn">
-          <Icon name="camera" />
-          {t(language, 'takePhoto')}
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={(event) => void chooseImage(event.target.files?.[0])}
-          />
-        </label>
-        <label className="ps-btn-secondary ps-file-btn">
-          <Icon name="document" />
-          {t(language, 'chooseFile')}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(event) => void chooseImage(event.target.files?.[0])}
-          />
-        </label>
-      </div>
+      {demo === true || example ? (
+        <p className="ps-notice">{example ? localCopy(language)[4] : localCopy(language)[1]}</p>
+      ) : null}
+      {demo === false ? (
+        <>
+          <p className="ps-notice">{localCopy(language)[5]}</p>
+          <div className="ps-read-actions">
+            <label className="ps-btn-primary ps-yellow ps-file-btn">
+              <Icon name="camera" />
+              {t(language, 'takePhoto')}
+              <input
+                type="file"
+                disabled={busy}
+                accept="image/*"
+                capture="environment"
+                onChange={(event) => void chooseImage(event.target.files?.[0])}
+              />
+            </label>
+            <label className="ps-btn-secondary ps-file-btn">
+              <Icon name="document" />
+              {t(language, 'chooseFile')}
+              <input
+                type="file"
+                disabled={busy}
+                accept="image/*"
+                onChange={(event) => void chooseImage(event.target.files?.[0])}
+              />
+            </label>
+          </div>
+        </>
+      ) : null}
 
       <label className="ps-secondary" htmlFor="paste" style={{ display: 'block', marginBottom: 8 }}>
         {t(language, 'pasteText')}
       </label>
       <textarea
         id="paste"
+        maxLength={demo ? 3000 : 20000}
+        value={paste}
+        disabled={busy}
         className="ps-textarea"
         placeholder={t(language, 'pastePlaceholder')}
         onChange={(event) => {
           const text = event.target.value
+          setCustom(true)
+          setConsent(false)
+          setReview(null)
+          setPaste(text)
           setPreview(text.trim() ? { kind: 'text', text } : null)
         }}
       />
@@ -148,27 +213,68 @@ export function Read({
         </div>
       ) : null}
 
-      <div style={{ margin: '24px 0' }}>
-        <LanguageSelect
-          value={language}
-          onChange={setLanguage}
-          language={language}
-          id="read-language"
-        />
-      </div>
+      {review ? (
+        <label>
+          {localCopy(language)[5]}
+          <textarea
+            className="ps-textarea"
+            value={reviewText}
+            onChange={(event) => setReviewText(event.target.value)}
+          />
+        </label>
+      ) : null}
+      {example ? null : (
+        <div style={{ margin: '24px 0' }}>
+          <LanguageSelect
+            value={language}
+            onChange={setLanguage}
+            language={language}
+            id="read-language"
+          />
+        </div>
+      )}
 
+      {demo === false && !example ? (
+        <label className="ps-check-row">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+          />
+          {t(language, 'consent')}
+        </label>
+      ) : null}
       {error ? <p className="ps-notice ps-error">{error}</p> : null}
-      {demo && !example ? <p className="ps-notice">{t(language, 'demoNotice')}</p> : null}
 
       <button
         type="button"
         className="ps-btn-primary ps-yellow"
         onClick={() => void makeSimple()}
-        disabled={busy || (!preview && !example)}
+        disabled={
+          busy ||
+          demo === null ||
+          (!preview && !example) ||
+          (!demo && !example && !consent) ||
+          (!!review && !reviewText.trim())
+        }
       >
         {busy ? <span className="ps-spinner" /> : <Icon name="check" />}
-        {busy ? t(language, 'loading') : t(language, 'makeItSimple')}
+        {busy
+          ? t(language, 'loading')
+          : demo && !example
+            ? t(language, 'readLocally')
+            : t(language, 'makeItSimple')}
       </button>
+      {demo === false && paste.trim() && paste.length <= 3000 ? (
+        <button
+          type="button"
+          className="ps-btn-secondary ps-tap"
+          disabled={busy}
+          onClick={() => void saveLocal()}
+        >
+          {t(language, 'readLocally')}
+        </button>
+      ) : null}
     </div>
   )
 }

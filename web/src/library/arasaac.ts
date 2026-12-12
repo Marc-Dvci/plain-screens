@@ -52,7 +52,7 @@ async function writeCache(keyword: string, url: string | null): Promise<void> {
 /** Resolve a keyword to a pictogram image url, or null when none was found. */
 export async function fetchPictogramUrl(keyword: string): Promise<string | null> {
   const key = keyword.trim().toLowerCase()
-  if (!key) return null
+  if (!/^[a-z]{2,20}(?: [a-z]{2,16})?$/.test(key)) return null
   const cached = memory.get(key)
   if (cached !== undefined) return cached
 

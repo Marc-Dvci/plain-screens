@@ -11,7 +11,7 @@ export const Checklist = defineComponent({
   description: spec.description,
   props: spec.props,
   component: ({ props, statementId }: ComponentRenderProps<Props>) => {
-    const { checklist, toggleChecklist, activeLineId } = useLetter()
+    const { checklist, toggleChecklist, activeLineId, isStreaming } = useLetter()
     const name = props.name ?? ''
     const items = props.items ?? []
     const state = checklist[name] ?? []
@@ -25,6 +25,7 @@ export const Checklist = defineComponent({
           <label key={index} className="ps-check-row">
             <input
               type="checkbox"
+              disabled={isStreaming}
               checked={state[index] ?? false}
               onChange={() => toggleChecklist(name, index)}
             />
