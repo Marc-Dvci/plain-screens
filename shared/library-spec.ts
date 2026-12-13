@@ -1,6 +1,6 @@
 import { action, createLibrary, defineAction, defineComponent } from '@openuidev/lang-core'
 import { z } from 'zod'
-import { FACT_KINDS } from './types'
+import { FACT_KINDS, PATH_KINDS } from './types'
 
 /**
  * The Easy Read component library: the only components the model can answer with.
@@ -62,6 +62,28 @@ export const Choice = defineComponent({
   component: stub,
 })
 
+export const Path = defineComponent({
+  name: 'Path',
+  description:
+    'One path of a Decision, in at most 5 words. kind: "pay" (the reader pays the sender), "appeal" (disagree, dispute, refuse), "other" (accept, sign, anything else), or "compare" (help to choose).',
+  props: z.object({
+    label: z.string(),
+    kind: z.enum(PATH_KINDS),
+  }),
+  component: stub,
+})
+
+export const Decision = defineComponent({
+  name: 'Decision',
+  description:
+    'The choice a letter puts to the reader when one path closes another, like pay or appeal. At most 3 paths. When the reader picks one, the app asks for the screens of that path.',
+  props: z.object({
+    question: z.string(),
+    paths: z.array(Path.ref),
+  }),
+  component: stub,
+})
+
 export const Checklist = defineComponent({
   name: 'Checklist',
   description: 'Things to bring or do. The reader ticks them (state kept in the letter).',
@@ -90,7 +112,7 @@ export const Screen = defineComponent({
   props: z.object({
     picture: Picture.ref,
     title: z.string(),
-    lines: z.array(z.union([Line.ref, Fact.ref, Choice.ref, Checklist.ref])),
+    lines: z.array(z.union([Line.ref, Fact.ref, Choice.ref, Decision.ref, Checklist.ref])),
     actions: z.array(BigButton.ref).optional(),
     tone: z.enum(['info', 'todo', 'warning', 'good']).optional(),
   }),
@@ -154,7 +176,18 @@ let headless: ReturnType<typeof createLibrary> | null = null
 
 export function getHeadlessLibrary(): ReturnType<typeof createLibrary> {
   headless ??= createLibrary({
-    components: [Screens, Screen, Picture, Line, Fact, Choice, Checklist, BigButton],
+    components: [
+      Screens,
+      Screen,
+      Picture,
+      Line,
+      Fact,
+      Choice,
+      Decision,
+      Path,
+      Checklist,
+      BigButton,
+    ],
     actions: libraryActions,
     root: 'Screens',
     id: 'easy-read',

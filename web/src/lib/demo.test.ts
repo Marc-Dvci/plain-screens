@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { LANGUAGES, LETTER_KINDS, type Recording } from '@shared/types'
+import { LANGUAGES, LETTER_KINDS, type PathChoice, type Recording } from '@shared/types'
 import { createDemoTransport, DemoQuestionError, kindQuestions, suggestedQuestions } from './demo'
 import type { Transport } from './transport'
 
@@ -31,6 +31,13 @@ const recording: Recording = {
       chunks: [{ t: 0, delta: 'simpler' }],
     },
   ],
+  paths: [
+    {
+      path: { label: 'Appeal', kind: 'appeal' },
+      chunks: [{ t: 0, delta: 'appeal' }],
+      repairs: [{ violations: [], chunks: [{ t: 0, delta: 'appeal repaired' }] }],
+    },
+  ],
   finalProgram: '',
 }
 
@@ -50,6 +57,7 @@ function fakeLive(): Transport {
     screens: vi.fn(async () => undefined),
     repair: vi.fn(async (_r, onDelta) => onDelta('live repair')),
     ask: vi.fn(async (_r, onDelta) => onDelta('live answer')),
+    choose: vi.fn(async (_r, onDelta) => onDelta('live path')),
   }
 }
 
@@ -100,6 +108,18 @@ describe('demo transport', () => {
     const transport = createDemoTransport(recording, { screensDone: true })
     const repair = { program: '', violations: [], facts: [], language: 'en' as const }
     expect(await collect((d) => transport.repair(repair, d))).toBe('')
+  })
+
+  it('replays a path with its own repair, and refuses one it does not hold', async () => {
+    const transport = createDemoTransport(recording, { screensDone: true })
+    const repair = { program: '', violations: [], facts: [], language: 'en' as const }
+    const path = { label: 'Appeal', kind: 'appeal' } as const
+    const choose = (p: PathChoice) =>
+      collect((d) => transport.choose({ path: p, text: '', ...request }, d))
+    expect(await choose(path)).toBe('appeal')
+    expect(await collect((d) => transport.repair(repair, d))).toBe('appeal repaired')
+    expect(await collect((d) => transport.repair(repair, d))).toBe('')
+    await expect(choose({ label: 'Pay', kind: 'pay' })).rejects.toBeInstanceOf(DemoQuestionError)
   })
 
   it('shows the recorded questions as taps, not the requests for a simpler screen', () => {

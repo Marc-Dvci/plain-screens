@@ -1,6 +1,5 @@
-import { screenActions } from './actions'
 import { t } from './i18n'
-import type { Deadline, Fact, Language } from './types'
+import type { Deadline, Language } from './types'
 
 /**
  * Dates are written by code, never by the model: the program carries
@@ -77,6 +76,22 @@ export function relativeHint(
   return dayPhrase(language, n, days < 0)
 }
 
+/**
+ * The day count under a date: "in 12 days" for any date ahead, "2 days late" only for a deadline of the letter.
+ * The day a letter was written has passed too, and nobody is late for it.
+ */
+export function dateHint(
+  value: string,
+  language: Language,
+  deadlines: Deadline[],
+  today: Date = new Date(),
+): string | null {
+  const days = daysUntil(value, today)
+  if (days === null) return null
+  if (days < 0 && !deadlines.some((d) => d.date.trim() === value.trim())) return null
+  return relativeHint(value, language, today)
+}
+
 /** "in 12 days" / "2 days late", with the plural forms each language needs. */
 function dayPhrase(language: Language, n: number, late: boolean): string {
   switch (language) {
@@ -113,54 +128,6 @@ function dayPhrase(language: Language, n: number, late: boolean): string {
 export function isOverdue(value: string, today: Date = new Date()): boolean {
   const days = daysUntil(value, today)
   return days !== null && days < 0
-}
-
-/**
- * The date the home screen and the pay helper fall back on when the screens carry no @Pay or @Remind: the earliest
- * deadline still ahead (the last one when all have passed), else the first date fact.
- */
-export function primaryDate(
-  facts: Fact[],
-  deadlines: Deadline[],
-  today: Date = new Date(),
-): string | null {
-  const dates = deadlines
-    .map((d) => d.date.trim())
-    .filter((d) => parseISODate(d))
-    .sort()
-  const deadline = dates.find((d) => !isOverdue(d, today)) ?? dates[dates.length - 1]
-  if (deadline) return deadline
-  const fact = facts.find((f) => f.kind === 'date' && parseISODate(f.value))
-  return fact ? fact.value.trim() : null
-}
-
-/**
- * The amount the home screen and the pay helper fall back on: the letter's only amount. A letter with several
- * (30 euros by one date, 60 euros after) gives none, so an amount is never paired with another amount's date.
- */
-export function primaryAmount(facts: Fact[]): string | null {
-  const amounts = [...new Set(facts.filter((f) => f.kind === 'amount').map((f) => f.value.trim()))]
-  return amounts.length === 1 ? amounts[0]! : null
-}
-
-/**
- * The letter's next step, read from its screens' own actions so an amount and its date always belong together:
- * the first @Pay (amount and due date), else the first @Remind (what and when). Null when there is neither.
- */
-export function nextStep(
-  program: string,
-):
-  | { kind: 'pay'; amount: string; date: string }
-  | { kind: 'remind'; title: string; date: string }
-  | null {
-  const actions = screenActions(program)
-  const pay = actions.find((a) => a.name === 'Pay')?.params
-  if (pay?.amount && pay.due && parseISODate(pay.due))
-    return { kind: 'pay', amount: pay.amount, date: pay.due }
-  const remind = actions.find((a) => a.name === 'Remind')?.params
-  if (remind?.date && remind.title && parseISODate(remind.date))
-    return { kind: 'remind', date: remind.date, title: remind.title }
-  return null
 }
 
 /** A whole amount the way Easy Read writes it: "84.00 euros" becomes "84 euros"; "84.50 euros" stays. */

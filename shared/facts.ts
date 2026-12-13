@@ -134,9 +134,36 @@ const unit = '(?:euros?|eur|€|£|gbp|pounds?|\\$|usd|dollars?|zł|pln|₴|uah)
 const digits = '(?:\\d{1,3}(?:[., \\u00a0]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?'
 const moneyPattern = `(?<![\\p{L}\\d.,+\\-])(?:${unit}[ \\t]*${digits}|${digits}[ \\t]*${unit})(?![\\p{L}\\d]|[.,]\\d)`
 
-/** Include amounts the model may have overlooked when it extracted the letter. */
-export function printedAmounts(text: string): Set<string | null> {
-  return new Set(Array.from(text.matchAll(new RegExp(moneyPattern, 'giu')), (m) => money(m[0])))
+/** Every amount a text prints, with its currency and minor units, including ones the model overlooked. */
+export function amountSpans(text: string): (SourceSpan & { amount: string })[] {
+  return Array.from(text.matchAll(new RegExp(moneyPattern, 'giu'))).flatMap((m) => {
+    const amount = money(m[0])
+    return amount ? [{ amount, start: m.index!, end: m.index! + m[0].length }] : []
+  })
+}
+
+export function printedAmounts(text: string): Set<string> {
+  return new Set(amountSpans(text).map((a) => a.amount))
+}
+
+const IBAN =
+  /(?<![\p{L}\d])[A-Z]{2}\d{2}(?:[ \u00a0]?[A-Z0-9]{4}){2,7}(?:[ \u00a0]?[A-Z0-9]{1,3})?(?![\p{L}\d])/gu
+
+/** An IBAN carries its own check digits (ISO 7064, mod 97), so a digit misread from a photo is caught here. */
+export function validIban(value: string): boolean {
+  const compact = value.replace(/\s/g, '').toUpperCase()
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(compact)) return false
+  let rest = 0
+  for (const c of compact.slice(4) + compact.slice(0, 4)) {
+    const n = parseInt(c, 36)
+    rest = (rest * (n > 9 ? 100 : 10) + n) % 97
+  }
+  return rest === 1
+}
+
+/** The distinct IBANs a text prints, without their spaces. */
+export function printedIbans(text: string): Set<string> {
+  return new Set((text.match(IBAN) ?? []).map((iban) => iban.replace(/\s/g, '')))
 }
 
 /** Compare a full amount and currency, keeping cents out of integer reference numbers. */
@@ -180,7 +207,7 @@ export function evidence(fact: Pick<Fact, 'kind' | 'value'>, text: string): Sour
     pattern = new RegExp(moneyPattern, 'giu')
   } else if (fact.kind === 'phone') {
     if (!/^\+?[\d ()-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, ''))) return []
-    pattern = /((?<![\d+])\+?\d(?:[ ()-]*\d){5,14})(?!\d|[ ()-]+\d)/g
+    pattern = /((?<![\d+])\+?\d(?:(?:[ -]{0,2}|\)[ -]?|[ -]?\(0\)[ -]?)\d){5,14})(?!\d|[ -]+\d)/g
   } else {
     if (fact.kind === 'time' && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return []
     const exact = escaped(value).replace(/\s+/g, '[ \\t]+')
@@ -208,6 +235,20 @@ export function evidence(fact: Pick<Fact, 'kind' | 'value'>, text: string): Sour
     spans.push({ start, end })
   }
   return spans
+}
+
+/**
+ * A sentence the model copied from the letter, as the letter prints it, or undefined when the letter does not say it.
+ * Line breaks, spaces and quotation marks may differ; the words may not.
+ */
+export function quoteInText(quote: string, text: string): string | undefined {
+  const words = quote.match(/[\p{L}\d]+/gu) ?? []
+  if (words.length < 3) return
+  const pattern = new RegExp(
+    `(?<![\\p{L}\\d])${words.join('[^\\p{L}\\d]{1,4}')}(?![\\p{L}\\d])`,
+    'iu',
+  )
+  return pattern.exec(text)?.[0].replace(/\s+/g, ' ')
 }
 
 export function filterFactsByText(facts: Fact[], text: string): Fact[] {

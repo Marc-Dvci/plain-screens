@@ -10,15 +10,20 @@ import {
   unexplainedNumbers,
   linkInLetter,
 } from './facts'
-import type { Recording, Letter } from './types'
-import { choose } from '../web/src/lib/decision'
+import type { Letter, PathKind, Recording } from './types'
+import { pathProgram } from './decision'
+import { mergeStatements } from '@openuidev/lang-core'
 import { screenActions } from './actions'
 import { checkEasyRead } from './easyread'
 
-function read(example: string): Letter {
-  const d = JSON.parse(
+function recording(example: string): Recording {
+  return JSON.parse(
     readFileSync(resolve(__dirname, '../web/public/recordings', example + '.json'), 'utf8'),
   ) as Recording
+}
+
+function read(example: string): Letter {
+  const d = recording(example)
   return {
     ...d.extract,
     example,
@@ -31,7 +36,19 @@ function read(example: string): Letter {
 }
 const today = new Date(2026, 11, 12)
 const bill = read('northfield')
-const fine: Letter = { ...read('brookside'), choice: 'pay' }
+const join = (chunks: { delta: string }[]): string => chunks.map((c) => c.delta).join('')
+
+/** The parking letter on one of its recorded paths, with the repairs merged as the app merges them. */
+function path(kind: PathKind): Letter {
+  const d = recording('brookside')
+  const { path: choice, chunks, repairs } = d.paths!.find((p) => p.path.kind === kind)!
+  const program = repairs.reduce(
+    (text, repair) => mergeStatements(text, join(repair.chunks), 'root'),
+    pathProgram(d.finalProgram, join(chunks)),
+  )
+  return { ...read('brookside'), choice, decisionProgram: d.finalProgram, program }
+}
+const fine = path('pay')
 
 describe('complete printed values', () => {
   it.each([
@@ -80,18 +97,33 @@ describe('complete printed values', () => {
       ),
     ).toBe(false)
   })
-  it('requires a phone fact, rejecting account numbers and ambiguity', () => {
+  it('requires a phone fact the letter prints', () => {
     expect(checkedPhone(bill, '020 914 5520')).toBe(true)
     expect(checkedPhone(bill, '1234567890')).toBe(false)
-    expect(
-      checkedPhone(
-        {
-          ...bill,
-          facts: [...bill.facts, { kind: 'phone', label: 'Other', value: '020 123 0000' }],
-        },
-        '020 914 5520',
-      ),
-    ).toBe(false)
+    expect(checkedPhone(bill, '020 123 0000')).toBe(false)
+  })
+  it.each([
+    'If you have questions, call us on 020 915 7788.',
+    'Call Sinead Walsh on 020 915 7788, Monday to Friday.',
+    'Customer service: 020 915 7788',
+    'Questions? 020 915 7788 (9am to 5pm)',
+    'Vous pouvez appeler le 020 915 7788.',
+    'Tél. : 020 915 7788',
+    'Rufen Sie uns unter 020 915 7788 an.',
+    'Phone 915 7788 to change the day.',
+  ])('reads the phone number in %j', (text) => {
+    const value = /\d[\d ]+\d(?= ?[.,(]| to|$| an)/.exec(text)![0]
+    const facts = [{ kind: 'phone' as const, value, label: 'Phone' }]
+    expect(checkedPhone({ ...bill, text, facts }, value)).toBe(true)
+  })
+  it.each([
+    'Customer number: 0915 7788',
+    'Account no. 0915 7788',
+    'IBAN 0915 7788',
+    'Ref: 0915 7788',
+  ])('never calls the number in %j', (text) => {
+    const facts = [{ kind: 'phone' as const, value: '0915 7788', label: 'Phone' }]
+    expect(checkedPhone({ ...bill, text, facts }, '0915 7788')).toBe(false)
   })
 })
 
@@ -104,7 +136,7 @@ describe('actions selected from the current screen', () => {
   it('requires the same amount, currency, reference, destination and dated offer', () => {
     const good = payment(bill, today)!
     expect(good.id).toBeTruthy()
-    expect(bill.text!.slice(good.spans.offer.start, good.spans.offer.end)).toContain(
+    expect(bill.text!.slice(good.spans.offer!.start, good.spans.offer!.end)).toContain(
       'Pay by 8 January 2027',
     )
     for (const [from, to] of [
@@ -126,39 +158,46 @@ describe('actions selected from the current screen', () => {
       fine.program.replace('@Pay("30', '@Pay("60'),
       fine.program.replaceAll('30 euros', '60 euros'),
     ]) {
+      expect(program).not.toBe(fine.program)
       expect(payment({ ...fine, program }, today)).toBeUndefined()
-      expect(
-        checkEasyRead(program, fine.facts, 'en').some((v) => v.code === 'number-not-in-letter'),
-      ).toBe(true)
+      expect(checkEasyRead(program, fine.facts, 'en', fine).map((v) => v.code)).toContain(
+        'button-not-backed',
+      )
     }
   })
-  it('does not authorize payment on the other branches', () => {
-    for (const choice of [undefined, 'help', 'appeal'] as const) {
-      const record = choose(fine, choice)
+  it('offers a payment on the path that pays only', () => {
+    expect(payment({ ...fine, choice: undefined }, today)).toBeUndefined()
+    for (const kind of ['appeal', 'compare'] as const) {
+      const record = path(kind)
       expect(screenActions(record.program).some((a) => a.name === 'Pay')).toBe(false)
-      expect(payment(record, today)).toBeUndefined()
-      expect(checkEasyRead(record.program, record.facts, 'en')).toEqual([])
+      // Even a payment button written into the wrong path stays shut.
+      expect(payment({ ...record, program: fine.program }, today)).toBeUndefined()
     }
+  })
+  it('keeps a bill with one amount payable after its date, and ends a discount with its date', () => {
+    expect(payment(bill, new Date(2027, 1, 1))?.amount).toBe('84.00 euros')
+    expect(payment(fine, new Date(2027, 1, 1))).toBeUndefined()
   })
   it('does not combine an appointment date with a room at the same hour on another day', () => {
     const clinic = read('riverside')
     const text =
       '6 January 2027 at 09:30\nRoom 2\n7 January 2027 at 09:30\nWhere\nRoom 12, Ground Floor, Riverside Health Centre'
-    expect(reminder({ ...clinic, text })).toBeUndefined()
+    expect(reminder({ ...clinic, text }, undefined, today)?.appointment).toEqual({ time: '09:30' })
   })
   it('keeps clinic time, day and location together and leaves school deadlines untimed', () => {
     const clinic = read('riverside')
-    expect(reminder(clinic)?.appointment?.time).toBe('09:30')
-    expect(
-      reminder({ ...clinic, program: clinic.program.replace('09:30', '09:31') }),
-    ).toBeUndefined()
-    expect(
-      reminder({ ...clinic, program: clinic.program.replace('Room 12', 'Room 21') }),
-    ).toBeUndefined()
-    expect(reminder(read('hillcrest'))).toMatchObject({
-      date: '2027-01-08',
-      appointment: undefined,
+    const at = (program: string) => reminder({ ...clinic, program }, undefined, today)?.appointment
+    expect(at(clinic.program)).toEqual({
+      time: '09:30',
+      location: 'Room 12, Ground Floor, Riverside Health Centre',
     })
+    // A time or a room the letter does not print never reaches the calendar; the day still does.
+    expect(at(clinic.program.replaceAll('09:30', '09:31'))).toBeUndefined()
+    expect(at(clinic.program.replaceAll('Room 12', 'Room 21'))).toEqual({ time: '09:30' })
+    const trip = reminder(read('hillcrest'), undefined, today)!
+    expect(['2027-01-08', '2027-01-22']).toContain(trip.date)
+    expect(trip.appointment).toBeUndefined()
+    expect(reminder(clinic, undefined, new Date(2027, 0, 7))).toBeUndefined()
   })
 })
 

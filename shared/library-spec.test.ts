@@ -13,6 +13,8 @@ describe('the Easy Read library', () => {
       'Line',
       'Fact',
       'Choice',
+      'Decision',
+      'Path',
       'Checklist',
       'BigButton',
     ]) {

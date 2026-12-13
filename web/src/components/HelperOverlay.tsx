@@ -5,18 +5,28 @@ import { useState } from 'react'
 import { Icon } from './icons'
 import { Overlay } from './Overlay'
 
-/** Ask a helper: a short summary the reader can share with someone they trust. */
+/** Ask a helper: a short note the reader can change, then share with someone they trust. */
 export function HelperOverlay({
   summary,
+  steps = [],
   language,
   onClose,
 }: {
   summary: string
+  /** What is left to do on the path the reader chose. */
+  steps?: string[]
   language: Language
   onClose: () => void
 }): React.ReactElement {
   // The model writes dates as YYYY-MM-DD; the helper reads them the way the screens show them.
-  const text = summary.replace(/\d{4}-\d{2}-\d{2}/g, (iso) => formatDate(iso, language))
+  const [text, setText] = useState(() =>
+    [
+      summary.replace(/\d{4}-\d{2}-\d{2}/g, (iso) => formatDate(iso, language)),
+      ...(steps.length > 0
+        ? ['', t(language, 'stillToDo'), ...steps.map((step) => `- ${step}`)]
+        : []),
+    ].join('\n'),
+  )
   const [copied, setCopied] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
@@ -40,7 +50,16 @@ export function HelperOverlay({
   return (
     <Overlay title={t(language, 'askHelper')} language={language} onClose={onClose}>
       <p className="ps-secondary">{t(language, 'askHelperText')}</p>
-      <p className="ps-helper-summary">{text}</p>
+      <label className="ps-secondary" htmlFor="helper-note">
+        {t(language, 'editNote')}
+      </label>
+      <textarea
+        id="helper-note"
+        className="ps-textarea ps-helper-summary"
+        rows={Math.min(9, text.split('\n').length + 2)}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
       <div className="ps-overlay-actions">
         {canShare ? (
           <button

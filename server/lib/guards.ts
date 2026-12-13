@@ -1,5 +1,6 @@
 import {
   LANGUAGES,
+  PATH_KINDS,
   type Fact,
   type Language,
   type LetterKind,
@@ -48,7 +49,23 @@ const factSchema = z.object({ kind: z.string(), value: z.string(), label: z.stri
 const languageSchema = z.enum(LANGUAGES)
 const violationSchema = z.object({ code: z.string(), statementId: z.string(), message: z.string() })
 
+const pathSchema = z.object({ label: z.string().min(1).max(80), kind: z.enum(PATH_KINDS) })
+/** What the letter says about choosing a path, and the path the reader chose. */
+const decisionSchema = {
+  exclusive: z.string().max(1000).optional(),
+  choice: pathSchema.optional(),
+}
+
 export const screensBodySchema = z.object({
+  text: z.string().max(MAX_TEXT_CHARS),
+  facts: z.array(factSchema),
+  language: languageSchema,
+  exclusive: decisionSchema.exclusive,
+})
+
+export const chooseBodySchema = z.object({
+  path: pathSchema,
+  program: z.string().max(60_000),
   text: z.string().max(MAX_TEXT_CHARS),
   facts: z.array(factSchema),
   language: languageSchema,
@@ -59,6 +76,7 @@ export const repairBodySchema = z.object({
   violations: z.array(violationSchema),
   facts: z.array(factSchema).default([]),
   language: languageSchema,
+  ...decisionSchema,
 })
 
 export const askBodySchema = z.object({
@@ -68,6 +86,7 @@ export const askBodySchema = z.object({
   text: z.string().max(MAX_TEXT_CHARS).default(''),
   facts: z.array(factSchema),
   language: languageSchema,
+  ...decisionSchema,
 })
 
 export const extractJsonBodySchema = z.object({
@@ -135,6 +154,7 @@ export const extractSchema = z.object({
   kind: z.string(),
   facts: z.array(factSchema).default([]),
   deadlines: z.array(z.object({ date: z.string(), label: z.string() })).default([]),
+  exclusive: z.string().nullish(),
 })
 
 export type { Violation }

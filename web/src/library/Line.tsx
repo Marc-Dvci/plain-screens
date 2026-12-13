@@ -2,6 +2,7 @@ import { defineComponent, type ComponentRenderProps } from '@openuidev/react-lan
 import { Line as spec } from '@shared/library-spec'
 import { plainAmounts } from '@shared/dates'
 import type { z } from 'zod'
+import { Checked } from './Checked'
 import { useLetter } from './context'
 
 type Props = z.infer<typeof spec.props>
@@ -12,13 +13,14 @@ export const Line = defineComponent({
   description: spec.description,
   props: spec.props,
   component: ({ props, renderNode, statementId }: ComponentRenderProps<Props>) => {
-    const { activeLineId, isStreaming } = useLetter()
-    if (isStreaming && /\d/.test(props.text ?? '')) return null
+    const { activeLineId } = useLetter()
     const active = statementId != null && statementId === activeLineId
     return (
       <div className="ps-line" data-active={active}>
         {props.picture ? <span className="ps-line-pic">{renderNode(props.picture)}</span> : null}
-        <p>{plainAmounts(props.text ?? '')}</p>
+        <p>
+          <Checked text={plainAmounts(props.text ?? '')} />
+        </p>
       </div>
     )
   },

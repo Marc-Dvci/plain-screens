@@ -1,7 +1,8 @@
 import { defineComponent, type ComponentRenderProps } from '@openuidev/react-lang'
 import { Fact as spec } from '@shared/library-spec'
-import { formatDate, isOverdue, plainAmounts, relativeHint } from '@shared/dates'
+import { dateHint, formatDate, isOverdue, plainAmounts } from '@shared/dates'
 import type { z } from 'zod'
+import { Checked } from './Checked'
 import { sourceLabel } from '../lib/local'
 import { useLetter } from './context'
 import { Pictogram } from './Pictogram'
@@ -17,10 +18,18 @@ export const Fact = defineComponent({
   description: spec.description,
   props: spec.props,
   component: ({ props, statementId }: ComponentRenderProps<Props>) => {
-    const { language, activeLineId, isStreaming, example, canCall, showSource } = useLetter()
+    const {
+      language,
+      activeLineId,
+      isStreaming,
+      example,
+      canCall,
+      showSource,
+      deadlines,
+      unchecked,
+    } = useLetter()
     const kind = props.kind ?? 'reference'
     const raw = props.value ?? ''
-    if (isStreaming) return null
     const keyword = KIND_KEYWORD[kind] ?? 'document'
 
     let value = kind === 'amount' ? plainAmounts(raw) : raw
@@ -28,8 +37,8 @@ export const Fact = defineComponent({
     let overdue = false
     if (kind === 'date') {
       value = formatDate(raw, language)
-      hint = relativeHint(raw, language)
-      overdue = isOverdue(raw)
+      hint = unchecked ? null : dateHint(raw, language, deadlines ?? [])
+      overdue = hint !== null && isOverdue(raw)
     }
 
     // A number (phone, amount, reference, time) stays on one line, sized to fit the column:
@@ -61,7 +70,7 @@ export const Fact = defineComponent({
             {kind === 'phone' && !isStreaming && !example && (!canCall || canCall(raw)) ? (
               <a href={`tel:${raw.replace(/[^\d+]/g, '')}`}>{value}</a>
             ) : (
-              value
+              <Checked text={value} />
             )}
           </span>
           {hint ? (

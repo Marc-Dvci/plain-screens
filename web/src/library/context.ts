@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Language } from '@shared/types'
+import type { Deadline, Language, PathChoice } from '@shared/types'
 
 /**
  * What the host (the Letter page) gives the library components: the screens
@@ -15,11 +15,15 @@ export interface LetterContextValue {
   /** statementId of the line currently spoken, for highlighting. */
   activeLineId: string | null
   isStreaming: boolean
+  /** The program on screen has not passed the checker yet, so its numbers stay hidden. */
+  unchecked?: boolean
   example?: boolean
   canCall?: (phone: string) => boolean
   allowed?: (label: string) => boolean
   showSource?: (kind: string, value: string) => void
-  pick?: (index: number) => void
+  /** The letter's deadlines: only these can be late. */
+  deadlines?: Deadline[]
+  choosePath?: (path: PathChoice) => void
 }
 
 const fallback: LetterContextValue = {

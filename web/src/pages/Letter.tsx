@@ -1,17 +1,23 @@
 import { Renderer, type LibraryActionEvent } from '@openuidev/react-lang'
-import type { ParseResult } from '@openuidev/lang-core'
+import type { ElementNode, ParseResult } from '@openuidev/lang-core'
 import { buildICS } from '@shared/ics'
-import { formatDate, plainAmounts, relativeHint } from '@shared/dates'
-import { checkEasyRead } from '@shared/easyread'
+import { dateHint, formatDate, plainAmounts } from '@shared/dates'
+import { decisionPaths, openSteps, pathProgram, pathsOf, ticksKey } from '@shared/decision'
+import { checkEasyRead, type LetterContext as CheckedLetter } from '@shared/easyread'
 import { type SourceSpan } from '@shared/facts'
 import { actionSteps, screenActions } from '@shared/actions'
-import { payment, reminder, matches, checkedPhone, sourceFor } from '@shared/tasks'
-import { choose } from '../lib/decision'
+import { actionProblem, checkedPhone, matches, payment, reminder, sourceFor } from '@shared/tasks'
 import { localCopy, searchNotice } from '../lib/local'
 import type { FactKind } from '@shared/types'
 import { t } from '@shared/i18n'
 import { notUnderstandQuestion } from '@shared/prompts'
-import type { ExtractResult, Language, Letter as LetterRecord, Violation } from '@shared/types'
+import type {
+  ExtractResult,
+  Language,
+  Letter as LetterRecord,
+  PathChoice,
+  Violation,
+} from '@shared/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AskBar } from '../components/AskBar'
@@ -58,27 +64,27 @@ interface NavState {
 
 const MAX_REPAIR_ROUNDS = 2
 
+/** A button works only when the letter backs it: see shared/tasks.ts. */
 function authorize(
   record: LetterRecord,
   name: string,
   params: Record<string, unknown>,
   index: number,
-) {
-  const found = screenActions(record.program).some((action) => matches(action, name, params, index))
-  if (!found || record.local) return false
-  switch (name) {
-    case 'Pay':
-      return payment(record)?.index === index
-    case 'Remind':
-      return !!reminder(record, index)
-    case 'Call':
-      return typeof params.phone === 'string' && checkedPhone(record, params.phone)
-    case 'AskHelper':
-      return typeof params.summary === 'string'
-    case 'Done':
-      return true
-    default:
-      return false
+): boolean {
+  if (record.local) return false
+  const action = screenActions(record.program).find((a) => matches(a, name, params, index))
+  return !!action && actionProblem(record, action) === null
+}
+
+/** What the checker needs from a letter besides its facts. */
+function checkedLetter(record: LetterRecord): CheckedLetter {
+  return {
+    text: record.text,
+    kind: record.kind,
+    deadlines: record.deadlines,
+    exclusive: record.exclusive,
+    choice: record.choice,
+    paths: record.decisionProgram ? decisionPaths(record.decisionProgram) : undefined,
   }
 }
 
@@ -86,11 +92,6 @@ function reviewed(record: LetterRecord, program: string) {
   return !checkEasyRead(program, record.facts, record.language).some(
     (v) => v.code === 'number-not-in-letter' || v.code === 'date-format',
   )
-}
-
-function initial(record: LetterRecord) {
-  if (record.example !== 'brookside') return record
-  return choose(record, record.choice)
 }
 
 /** When the work is done, what the reader was told about it stays: what a repair fixed, or what was left out. */
@@ -166,6 +167,7 @@ export function Letter(): React.ReactElement {
       const current = letterRef.current
       if (!current) return
       const next = { ...current, ...patch }
+      if (next.choice) next.branches = { ...next.branches, [next.choice.label]: next.program }
       setLetterBoth(next)
       void saveLetter(next).catch(() =>
         setStatus({ kind: 'error', message: t(next.language, 'errorGeneric') }),
@@ -176,13 +178,11 @@ export function Letter(): React.ReactElement {
 
   /** Check the program and repair up to two rounds, merging each repaired statement once it is complete. */
   const checkAndRepair = useCallback(
-    async (
-      program: string,
-      facts: ExtractResult['facts'],
-      language: Language,
-      transport: Transport,
-    ) => {
-      let violations: Violation[] = checkEasyRead(program, facts, language)
+    async (program: string, record: LetterRecord, transport: Transport) => {
+      const { facts, language, exclusive, choice } = record
+      const check = (text: string): Violation[] =>
+        checkEasyRead(text, facts, language, checkedLetter(record))
+      let violations = check(program)
       let rounds = 0
       let current = program
       while (violations.length > 0 && rounds < MAX_REPAIR_ROUNDS) {
@@ -191,18 +191,21 @@ export function Letter(): React.ReactElement {
         let patch = ''
         setStreamingBoth(true)
         let applied = ''
-        await transport.repair({ program: current, violations, facts, language }, (delta) => {
-          patch += delta
-          // Each statement is swapped in once it is complete, so the screens never lose a page mid-repair.
-          const done = completeStatements(patch)
-          if (done !== applied) {
-            applied = done
-            setResponseBoth(mergeRepair(current, done))
-          }
-        })
+        await transport.repair(
+          { program: current, violations, facts, language, exclusive, choice },
+          (delta) => {
+            patch += delta
+            // Each statement is swapped in once it is complete, so the screens never lose a page mid-repair.
+            const done = completeStatements(patch)
+            if (done !== applied) {
+              applied = done
+              setResponseBoth(mergeRepair(current, done))
+            }
+          },
+        )
         current = mergeRepair(current, patch)
         setResponseBoth(current)
-        violations = checkEasyRead(current, facts, language)
+        violations = check(current)
         const message = repairMessage(before, violations, language)
         // Say what was fixed, and nothing when the repair fixed nothing.
         setStatus(message ? { kind: 'repaired', message } : null)
@@ -219,8 +222,7 @@ export function Letter(): React.ReactElement {
         setResponseBoth(current)
         setStatus({ kind: 'info', message: t(language, 'droppedNumbers') })
       }
-      if (!screenCount(current) || !reviewed({ ...letterRef.current!, facts, language }, current))
-        throw new Error('Review failed')
+      if (!screenCount(current) || !reviewed(record, current)) throw new Error('Review failed')
       return current
     },
     [setResponseBoth, setStreamingBoth],
@@ -233,7 +235,12 @@ export function Letter(): React.ReactElement {
         setStatus({ kind: 'writing' })
         let program = ''
         await transport.screens(
-          { text: extract.text, facts: extract.facts, language: record.language },
+          {
+            text: extract.text,
+            facts: extract.facts,
+            language: record.language,
+            exclusive: record.exclusive,
+          },
           (delta) => {
             program += delta
             setResponseBoth(program)
@@ -248,15 +255,13 @@ export function Letter(): React.ReactElement {
           return
         }
         retryRef.current = null
-        const final = await checkAndRepair(program, extract.facts, record.language, transport)
-        const complete = initial({ ...record, program: final })
-        setResponseBoth(complete.program)
-        persist(complete)
-        setIndexBoth(0)
+        const final = await checkAndRepair(program, record, transport)
+        setResponseBoth(final)
+        persist({ ...record, program: final })
+        // A reader who has turned the page while the screens were written stays there.
+        setIndexBoth(Math.min(indexRef.current, screenCount(final) - 1))
         setStreamingBoth(false)
-        if (checkEasyRead(final, extract.facts, record.language).length === 0) {
-          setStatus(keepNotice)
-        }
+        setStatus(keepNotice)
       } catch {
         setResponseBoth('')
         setStreamingBoth(false)
@@ -271,8 +276,7 @@ export function Letter(): React.ReactElement {
   useEffect(() => {
     let cancelled = false
     async function init(): Promise<void> {
-      const loaded = id ? await loadLetter(id) : undefined
-      const saved = loaded ? { ...initial(loaded), done: loaded.done } : undefined
+      const saved = id ? await loadLetter(id) : undefined
       if (cancelled) return
       if (saved) {
         setLetterBoth(saved)
@@ -283,6 +287,7 @@ export function Letter(): React.ReactElement {
           kind: saved.kind,
           facts: saved.facts,
           deadlines: saved.deadlines,
+          exclusive: saved.exclusive,
         }
         checklistRef.current = saved.checklist
         setChecklist(saved.checklist)
@@ -320,6 +325,7 @@ export function Letter(): React.ReactElement {
           language,
           facts: extract.facts,
           deadlines: extract.deadlines,
+          exclusive: extract.exclusive,
           text: extract.text,
           program: '',
           checklist: {},
@@ -348,6 +354,7 @@ export function Letter(): React.ReactElement {
           language,
           facts: extract.facts,
           deadlines: extract.deadlines,
+          exclusive: extract.exclusive,
           text: extract.text,
           program: '',
           checklist: {},
@@ -415,8 +422,9 @@ export function Letter(): React.ReactElement {
   }, [count, overlay, setIndexBoth])
 
   const toggleChecklist = useCallback(
-    (name: string, index: number) => {
+    (title: string, index: number) => {
       const current = checklistRef.current
+      const name = letterRef.current ? ticksKey(letterRef.current, title) : title
       const items = [...(current[name] ?? [])]
       items[index] = !items[index]
       const next = { ...current, [name]: items }
@@ -446,6 +454,8 @@ export function Letter(): React.ReactElement {
             text: extract.text,
             facts: extract.facts,
             language: record.language,
+            exclusive: record.exclusive,
+            choice: record.choice,
           },
           (delta) => {
             answer += delta
@@ -474,7 +484,7 @@ export function Letter(): React.ReactElement {
         }
         retryRef.current = null
         setResponseBoth(merged)
-        const final = await checkAndRepair(merged, extract.facts, record.language, transport)
+        const final = await checkAndRepair(merged, record, transport)
         setResponseBoth(final)
         persist({ program: final })
         setStreamingBoth(false)
@@ -489,6 +499,92 @@ export function Letter(): React.ReactElement {
     },
     [checkAndRepair, persist, setIndexBoth, setResponseBoth, setStreamingBoth],
   )
+
+  /** Show a program the app already has: a path written earlier, or the decision itself. */
+  const showScreens = useCallback(
+    (patch: Partial<LetterRecord> & { program: string }) => {
+      stopSpeech()
+      setSpeaking(false)
+      setActiveLineId(null)
+      setOverlay(null)
+      setStatus(null)
+      setDone(false)
+      setResponseBoth(patch.program)
+      setIndexBoth(0)
+      window.scrollTo({ top: 0 })
+      persist({ ...patch, done: false })
+    },
+    [persist, setIndexBoth, setResponseBoth],
+  )
+
+  /** The reader picked a path of the Decision: the model writes its screens as an edit of the ones that asked. */
+  const choosePath = useCallback(
+    async (path: PathChoice) => {
+      const transport = transportRef.current
+      const record = letterRef.current
+      if (!transport || !record || streamingRef.current) return
+      const decisionProgram = record.decisionProgram ?? record.program
+      const before = record.branches?.[path.label]
+      if (before) {
+        showScreens({ choice: path, decisionProgram, program: before })
+        return
+      }
+      const next: LetterRecord = { ...record, choice: path, decisionProgram, done: false }
+      setDone(false)
+      setStatus({ kind: 'writing' })
+      setStreamingBoth(true)
+      try {
+        let edit = ''
+        await transport.choose(
+          {
+            path,
+            program: decisionProgram,
+            text: record.text ?? '',
+            facts: record.facts,
+            language: record.language,
+          },
+          (delta) => {
+            edit += delta
+            const program = pathProgram(decisionProgram, completeStatements(edit))
+            if (program === decisionProgram || program === responseRef.current) return
+            if (responseRef.current === record.program) {
+              setIndexBoth(0)
+              window.scrollTo({ top: 0 })
+            }
+            setResponseBoth(program)
+          },
+        )
+        const written = pathProgram(decisionProgram, edit)
+        if (written === decisionProgram) throw new Error('No screens for this path')
+        setResponseBoth(written)
+        const final = await checkAndRepair(written, next, transport)
+        retryRef.current = null
+        setResponseBoth(final)
+        persist({ ...next, program: final })
+        setIndexBoth(Math.min(indexRef.current, screenCount(final) - 1))
+        setStreamingBoth(false)
+        setStatus(keepNotice)
+      } catch (error) {
+        setResponseBoth(record.program)
+        setIndexBoth(0)
+        setStreamingBoth(false)
+        const demo = error instanceof DemoQuestionError
+        retryRef.current = demo ? null : () => void choosePath(path)
+        setStatus(
+          demo
+            ? { kind: 'info', message: t(record.language, 'demoAskLine') }
+            : { kind: 'error', message: t(record.language, 'errorGeneric') },
+        )
+      }
+    },
+    [checkAndRepair, persist, setIndexBoth, setResponseBoth, setStreamingBoth, showScreens],
+  )
+
+  const changeChoice = useCallback(() => {
+    const record = letterRef.current
+    if (!record?.decisionProgram || streamingRef.current) return
+    showScreens({ choice: undefined, program: record.decisionProgram })
+  }, [showScreens])
 
   const readAloud = useCallback(() => {
     if (speaking) {
@@ -537,10 +633,14 @@ export function Letter(): React.ReactElement {
             ? plainAmounts(words(p.value))
             : words(p.value)
         // The day count on the band is read too ("in 30 days", "2 days late").
-        const hint = date ? relativeHint(words(p.value), record.language) : null
+        const hint = date ? dateHint(words(p.value), record.language, record.deadlines) : null
         text = `${words(p.label)}. ${value}${hint ? `, ${hint}` : ''}`
       } else if (node.typeName === 'Checklist') text = [words(p.name), ...list(p.items)].join('. ')
       else if (node.typeName === 'Choice') text = [words(p.question), ...list(p.options)].join('. ')
+      else if (node.typeName === 'Decision')
+        text = [words(p.question), ...pathsOf(node as ElementNode).map((path) => path.label)].join(
+          '. ',
+        )
       else if (node.typeName === 'BigButton') {
         const step = actionSteps(p.action)[0]
         if (step && authorize(record, step.name, step.params, indexRef.current))
@@ -590,7 +690,7 @@ export function Letter(): React.ReactElement {
           } else window.location.assign(`tel:${text(e.params.phone).replace(/[^\d+]/g, '')}`)
           break
         case 'Pay': {
-          const offer = payment(record)
+          const offer = payment(record, new Date(), indexRef.current)
           if (!offer) return
           setOverlay({
             type: 'pay',
@@ -602,7 +702,7 @@ export function Letter(): React.ReactElement {
               url: record.example ? undefined : offer.url,
               preview: !!record.example,
               offerId: offer.id,
-              source: record.text?.slice(offer.spans.offer.start, offer.spans.offer.end),
+              source: record.text?.slice(offer.spans.offer!.start, offer.spans.offer!.end),
             },
           })
           break
@@ -663,38 +763,14 @@ export function Letter(): React.ReactElement {
     else setIndexBoth(Math.max(indexRef.current - 1, 0))
   }
 
-  const pick = useCallback(
-    (choice: LetterRecord['choice']) => {
-      const current = letterRef.current
-      if (!current || streamingRef.current || current.example !== 'brookside') return
-      const next = choose(current, choice)
-      stopSpeech()
-      setSpeaking(false)
-      setActiveLineId(null)
-      setOverlay(null)
-      setStatus(null)
-      setDone(false)
-      setResponseBoth(next.program)
-      setIndexBoth(0)
-      window.scrollTo({ top: 0 })
-      persist(next)
-    },
-    [persist, setIndexBoth, setResponseBoth],
-  )
-
+  // An offer can end while its screen is open: the button and the pay helper go with it.
+  const [, setNow] = useState(0)
   useEffect(() => {
-    const refresh = () => {
+    const refresh = (): void => {
       const record = letterRef.current
       if (!record || streamingRef.current || !record.program) return
-      if (!payment(record)) {
-        setOverlay((old) => (old?.type === 'pay' ? null : old))
-        if (
-          record.example === 'brookside' &&
-          record.choice === 'pay' &&
-          screenActions(record.program).some((a) => a.name === 'Pay')
-        )
-          pick('pay')
-      }
+      if (!payment(record)) setOverlay((old) => (old?.type === 'pay' ? null : old))
+      setNow(Date.now())
     }
     const timer = setInterval(refresh, 30000)
     window.addEventListener('focus', refresh)
@@ -702,7 +778,7 @@ export function Letter(): React.ReactElement {
       clearInterval(timer)
       window.removeEventListener('focus', refresh)
     }
-  }, [pick])
+  }, [])
 
   if (!ready || !letter) {
     const lang = letter?.language ?? 'en'
@@ -752,16 +828,20 @@ export function Letter(): React.ReactElement {
       value={{
         language,
         currentIndex,
-        checklist,
+        checklist: Object.fromEntries(
+          Object.entries(checklist).flatMap(([name, ticks]) => {
+            const prefix = ticksKey(letter, '')
+            return name.startsWith(prefix) ? [[name.slice(prefix.length), ticks]] : []
+          }),
+        ),
         toggleChecklist,
+        deadlines: letter.deadlines,
+        choosePath: (path) => void choosePath(path),
         activeLineId,
         isStreaming: locked,
+        unchecked: !letter.local && response !== letter.program,
         example: !!letter.example,
         canCall: (phone) => checkedPhone(letter, phone),
-        pick:
-          letter.example === 'brookside' && !letter.choice
-            ? (index) => pick((['pay', 'appeal', 'help'] as const)[index])
-            : undefined,
         allowed: (label) => {
           const actions = screenActions(letter.program).filter(
             (a) => a.index === currentIndex && a.label === label,
@@ -776,9 +856,9 @@ export function Letter(): React.ReactElement {
         },
         showSource: (kind, value) => {
           const text = letter.text ?? ''
-          const offer = payment(letter)
+          const offer = payment(letter, new Date(), currentIndex)
           const found =
-            offer &&
+            offer?.spans.offer &&
             ((kind === 'amount' && value === offer.amount) ||
               (kind === 'date' && value === offer.due))
               ? offer.spans.offer
@@ -810,7 +890,7 @@ export function Letter(): React.ReactElement {
             type="button"
             className="ps-pager-read"
             data-speaking={speaking}
-            disabled={locked || blocked}
+            disabled={locked}
             onClick={readAloud}
             style={{ borderColor: 'var(--ink)', color: 'var(--ink)' }}
           >
@@ -844,8 +924,8 @@ export function Letter(): React.ReactElement {
             </div>
           ) : null}
           {letter.choice && !locked ? (
-            <button className="ps-link ps-tap ps-change" onClick={() => pick(undefined)}>
-              Change my choice
+            <button className="ps-link ps-tap ps-change" onClick={changeChoice}>
+              {t(language, 'changeChoice')}
             </button>
           ) : null}
           {blocked ? (
@@ -865,7 +945,7 @@ export function Letter(): React.ReactElement {
               onParseResult={setParseResult}
             />
           </div>
-          {count > 0 && !letter.local && letter.example !== 'brookside' ? (
+          {count > 0 && !letter.local ? (
             <div style={{ maxWidth: 880, margin: '24px auto 0' }}>
               <button
                 type="button"
@@ -879,7 +959,7 @@ export function Letter(): React.ReactElement {
             </div>
           ) : null}
           {/* Below the screen, not pinned over it: on a phone the screen keeps the whole view. */}
-          {count > 0 && !letter.local && letter.example !== 'brookside' ? (
+          {count > 0 && !letter.local ? (
             <AskBar
               language={language}
               onAsk={(question) => void ask(question)}
@@ -948,7 +1028,9 @@ export function Letter(): React.ReactElement {
           </button>
         </nav>
 
-        {overlay?.type === 'pay' && !locked && payment(letter)?.id === overlay.pay.offerId ? (
+        {overlay?.type === 'pay' &&
+        !locked &&
+        payment(letter, new Date(), currentIndex)?.id === overlay.pay.offerId ? (
           <PayOverlay
             pay={overlay.pay}
             language={language}
@@ -972,6 +1054,7 @@ export function Letter(): React.ReactElement {
         {overlay?.type === 'helper' ? (
           <HelperOverlay
             summary={overlay.summary}
+            steps={openSteps(letter)}
             language={language}
             onClose={() => {
               stopSpeech()

@@ -1,79 +1,82 @@
 # Plain Screens
 
 [![CI](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml)
-![axe](https://img.shields.io/badge/axe_WCAG_2.2_AA_rules-0_violations-2ea44f)
-![tests](https://img.shields.io/badge/tests-219_unit_and_server_%2B_75_browser-2ea44f)
+![axe](https://img.shields.io/badge/axe_WCAG_2.2_AA-0_violations-2ea44f)
+![tests](https://img.shields.io/badge/tests-307_unit_and_server_%2B_85_browser-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**What happens if I pay this fine?** The notice says paying closes the case. Plain Screens puts that sentence
-before the payment button. Choose **Appeal** and the same letter becomes a checklist. Come back tomorrow and
-the first thing you see is the step you still need to take.
+**Plain Screens turns a letter into simple screens, for people who find letters hard to read.** Each screen has one
+idea, a big picture and the buttons that idea needs. The model writes the screens in OpenUI Lang, and code checks them
+against the letter before any number or button works.
 
 <p align="center">
-  <img src="docs/choice.png" width="250" alt="The parking fine says paying closes the case. Choose Pay, Appeal or Help me choose.">
-  <img src="docs/appeal.png" width="250" alt="The appeal checklist has the first step ticked. Show source is beside the parking fine number.">
-  <img src="docs/resume.png" width="250" alt="My letters shows Continue your appeal, the reference and the next step, Add the parking fine number.">
+  <img src="docs/choice.png" width="250" alt="The first screen of a parking fine. It says that paying ends the right to appeal, and asks: pay the fine, appeal the fine, or help me choose.">
+  <img src="docs/appeal.png" width="250" alt="The appeal path: three steps with the first one ticked, and the fine number with Show source beside it.">
+  <img src="docs/resume.png" width="250" alt="My letters, the next day: Appeal the fine. Next: the step that is still open.">
 </p>
 
-[Watch the 11-second loop](docs/appeal.gif) to see the source highlight, saved step and return to the same letter.
+Some letters give you two paths, and taking one ends the other. This notice says that paying closes the case, so the
+first screen asks the reader to choose, before any payment button exists. Pick **Appeal the fine** and the model writes that path: the
+steps, the fine number, the address. Come back tomorrow and the home page shows the next open step.
+[See it in 18 seconds](docs/appeal.gif).
 
-[**Try the parking notice**](https://plain-screens.pages.dev/read?example=brookside&demo=1) on a phone or computer.
-Select **Make it simple**, then **Appeal**.
-Use **Show source** beside the number. Tick the first step and return to **My letters**. Reopen it and try
-**Change my choice**. The four English examples work without a key.
+[**Try the parking fine**](https://plain-screens.pages.dev/read?example=brookside&demo=1) on a phone or a computer, with
+no key and no account. Press **Make it simple**, choose a path, tick a step, then open **My letters**.
 
 [Hosted demo](https://plain-screens.pages.dev) · [Run it](#run-it) · [For judges](#for-judges) ·
-[How it works](#how-it-works) · [Evidence](#evidence) · [Version 1.0 film](https://youtu.be/KCVkVst_jrE)
+[How it works](#how-it-works) · [Evidence](#evidence) · [Film of version 1.0](https://youtu.be/KCVkVst_jrE)
 
 ## For judges
 
-Plain Screens is an Application track entry for readers who struggle with dense letters. Each page has a picture,
-a short idea and a next step. A reader can hear the words, find them in the letter or ask someone for help.
+| Criterion     | Try this                                                                                                                                                                                                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Usefulness    | Choose **Appeal the fine**, tick one step, close the tab and come back: [the home page](web/src/pages/Home.tsx) shows the next open step. **Ask a helper** writes a note with the choice, the fine number and the steps left, ready to change and send.                                       |
+| Interface fit | The answer to a fine is a [`Decision`](shared/library-spec.ts), the answer to a bill is an amount, a date and **Pay now**, the answer to an appointment is a day, a room and a calendar button. Each path is [written by the model](server/functions/api/choose.ts) when the reader picks it. |
+| UX polish     | Watch a letter stream: words appear at once and [numbers wait behind a bar](web/src/library/Checked.tsx) until the check passes. Read a screen aloud, open **Show source** beside a fact, swipe, use the keyboard, or enlarge the text.                                                       |
 
-| Criterion     | Try this                                                                                                                                                                                            |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Usefulness    | Pick **Appeal**, tick one item, close the tab, then return in the same browser. [Home](web/src/pages/Home.tsx) shows the next unchecked item and reference. Opening the letter restores the choice. |
-| Interface fit | Compare the three paths through the same notice. An OpenUI `Choice` and an [edit to the screen tree](web/src/lib/decision.ts) change the steps and the actions available to the reader.             |
-| UX polish     | Read a highlighted source line aloud. Try the phone layout, enlarged text, keyboard navigation or swiping. Paste a short notice in Arabic to turn the pages from right to left.                     |
+| An energy bill streams in                                                                                                                                                                                   | A question becomes a new screen                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/letter.gif" width="300" alt="The energy bill streams in. Words show first, numbers wait behind grey bars, then the amount, the date and Pay now appear. The reader turns two more screens."> | <img src="docs/ask.gif" width="300" alt="The reader taps What happens if I pay late? and a new screen with the answer from the letter opens."> |
 
-### Three ways to read
-
-- **Four English examples** replay recorded model responses at their original timing. The parking example
-  adds a local choice and edits after the recorded repair. The other letters include recorded questions and simpler explanations.
-  Example calls and payments stay in preview.
-- **A new notice without a key** can be up to 3,000 characters. Paste the words and read them in short pieces.
-  Find a phrase or listen to the text. [This route](web/src/lib/local.ts) keeps the original language and creates no
-  payment, call or reminder actions.
-- **Live mode** uses a server key for new photographs, model rewrites and questions. Check the photo transcript
-  and correct any mistakes before continuing. Choose from eight interface languages. Action checks support a
-  narrower set of formats, especially for payments.
+The four example letters replay recorded model answers at their original timing, repairs included, through the same code
+as a live answer. With a model key, the app reads a photo or pasted text of any letter, in eight languages. Without one,
+a pasted notice opens in [a local reader](web/src/lib/local.ts) that shows it in short pieces on the device.
 
 ## How it works
 
-1. **Extract.** The server checks facts against the pasted text or photo transcript. [Source spans](shared/facts.ts)
-   track complete amounts with currency and cents, calendar dates with a year, phone numbers and identifiers.
-   A transcript can contain mistakes. The original photograph remains the reference for review.
-2. **Stream.** The model gets a prompt built from [eight Easy Read components](shared/library-spec.ts) with
-   `generateSystemPrompt`. OpenUI's `Renderer` draws each screen as the answer arrives. The reader can move
-   through the draft while actions and speech wait for the checked version.
-3. **Repair.** `createParser` from `@openuidev/lang-core` parses the answer.
-   [checkEasyRead](shared/easyread.ts) reports a code, statement ID and message. Up to two rounds in
-   [edit mode](server/functions/api/repair.ts) return just the changed statements.
-   [mergeStatements](web/src/lib/pipeline.ts) replaces each completed edit in place. The status shows what changed.
-4. **Choose.** For the Brookside example, the app keeps the original OpenUI program and applies a local edit for
-   **Pay**, **Appeal** or **Help me choose**. The decision, checklist and home screen use the same saved letter.
-   Other letters can send a question to the model through `@ToAssistant`.
-5. **Act.** [The parser](shared/actions.ts) finds actions reachable from the current screen tree.
-   [The app](shared/tasks.ts) checks their parameters against what the reader can see and what the letter says.
-   A clinic appointment exports a calendar event at the printed local time with the room. A date-only deadline
-   exports an all-day event. Times have no time zone conversion.
+<img src="docs/architecture.png" width="640" alt="A letter goes to extract, where code keeps only what the letter prints. Screens are written in OpenUI Lang and rendered while they stream. The checker sends violations to repair in edit mode. Clean screens go to the reader, whose questions and choices of a path bring new screens through the same check.">
+
+1. The model copies the facts. [Code](shared/facts.ts) keeps a fact only when the letter prints it:
+   amounts with their currency and cents, dates, phone numbers, references. The model also copies the sentence that says
+   one path closes another, word for word.
+2. The system prompt is generated from [ten Easy Read components](shared/library-spec.ts) with
+   `generateSystemPrompt`. OpenUI's `Renderer` draws each screen as the answer arrives.
+3. [`checkEasyRead`](shared/easyread.ts) parses the answer with `createParser` and reports each
+   broken rule with its statement. Up to two rounds in [edit mode](server/functions/api/repair.ts) return only the
+   statements to change, and `mergeStatements` swaps each one in as it completes.
+4. When the letter has paths that exclude each other, the first screen is a `Decision`. The
+   reader's pick goes to [`/api/choose`](server/functions/api/choose.ts), which writes the screens of that path as an
+   edit of the program. [`pathProgram`](shared/decision.ts) keeps only the new screens, and each path keeps its own ticks.
+5. [One function](shared/tasks.ts) decides whether the letter backs a button. The checker uses it
+   to send a wrong button back to the model, and the screen uses it again at the moment of the tap.
+
+### What a button needs
+
+| Button             | The letter must print                                                                                                                                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pay                | The amount and its own deadline ([read from the letter's sentences](shared/offers.ts), so a discount never gets the full price's date), the payment reference, and the bank account or web address. An IBAN must pass its check digits. A reduced amount ends with its deadline. |
+| Call               | The number, written or named as a phone number                                                                                                                                                                                                                                   |
+| Add to my calendar | The date. The time and the room go with it when the letter ties them to that date                                                                                                                                                                                                |
+
+A letter that makes the reader choose has a payment button on the path that pays, and nowhere else. Example letters show
+their payment and phone steps as a preview.
 
 ## The Easy Read rules, in code
 
 | Code                   | Rule                                                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `line-too-long`        | A line, a choice question or a checklist item has at most 15 words                                               |
-| `one-sentence`         | A line, a choice question or a checklist item is one sentence; a second idea gets its own line                   |
+| `line-too-long`        | A line, a question or a checklist item has at most 15 words                                                      |
+| `one-sentence`         | A line, a question or a checklist item is one sentence; a second idea gets its own line                          |
 | `title-too-long`       | A screen title has at most 6 words                                                                               |
 | `too-many-lines`       | A screen has at most 5 lines                                                                                     |
 | `missing-picture`      | Every screen has a picture                                                                                       |
@@ -84,58 +87,39 @@ a short idea and a next step. A reader can hear the words, find them in the lett
 | `number-not-in-letter` | Every number on a screen is one of the letter's facts                                                            |
 | `date-format`          | Dates are real calendar days in a date fact, never inside a sentence; the app writes them for the reader         |
 | `relative-day`         | No "today", "tomorrow" or "yesterday": the reader may open the screens any day, and the app writes the time left |
+| `wrong-language`       | Every screen is in the language the reader picked                                                                |
+| `decide-first`         | When one path of the letter closes another, the reader chooses before any path is shown                          |
+| `button-not-backed`    | A button does one thing, and what it pays, calls or saves is printed in the letter                               |
 
-The app formats dates and relative day counts, and drops the decimal zeros from whole amounts.
-Word counts use whitespace. The number check flags unsupported tokens and some mismatched action values.
-After repairs, the app removes statements with unresolved number errors or unreadable date facts.
-These checks can miss a change in meaning. Compare the wording with the original before acting.
+The app formats dates, counts the days to a date ahead, and says "late" only for a deadline of the letter. Statements
+that still hold an unknown number after the repairs are removed, and the reader is told.
 
 ## Safety and privacy
 
-- **Payments.** The app never moves money. The helper requires a matching amount, currency, deadline,
-  reference and destination. The offer must follow a supported English pattern with a date that has not passed.
-  The parking example requires a choice to pay. Once the discount expires the app asks the reader to check the notice.
-  The app cannot authenticate the sender or the destination.
-- **Sources.** Show source highlights the matching words, including the payment condition where available.
-  For a photo the source shown is the transcript. A printed number by itself cannot establish what it means.
-- **Data.** The browser stores saved letters in IndexedDB. Remove a letter from My letters to delete that copy.
-  The local reader never sends pasted words to a model. Pictogram searches send keywords to ARASAAC.
-  Speech uses the device's configured browser voices, which can use online services.
-- **Live processing.** After consent, the server sends the letter or resized photograph to the configured model
-  provider. Follow-up questions include the text. Only use letters you can share with that provider.
-  [Request limits](server/lib/guards.ts) include 8 MB per image, 20,000 characters of text and
-  30 requests per address per server instance every 10 minutes. The shared counter stores only usage.
+The app never moves money: **Pay now** opens a helper with the amount, the reference and the account to copy, and the
+words of the letter beside them. Saved letters live in the browser's own storage, and **Remove** deletes them. The local
+reader works on the device. In live mode, after the reader agrees, the letter goes to the configured model provider
+through a server that stores only a count of calls. [Request limits](server/lib/guards.ts) cover image size, text length
+and requests per address.
 
 ## Evidence
 
-| Check                    | Result                                                                                                                                                                 | Reproduce                 |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Unit and component tests | 200 pass, including the recorded answers, repairs, conflicting amounts and dates, changed destinations, cut-off references and calendar details                        | `npm run check`           |
-| Server tests             | 19 pass, including request limits, original text, model request budgets and failures                                                                                   | `npm run check`           |
-| Browser tests            | 75 pass on mobile and desktop, including [choice, saved progress, expiry, interrupted repair, photo correction, French and Arabic notices](tests/e2e/decision.spec.ts) | `npm run e2e`             |
-| Accessibility            | No violations reported by the configured axe rules on [the tested screens](tests/e2e/a11y.spec.ts) and decision states. Reader testing is still needed.                | Included in `npm run e2e` |
+| Check                    | Result                                                                                                                                                                                                      | Reproduce                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Unit and component tests | 285 pass: every recorded answer, path and repair, payment deadlines in six languages, phone numbers, deadlines, IBAN check digits, the language of a screen                                                 | `npm run check`           |
+| Server tests             | 22 pass: request limits, original text, model requests, budgets and failures                                                                                                                                | `npm run check`           |
+| Browser tests            | 85 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts) | `npm run e2e`             |
+| Accessibility            | axe reports no WCAG 2.2 AA violations on [the tested screens](tests/e2e/a11y.spec.ts), the decision and the overlays                                                                                        | Included in `npm run e2e` |
 
-The browser suite uses controlled dates, accelerated recordings, substitute pictograms and simulated API responses for
-faults. The screenshots above are from the built application with the public pictograms. The tests measure the app's
-response to known inputs. Accuracy on new letters and reader task completion remain unmeasured.
+Run a letter of your own through the whole pipeline from the command line, with every screen, path and repair printed:
 
-<details>
-<summary>Version 1.0 film and screen recordings</summary>
-
-[Watch the original demo film](https://youtu.be/KCVkVst_jrE) (1 min 29 s).
-These earlier examples show streaming, follow-up questions and repairs. Version 1.1 adds the decision, source
-and resume screens above, and keeps example payments and calls in preview.
-
-<p align="center">
-  <img src="docs/letter.gif" width="245" alt="An energy bill streams into short illustrated pages.">
-  <img src="docs/ask.gif" width="245" alt="A question about paying late adds a page about the consequences.">
-  <img src="docs/fine.gif" width="245" alt="An edit replaces PCN with Parking fine number.">
-</p>
-</details>
+```bash
+MODEL_API_KEY=... npx tsx scripts/try-letter.mjs letter.txt photo.png letter.txt=fr
+```
 
 ## Run it
 
-Use Node 22 or later to run from source. The [release](https://github.com/Marc-Dvci/plain-screens/releases/tag/v1.1.0) also includes a static build and a local preview script.
+Use Node 22 or later to run from source. The [release](https://github.com/Marc-Dvci/plain-screens/releases/tag/v1.2.0) also includes a static build and a local preview script.
 
 ```bash
 npm ci
@@ -170,9 +154,9 @@ Recording calls the provider and can incur costs.
 ## Layout
 
 ```
-shared/       code the browser and the server share: library spec, Easy Read checker, facts, dates, prompts, 8 languages
+shared/       code the browser and the server share: library spec, checker, facts, offers, decision, prompts, 8 languages
 web/src/      the app: pages, the OpenUI component library, pay and helper overlays, read aloud, storage
-server/       Cloudflare Pages Functions: extract, screens, repair, ask, config, and their tests
+server/       Cloudflare Pages Functions: extract, screens, repair, choose, ask, config, and their tests
 tests/e2e/    Playwright and axe on the example letters
 web/public/   the example letters (HTML and PNG) and their recorded runs
 ```

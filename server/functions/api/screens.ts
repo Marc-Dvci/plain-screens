@@ -28,7 +28,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     label: fact.label,
   }))
   const messages = [
-    { role: 'system' as const, content: screensSystemPrompt(language, facts) },
+    { role: 'system' as const, content: screensSystemPrompt(language, facts, parsed.data) },
     { role: 'user' as const, content: screensUserMessage(text, language) },
   ]
   if (!(await reserveCall(env)))

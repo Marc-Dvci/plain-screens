@@ -48,6 +48,17 @@ export interface Deadline {
   label: string
 }
 
+/**
+ * A path the letter lets the reader take. Paths exclude each other: paying a fine can end the right to appeal it.
+ * Only a path of kind "pay" may carry a payment button; "compare" helps the reader to choose.
+ */
+export const PATH_KINDS = ['pay', 'appeal', 'other', 'compare'] as const
+export type PathKind = (typeof PATH_KINDS)[number]
+export interface PathChoice {
+  label: string
+  kind: PathKind
+}
+
 /** What the vision step returns, after zod validation and the digit filter. */
 export interface ExtractResult {
   text: string
@@ -56,6 +67,8 @@ export interface ExtractResult {
   kind: LetterKind
   facts: Fact[]
   deadlines: Deadline[]
+  /** The letter's own words saying that one path closes another ("paying closes the case"), when it says so. */
+  exclusive?: string
 }
 
 export const VIOLATION_CODES = [
@@ -71,6 +84,9 @@ export const VIOLATION_CODES = [
   'number-not-in-letter',
   'date-format',
   'relative-day',
+  'wrong-language',
+  'decide-first',
+  'button-not-backed',
 ] as const
 export type ViolationCode = (typeof VIOLATION_CODES)[number]
 
@@ -98,8 +114,14 @@ export interface Letter {
   done: boolean
   /** Set when the letter came from an example; used to replay its recording. */
   example?: string
-  choice?: 'pay' | 'appeal' | 'help'
-  originalProgram?: string
+  /** The letter's words saying that one path closes another. While it is set, the reader chooses first. */
+  exclusive?: string
+  /** The path the reader chose. */
+  choice?: PathChoice
+  /** The screens that ask the reader to choose, kept so the choice can be changed. */
+  decisionProgram?: string
+  /** The screens written for each path chosen so far, by path label, so going back needs no new answer. */
+  branches?: Record<string, string>
   local?: boolean
 }
 
@@ -118,7 +140,16 @@ export interface RecordedAsk {
   question: string
   /** "question": a question shown as a tap; "simpler": "I do not understand this" on one screen. */
   kind?: 'question' | 'simpler'
+  /** The path the reader was on, when the question is about one of its screens. */
+  path?: string
   chunks: RecordedChunk[]
+}
+
+/** The screens written in edit mode after the reader chose a path. */
+export interface RecordedPath {
+  path: PathChoice
+  chunks: RecordedChunk[]
+  repairs: RecordedRepair[]
 }
 
 /** A full pipeline run saved by scripts/record.mjs and replayed in demo mode. */
@@ -129,6 +160,8 @@ export interface Recording {
   violations: Violation[]
   repairs: RecordedRepair[]
   asks: RecordedAsk[]
+  /** One answer per path, for a letter that makes the reader choose. */
+  paths?: RecordedPath[]
   finalProgram: string
 }
 

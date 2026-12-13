@@ -1,6 +1,5 @@
 import { payment, reminder } from '@shared/tasks'
-import { resumeAppeal } from '../lib/decision'
-import { localCopy } from '../lib/local'
+import { openSteps } from '@shared/decision'
 import { loadConfig } from '../lib/config'
 import { formatDate, isOverdue, plainAmounts } from '@shared/dates'
 import { t } from '@shared/i18n'
@@ -31,22 +30,14 @@ const EXAMPLE_META: Record<
 
 function statusOf(letter: Letter): { text: string; overdue: boolean; done: boolean } {
   if (letter.done) return { text: t(letter.language, 'done'), overdue: false, done: true }
-  if (letter.choice === 'appeal') {
-    const ref = letter.facts.find(
-      (f) => f.kind === 'reference' && /PCN number/i.test(f.label),
-    )?.value
-    return {
-      text:
-        'Continue your appeal' +
-        (ref && letter.text?.includes(ref) ? ' ' + ref : '') +
-        ' · ' +
-        resumeAppeal(letter),
-      overdue: false,
-      done: false,
-    }
+  const open = (text: string) => ({ text, overdue: false, done: false })
+  if (letter.exclusive && (!letter.choice || letter.choice.kind === 'compare'))
+    return open(t(letter.language, 'statusDecide'))
+  if (letter.choice) {
+    const next = openSteps(letter)[0]
+    if (next)
+      return open(t(letter.language, 'statusNext', { path: letter.choice.label, step: next }))
   }
-  if (letter.example === 'brookside' && letter.choice !== 'pay')
-    return { text: 'Compare paying and appealing', overdue: false, done: false }
   const step = reminder(letter)
   if (step) {
     return {
@@ -68,11 +59,7 @@ function statusOf(letter: Letter): { text: string; overdue: boolean; done: boole
       done: false,
     }
   }
-  return {
-    text: t(letter.language, 'statusRead', { sender: letter.sender }),
-    overdue: false,
-    done: false,
-  }
+  return open(letter.choice?.label ?? t(letter.language, 'statusRead', { sender: letter.sender }))
 }
 
 /** Home, "My letters": one plain line, one big yellow button, the reader's letters, the examples. */
@@ -104,7 +91,9 @@ export function Home({
   const start = (
     <>
       <p className="ps-tagline">
-        {demo ? t(language, 'howStep3') + ' ' + localCopy(language)[4] : t(language, 'tagline')}
+        {t(language, 'homeLead')}
+        <br />
+        <strong>{t(language, 'homeFor')}</strong>
       </p>
 
       <div className="ps-home-cta">

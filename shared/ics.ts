@@ -16,7 +16,7 @@ export function buildICS(
   date: string,
   title: string,
   uid: string,
-  appointment?: { time: string; location: string },
+  appointment?: { time: string; location?: string },
 ): string {
   const day = compactDate(date)
   const next = new Date(`${date}T00:00:00Z`)
@@ -37,7 +37,7 @@ export function buildICS(
     ...(appointment && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(appointment.time)
       ? [
           `DTSTART:${day}T${appointment.time.replace(':', '')}00`,
-          `LOCATION:${escapeText(appointment.location)}`,
+          ...(appointment.location ? [`LOCATION:${escapeText(appointment.location)}`] : []),
         ]
       : [`DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${end}`]),
     `SUMMARY:${escapeText(title)}`,

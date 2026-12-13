@@ -1514,3 +1514,31 @@ a {
     overflow-wrap: anywhere;
   }
 }
+
+/* While an answer streams, its words show and its numbers wait behind a bar for the check. */
+.ps-mask {
+  display: inline-block;
+  min-width: 2ch;
+  border-radius: 6px;
+  background: var(--hairline);
+  color: transparent;
+  line-height: 1;
+}
+/* A button that waits for the check is an outline, never a bright call to act. */
+.ps-bigbtn:disabled {
+  background: none;
+  color: var(--ink-2);
+  border: var(--rule) solid var(--hairline);
+}
+.ps-example-start {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+textarea.ps-helper-summary {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 16px;
+  border: var(--rule) solid var(--ink);
+  border-radius: var(--radius);
+}

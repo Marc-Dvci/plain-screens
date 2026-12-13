@@ -1004,284 +1004,192 @@
    "kind": "simpler",
    "chunks": [
     {
-     "t": 857,
+     "t": 1475,
      "delta": "root"
     },
     {
-     "t": 886,
-     "delta": " = Screens"
+     "t": 1494,
+     "delta": " = Screens([a"
     },
     {
-     "t": 920,
-     "delta": "([a1,"
+     "t": 1564,
+     "delta": "1, a2"
     },
     {
-     "t": 979,
-     "delta": " a2])"
+     "t": 1564,
+     "delta": "])\na1"
     },
     {
-     "t": 979,
-     "delta": "\na1 ="
+     "t": 1622,
+     "delta": " = Screen(Picture"
     },
     {
-     "t": 1041,
-     "delta": " Screen(Picture(\""
+     "t": 1622,
+     "delta": "(\"bill"
     },
     {
-     "t": 1041,
-     "delta": "money\"), \"You"
+     "t": 1656,
+     "delta": "\"), \"This"
     },
     {
-     "t": 1127,
-     "delta": " owe"
+     "t": 1716,
+     "delta": " is your"
     },
     {
-     "t": 1127,
-     "delta": " money\", [l"
+     "t": 1716,
+     "delta": " bill\", [l"
     },
     {
-     "t": 1131,
-     "delta": "1, f"
+     "t": 1778,
+     "delta": "1, l2"
     },
     {
-     "t": 1200,
-     "delta": "1],"
+     "t": 1779,
+     "delta": "],"
     },
     {
-     "t": 1200,
-     "delta": " [],"
+     "t": 1810,
+     "delta": " null"
     },
     {
-     "t": 1226,
-     "delta": " \"info"
+     "t": 1838,
+     "delta": ", \"info"
     },
     {
-     "t": 1259,
-     "delta": "\")\nl1"
+     "t": 1903,
+     "delta": "\")\nl"
     },
     {
-     "t": 1321,
-     "delta": " = Line"
-    },
-    {
-     "t": 1323,
-     "delta": "(\"This"
-    },
-    {
-     "t": 1371,
-     "delta": " is a bill for"
-    },
-    {
-     "t": 1399,
-     "delta": " energy.\", Picture(\""
-    },
-    {
-     "t": 1399,
-     "delta": "energy\"))\nf"
-    },
-    {
-     "t": 1433,
+     "t": 1903,
      "delta": "1 ="
     },
     {
-     "t": 1479,
-     "delta": " Fact(\"amount\","
+     "t": 1936,
+     "delta": " Line(\"North"
     },
     {
-     "t": 1479,
-     "delta": " \"84."
+     "t": 2006,
+     "delta": "field Energy sent"
     },
     {
-     "t": 1537,
-     "delta": "00 euros\","
+     "t": 2032,
+     "delta": " this.\","
     },
     {
-     "t": 1537,
-     "delta": " \"Amount"
+     "t": 2032,
+     "delta": " Picture"
     },
     {
-     "t": 1597,
-     "delta": " to pay\")\n"
+     "t": 2066,
+     "delta": "(\"company"
     },
     {
-     "t": 1597,
-     "delta": "a2 = Screen"
+     "t": 2128,
+     "delta": "\"))\nl2"
     },
     {
-     "t": 1657,
-     "delta": "(Picture(\""
+     "t": 2129,
+     "delta": " = Line(\""
     },
     {
-     "t": 1694,
-     "delta": "calendar\"), \"When"
+     "t": 2195,
+     "delta": "You must"
     },
     {
-     "t": 1694,
-     "delta": " to pay\", ["
+     "t": 2195,
+     "delta": " pay money"
     },
     {
-     "t": 1717,
-     "delta": "l2, f"
-    },
-    {
-     "t": 1781,
-     "delta": "2], ["
-    },
-    {
-     "t": 1781,
-     "delta": "b1], \""
-    },
-    {
-     "t": 1824,
-     "delta": "todo\")\nl"
-    },
-    {
-     "t": 1893,
-     "delta": "2 = Line"
-    },
-    {
-     "t": 1894,
-     "delta": "(\"Pay"
-    },
-    {
-     "t": 1970,
-     "delta": " this amount"
-    },
-    {
-     "t": 2002,
-     "delta": " by the date below"
-    },
-    {
-     "t": 2002,
+     "t": 2256,
      "delta": ".\", Picture(\""
     },
     {
-     "t": 2062,
-     "delta": "pay\"))\nf"
+     "t": 2256,
+     "delta": "pay"
     },
     {
-     "t": 2062,
-     "delta": "2 = Fact"
+     "t": 2291,
+     "delta": "\"))\na2"
     },
     {
-     "t": 2126,
-     "delta": "(\"date\", \""
+     "t": 2375,
+     "delta": " = Screen(Picture"
     },
     {
-     "t": 2126,
-     "delta": "2027"
+     "t": 2375,
+     "delta": "(\"money\"), \""
     },
     {
-     "t": 2154,
-     "delta": "-01-"
+     "t": 2375,
+     "delta": "How much to pay"
     },
     {
-     "t": 2188,
-     "delta": "08\", \""
+     "t": 2399,
+     "delta": "?\","
     },
     {
-     "t": 2247,
-     "delta": "Last"
+     "t": 2454,
+     "delta": " [f"
     },
     {
-     "t": 2305,
-     "delta": " day to"
+     "t": 2454,
+     "delta": "1, f2"
     },
     {
-     "t": 2305,
-     "delta": " pay\")\nb"
+     "t": 2485,
+     "delta": "], null"
     },
     {
-     "t": 2362,
-     "delta": "1 ="
+     "t": 2537,
+     "delta": ", \"todo\")"
     },
     {
-     "t": 2378,
-     "delta": " BigButton(\"Pay"
+     "t": 2537,
+     "delta": "\nf1 ="
     },
     {
-     "t": 2378,
-     "delta": " now\", @"
+     "t": 2591,
+     "delta": " Fact(\"amount\","
     },
     {
-     "t": 2466,
-     "delta": "Pay(\"84"
+     "t": 2591,
+     "delta": " \"84."
     },
     {
-     "t": 2466,
-     "delta": ".00 euros"
+     "t": 2617,
+     "delta": "00 euros\","
     },
     {
-     "t": 2504,
-     "delta": "\", \"12"
+     "t": 2671,
+     "delta": " \"Total"
     },
     {
-     "t": 2504,
-     "delta": "3456"
+     "t": 2671,
+     "delta": " amount\")\nf"
     },
     {
-     "t": 2536,
-     "delta": "7890"
+     "t": 2723,
+     "delta": "2 = Fact(\""
     },
     {
-     "t": 2566,
-     "delta": "\", \"IE2"
+     "t": 2723,
+     "delta": "date\", \"2"
     },
     {
-     "t": 2626,
-     "delta": "9 AIBK"
+     "t": 2749,
+     "delta": "027-"
     },
     {
-     "t": 2628,
-     "delta": " 931"
+     "t": 2805,
+     "delta": "01-0"
     },
     {
-     "t": 2660,
-     "delta": "1 52"
+     "t": 2805,
+     "delta": "8\", \"Pay"
     },
     {
-     "t": 2690,
-     "delta": "12 3"
-    },
-    {
-     "t": 2722,
-     "delta": "45"
-    },
-    {
-     "t": 2787,
-     "delta": "6 78"
-    },
-    {
-     "t": 2787,
-     "delta": "\", \"https://"
-    },
-    {
-     "t": 2857,
-     "delta": "pay.northfield"
-    },
-    {
-     "t": 2879,
-     "delta": "-energy.example\","
-    },
-    {
-     "t": 2880,
-     "delta": " \"202"
-    },
-    {
-     "t": 2915,
-     "delta": "7-01"
-    },
-    {
-     "t": 2954,
-     "delta": "-08\"),"
-    },
-    {
-     "t": 3011,
-     "delta": " Picture(\"pay\"),"
-    },
-    {
-     "t": 3031,
-     "delta": " \"primary\")"
+     "t": 2855,
+     "delta": " by this day\")"
     }
    ]
   },

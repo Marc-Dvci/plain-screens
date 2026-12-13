@@ -1,56 +1,148 @@
-import { expect, test } from '@playwright/test'
-import { mockArasaac, openExample, waitForScreens, axeClean } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { axeClean, gotoLastScreen, mockArasaac, openExample, waitForScreens } from './helpers'
 import type { Recording } from '../../shared/types'
 
-test('appeal replaces payment, exposes source and resumes at the next unchecked item', async ({
+const PATHS = ['Pay the fine', 'Appeal the fine', 'Help me choose'] as const
+const choose = async (page: Page, path: (typeof PATHS)[number]): Promise<void> => {
+  await page.getByRole('button', { name: path, exact: true }).click()
+  await expect(page.locator('.ps-change')).toBeVisible({ timeout: 60_000 })
+  await waitForScreens(page)
+}
+
+test('the reader chooses first: no payment button exists before, even while the screens stream', async ({
+  page,
+}) => {
+  await mockArasaac(page)
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    ;(window as unknown as { seen: string[] }).seen = seen
+    new MutationObserver(() => {
+      document.querySelectorAll('.ps-bigbtn').forEach((b) => seen.push(b.textContent ?? ''))
+    }).observe(document, { subtree: true, childList: true })
+  })
+  await openExample(page, 'brookside')
+  await waitForScreens(page)
+  for (const path of PATHS)
+    await expect(page.getByRole('button', { name: path, exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.ps-title')).toContainText('What to do')
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect(seen.filter((label) => /pay/i.test(label))).toEqual([])
+})
+
+test('appeal replaces payment, exposes source and resumes at the next unchecked step', async ({
   page,
 }) => {
   await mockArasaac(page)
   await openExample(page, 'brookside')
   await waitForScreens(page)
-  await expect(page.getByText('Paying closes the case.')).toBeVisible()
+  await choose(page, 'Appeal the fine')
+  await axeClean(page)
   await expect(page.getByText('Pay now')).toHaveCount(0)
-  await page.getByText('Appeal', { exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  const steps = await page.locator('.ps-check-row span').allTextContents()
   await page.getByRole('checkbox').first().check()
   await page.getByText('Show source', { exact: true }).first().click()
-  await expect(page.locator('mark')).toHaveText('88421376')
-  await axeClean(page)
+  await expect(page.locator('mark')).toContainText('88421376')
   await page.keyboard.press('Escape')
+  // The day the notice was issued has passed, and nobody is late for it.
+  await expect(page.locator('.ps-screen')).toContainText('Thursday 10 December')
+  await expect(page.locator('.ps-screen')).not.toContainText('late')
   await page.getByRole('button', { name: 'My letters' }).click()
   await page.reload()
-  const resume = page.getByRole('link', { name: /Continue your appeal/ })
-  await expect(resume).toContainText('Add the parking fine number.')
+  const resume = page.locator('.ps-letter-row')
+  await expect(resume).toContainText(`Appeal the fine. Next: ${steps[1]}`)
   await resume.click()
-  await expect(page.getByRole('checkbox').first()).toBeChecked()
-  await expect(page.getByText('Pay now')).toHaveCount(0)
-  await page.getByRole('button', { name: /Ask a helper/ }).click()
-  await expect(page.getByRole('dialog')).toContainText('88421376')
-  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('checkbox').first()).toBeChecked()
   await expect(page.locator('.ps-screen')).toContainText('PO Box 4471')
-  await page.getByText('Change my choice').click()
-  await page.getByText('Pay', { exact: true }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: /Ask a helper/ }).click()
+  const note = page.getByRole('dialog').locator('textarea')
+  await expect(note).toHaveValue(/88421376/)
+  await expect(note).toHaveValue(new RegExp(steps[1]!.replace(/[.]/g, '\\.')))
+  expect(await note.inputValue()).not.toContain(steps[0]!)
+  await note.fill('Please read my letter.')
+  await expect(note).toHaveValue('Please read my letter.')
+  await axeClean(page)
+})
+
+test('the choice can change, and each path keeps its own screens and ticks', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'brookside')
+  await waitForScreens(page)
+  await choose(page, 'Appeal the fine')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('checkbox').first().check()
+  await page.getByRole('button', { name: 'Change my choice' }).click()
+  await expect(page.locator('.ps-change')).toHaveCount(0)
+  await choose(page, 'Pay the fine')
+  for (const box of await page.getByRole('checkbox').all()) await expect(box).not.toBeChecked()
+  await page.getByRole('button', { name: 'Next' }).click()
   await page.getByText('Pay now').click()
   await expect(page.getByRole('dialog')).toContainText('30 euros')
   await expect(page.getByRole('dialog').locator('a')).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await page.getByText('Change my choice').click()
-  await page.getByText('Appeal', { exact: true }).click()
-  await expect(page.getByRole('checkbox').first()).toBeChecked()
   await axeClean(page)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Change my choice' }).click()
+  // Written before, so it is back at once.
+  await page.getByRole('button', { name: 'Appeal the fine', exact: true }).click()
+  await expect(page.locator('.ps-change')).toBeVisible({ timeout: 500 })
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('checkbox').first()).toBeChecked()
+})
+
+test('the comparison shows both paths and ends on the same choice', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'brookside')
+  await waitForScreens(page)
+  await page.getByRole('button', { name: 'Help me choose', exact: true }).scrollIntoViewIfNeeded()
+  await page.mouse.wheel(0, 400)
+  await choose(page, 'Help me choose')
+  // A new path starts at the top of its first screen.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(page.locator('.ps-screen')).toContainText('30 euros')
+  await axeClean(page)
+  await gotoLastScreen(page)
+  await expect(page.locator('.ps-choice-option')).toHaveText(['Pay the fine', 'Appeal the fine'])
+  await page.getByRole('button', { name: 'Appeal the fine', exact: true }).click()
+  await waitForScreens(page)
+  await expect(page.locator('.ps-pager-count')).toContainText('1 of')
+  await expect(page.locator('.ps-choice-option')).toHaveCount(0)
+})
+
+test('opening an example again continues it instead of adding a copy', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'brookside')
+  await waitForScreens(page)
+  await choose(page, 'Appeal the fine')
+  await page.goto('/read?example=brookside&demo=1')
+  await page.getByRole('button', { name: 'Continue this letter' }).click()
+  await expect(page.locator('.ps-change')).toBeVisible()
+  await page.goto('/?demo=1')
+  await expect(page.locator('.ps-letter-item')).toHaveCount(1)
+  await page.goto('/read?example=brookside&demo=1')
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await waitForScreens(page)
+  await expect(page.locator('.ps-choice-option')).toHaveCount(3)
+  await page.goto('/?demo=1')
+  await expect(page.locator('.ps-letter-item')).toHaveCount(1)
+  await expect(page.locator('.ps-letter-status')).toHaveText('Choose what to do')
 })
 
 test('reopening a discount after its last day withdraws the payment action', async ({ page }) => {
   await mockArasaac(page)
   await openExample(page, 'brookside')
   await waitForScreens(page)
-  await page.getByText('Pay', { exact: true }).click()
+  await choose(page, 'Pay the fine')
+  await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Pay now')).toBeVisible()
   await page.clock.setFixedTime(new Date('2026-12-25T10:00:00Z'))
   await page.reload()
-  await expect(page.getByText('Check the amount')).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.ps-screen')).toContainText('yesterday')
   await expect(page.getByText('Pay now')).toHaveCount(0)
-  await expect(page.getByText('30 euros')).toHaveCount(0)
+  await expect(page.locator('.ps-screen-scroll')).toContainText('Check the original letter')
 })
 
 test('an unchecked amount cannot open the helper or start speech during a repair', async ({
@@ -139,16 +231,19 @@ test('a different printed price in the example cannot unlock the discount', asyn
   await mockArasaac(page)
   await page.route('**/recordings/brookside.json', async (route) => {
     const d = (await (await route.fetch()).json()) as Recording
-    d.screens = [{ t: 0, delta: d.finalProgram.replaceAll('30 euros', '60 euros') }]
-    d.repairs = []
+    const pay = d.paths!.find(({ path }) => path.kind === 'pay')!
+    const text = pay.chunks.map((c) => c.delta).join('')
+    pay.chunks = [{ t: 0, delta: text.replaceAll('30 euros', '60 euros') }]
+    pay.repairs = []
     await route.fulfill({ json: d })
   })
   await openExample(page, 'brookside')
   await waitForScreens(page)
-  await page.getByText('Pay', { exact: true }).click()
-  await expect(page.getByText('Check the amount')).toBeVisible()
+  await choose(page, 'Pay the fine')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.ps-screen')).toContainText('60 euros')
   await expect(page.getByText('Pay now')).toHaveCount(0)
-  await expect(page.getByText('Ask a helper')).toBeVisible()
+  await expect(page.locator('.ps-screen-scroll')).toContainText('Check the original letter')
 })
 
 test('an interrupted live repair never releases the draft', async ({ page }) => {

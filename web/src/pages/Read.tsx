@@ -1,6 +1,6 @@
 import { localNotice, localCopy } from '../lib/local'
-import { saveLetter } from '../lib/storage'
-import { EXAMPLE_NAMES } from '@shared/types'
+import { deleteLetter, savedExample, saveLetter } from '../lib/storage'
+import { EXAMPLE_NAMES, type ExampleName, type Letter } from '@shared/types'
 import { t } from '@shared/i18n'
 import type { ExtractResult, Language } from '@shared/types'
 import { useEffect, useRef, useState } from 'react'
@@ -11,6 +11,13 @@ import { liveTransport } from '../lib/api'
 import { loadConfig } from '../lib/config'
 import { resizeImage } from '../lib/image'
 import { newLetterId } from '../lib/storage'
+
+const EXAMPLE_TITLES = {
+  northfield: 'exampleEnergy',
+  riverside: 'exampleHealth',
+  hillcrest: 'exampleSchool',
+  brookside: 'exampleParking',
+} as const satisfies Record<ExampleName, string>
 
 type Preview = { kind: 'image'; url: string; blob: Blob } | { kind: 'text'; text: string } | null
 
@@ -35,6 +42,8 @@ export function Read({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [demo, setDemo] = useState<boolean | null>(null)
+  // The example was opened before: it goes on where the reader left it.
+  const [saved, setSaved] = useState<Letter | undefined>()
   const objectUrl = useRef<string | null>(null)
 
   useEffect(() => {
@@ -45,6 +54,9 @@ export function Read({
   useEffect(() => {
     if (!example) return
     let alive = true
+    void savedExample(example).then((letter) => {
+      if (alive) setSaved(letter)
+    })
     void fetch(`/examples/${example}.png`)
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
@@ -114,6 +126,7 @@ export function Read({
     if (demo === null || busy) return
     if (demo || example) {
       if (example) {
+        if (saved) await deleteLetter(saved.id)
         window.scrollTo({ top: 0 })
         navigate(`/letter/${id}`, { state: { example, language: 'en' } })
       } else if (paste.trim()) {
@@ -152,12 +165,42 @@ export function Read({
   return (
     <div className="ps-page">
       <h1 className="ps-title" style={{ fontSize: 36 }}>
-        {t(language, 'readALetter')}
+        {t(language, example ? EXAMPLE_TITLES[example] : 'readALetter')}
       </h1>
 
-      {demo === true || example ? (
-        <p className="ps-notice">{example ? localCopy(language)[4] : localCopy(language)[1]}</p>
+      {example ? (
+        <div className="ps-example-start">
+          {language === 'en' ? null : <p className="ps-secondary">{localCopy(language)[4]}</p>}
+          {saved ? (
+            <button
+              type="button"
+              className="ps-btn-primary ps-yellow"
+              onClick={() => navigate(`/letter/${saved.id}`)}
+            >
+              <Icon name="check" />
+              {t(language, 'continueLetter')}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={saved ? 'ps-btn-secondary ps-tap' : 'ps-btn-primary ps-yellow'}
+            onClick={() => void makeSimple()}
+            disabled={busy || demo === null}
+          >
+            {saved ? null : <Icon name="check" />}
+            {t(language, saved ? 'startAgain' : 'makeItSimple')}
+          </button>
+          {preview?.kind === 'image' ? (
+            <div className="ps-preview">
+              <img
+                src={preview.url}
+                alt={`${t(language, 'theLetter')}: ${t(language, EXAMPLE_TITLES[example])}`}
+              />
+            </div>
+          ) : null}
+        </div>
       ) : null}
+      {demo === true && !example ? <p className="ps-notice">{localCopy(language)[1]}</p> : null}
       {demo === false ? (
         <>
           <p className="ps-notice">{localCopy(language)[5]}</p>
@@ -207,7 +250,7 @@ export function Read({
         }}
       />
 
-      {preview?.kind === 'image' ? (
+      {preview?.kind === 'image' && !example ? (
         <div className="ps-preview">
           <img src={preview.url} alt={t(language, 'readALetter')} />
         </div>
@@ -246,25 +289,27 @@ export function Read({
       ) : null}
       {error ? <p className="ps-notice ps-error">{error}</p> : null}
 
-      <button
-        type="button"
-        className="ps-btn-primary ps-yellow"
-        onClick={() => void makeSimple()}
-        disabled={
-          busy ||
-          demo === null ||
-          (!preview && !example) ||
-          (!demo && !example && !consent) ||
-          (!!review && !reviewText.trim())
-        }
-      >
-        {busy ? <span className="ps-spinner" /> : <Icon name="check" />}
-        {busy
-          ? t(language, 'loading')
-          : demo && !example
-            ? t(language, 'readLocally')
-            : t(language, 'makeItSimple')}
-      </button>
+      {example ? null : (
+        <button
+          type="button"
+          className="ps-btn-primary ps-yellow"
+          onClick={() => void makeSimple()}
+          disabled={
+            busy ||
+            demo === null ||
+            !preview ||
+            (!demo && !consent) ||
+            (!!review && !reviewText.trim())
+          }
+        >
+          {busy ? <span className="ps-spinner" /> : <Icon name="check" />}
+          {busy
+            ? t(language, 'loading')
+            : demo
+              ? t(language, 'readLocally')
+              : t(language, 'makeItSimple')}
+        </button>
+      )}
       {demo === false && paste.trim() && paste.length <= 3000 ? (
         <button
           type="button"

@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  dateHint,
   daysUntil,
   formatDate,
   isOverdue,
-  nextStep,
   parseISODate,
   plainAmounts,
-  primaryAmount,
-  primaryDate,
   relativeHint,
 } from './dates'
-import type { Fact } from './types'
 
 const TODAY = new Date('2026-01-02T12:00:00Z')
 
@@ -65,67 +62,17 @@ describe('daysUntil and isOverdue', () => {
   })
 })
 
-describe('primaryDate and primaryAmount', () => {
-  const facts: Fact[] = [
-    { kind: 'amount', value: '84 euros', label: 'pay' },
-    { kind: 'date', value: '2026-01-14', label: 'by' },
-  ]
-  it('prefers a deadline to a date fact', () => {
-    expect(primaryDate(facts, [{ date: '2026-01-20', label: 'appeal' }], TODAY)).toBe('2026-01-20')
+describe('dateHint', () => {
+  const deadlines = [{ date: '2025-12-31', label: 'Pay by' }]
+  it('says late only for a deadline of the letter', () => {
+    expect(dateHint('2025-12-31', 'en', deadlines, TODAY)).toBe('2 days late')
+    // The day the letter was written has passed too, and nobody is late for it.
+    expect(dateHint('2025-12-20', 'en', deadlines, TODAY)).toBeNull()
+    expect(dateHint('2026-01-01', 'en', deadlines, TODAY)).toBeNull()
   })
-  it('takes the earliest deadline still ahead, whatever order the model listed them in', () => {
-    const deadlines = [
-      { date: '2026-01-30', label: 'appeal' },
-      { date: '2026-01-16', label: 'discount' },
-      { date: '2025-12-20', label: 'issued' },
-    ]
-    expect(primaryDate(facts, deadlines, TODAY)).toBe('2026-01-16')
-  })
-  it('gives no fallback amount when the letter has several, so none is paired with the wrong date', () => {
-    const two: Fact[] = [
-      { kind: 'amount', value: '30 euros', label: 'discounted' },
-      { kind: 'amount', value: '60 euros', label: 'full' },
-    ]
-    expect(primaryAmount(two)).toBeNull()
-    expect(primaryAmount([...facts, { kind: 'amount', value: '84 euros', label: 'again' }])).toBe(
-      '84 euros',
-    )
-  })
-  it('takes the last deadline when all have passed', () => {
-    const deadlines = [
-      { date: '2025-12-01', label: 'a' },
-      { date: '2025-12-20', label: 'b' },
-    ]
-    expect(primaryDate(facts, deadlines, TODAY)).toBe('2025-12-20')
-  })
-  it('falls back to the first date fact', () => {
-    expect(primaryDate(facts, [])).toBe('2026-01-14')
-    expect(primaryAmount(facts)).toBe('84 euros')
-    expect(primaryAmount([{ kind: 'phone', value: '0800', label: 'call' }])).toBeNull()
-  })
-})
-
-describe('nextStep', () => {
-  it("takes the amount and its date from the same Pay action, not the letter's first amount", () => {
-    const program = `root = Screens([s])\ns = Screen(Picture("pay"), "Amount", [], [b1])\nb1 = BigButton("Pay 30 euros", @Pay("30 euros", "88421376", "", "https://pay.example", "2026-12-24"), Picture("pay"))
-f5 = Fact("amount", "60 euros", "Full charge")`
-    expect(nextStep(program)).toEqual({ kind: 'pay', amount: '30 euros', date: '2026-12-24' })
-  })
-
-  it('falls back to a reminder when there is nothing to pay', () => {
-    expect(
-      nextStep(
-        'root = Screens([s])\ns = Screen(Picture("date"), "Date", [], [b1])\nb1 = BigButton("Add", @Remind("2027-01-06", "Hospital appointment"))',
-      ),
-    ).toEqual({
-      kind: 'remind',
-      title: 'Hospital appointment',
-      date: '2027-01-06',
-    })
-  })
-
-  it('is null without a dated action', () => {
-    expect(nextStep('b1 = BigButton("Done", @Done())')).toBeNull()
+  it('counts the days to any date ahead', () => {
+    expect(dateHint('2026-01-14', 'en', [], TODAY)).toBe('in 12 days')
+    expect(dateHint('2026-01-02', 'en', [], TODAY)).toBe('today')
   })
 })
 

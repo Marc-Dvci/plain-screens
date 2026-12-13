@@ -5,7 +5,17 @@ import type { Language } from './types'
  * screens: short sentences, no jargon. English is the source of the keys.
  */
 const en = {
-  tagline: 'Take a photo of a letter. We show it in simple screens.',
+  homeLead:
+    'We turn a hard letter into simple screens. Each screen has one idea and a big picture.',
+  homeFor: 'For people who find letters hard to read.',
+  changeChoice: 'Change my choice',
+  statusDecide: 'Choose what to do',
+  statusNext: '{path}. Next: {step}',
+  stillToDo: 'Still to do:',
+  editNote: 'You can change these words.',
+  continueLetter: 'Continue this letter',
+  startAgain: 'Start again',
+  payOrAppeal: 'Try it: a parking fine',
   readALetter: 'Read a letter',
   myLetters: 'My letters',
   noLetters: 'No letters yet. Read your first letter.',
@@ -76,7 +86,6 @@ const en = {
     'Letters are saved in this browser. Live mode sends photos, text and questions to the model provider.',
   consent: 'I agree to send this letter to the model provider.',
   readLocally: 'Read on this device',
-  payOrAppeal: 'Pay or appeal?',
   checkOriginal: 'Check the original letter with someone you trust.',
   demoNotice: 'This is a demo. Choose an example letter to see the screens.',
   demoAskLine: 'In this demo, choose one of the questions below.',
@@ -104,7 +113,17 @@ const en = {
 export type MessageKey = keyof typeof en
 
 const fr: Record<MessageKey, string> = {
-  tagline: "Prenez une photo d'une lettre. Nous la montrons en écrans simples.",
+  homeLead:
+    'Nous transformons une lettre difficile en écrans simples. Chaque écran a une idée et une grande image.',
+  homeFor: 'Pour les personnes qui ont du mal à lire les lettres.',
+  changeChoice: 'Changer mon choix',
+  statusDecide: 'Choisissez quoi faire',
+  statusNext: '{path}. Ensuite : {step}',
+  stillToDo: 'Reste à faire :',
+  editNote: 'Vous pouvez changer ces mots.',
+  continueLetter: 'Continuer cette lettre',
+  startAgain: 'Recommencer',
+  payOrAppeal: 'Essayez : une amende de parking',
   readALetter: 'Lire une lettre',
   myLetters: 'Mes lettres',
   noLetters: 'Pas encore de lettre. Lisez votre première lettre.',
@@ -176,7 +195,6 @@ const fr: Record<MessageKey, string> = {
     'Les lettres sont conservées dans ce navigateur. En mode en ligne, les photos, le texte et les questions sont envoyés au fournisseur du modèle.',
   consent: 'J’accepte d’envoyer cette lettre au fournisseur du modèle.',
   readLocally: 'Lire sur cet appareil',
-  payOrAppeal: 'Payer ou contester ?',
   checkOriginal: 'Vérifiez la lettre avec une personne de confiance.',
   demoNotice: 'Ceci est une démo. Choisissez une lettre d’exemple pour voir les écrans.',
   demoAskLine: 'Dans cette démo, choisissez une des questions ci-dessous.',
@@ -202,7 +220,17 @@ const fr: Record<MessageKey, string> = {
 }
 
 const es: Record<MessageKey, string> = {
-  tagline: 'Haz una foto de una carta. La mostramos en pantallas sencillas.',
+  homeLead:
+    'Convertimos una carta difícil en pantallas sencillas. Cada pantalla tiene una idea y una imagen grande.',
+  homeFor: 'Para personas a las que les cuesta leer cartas.',
+  changeChoice: 'Cambiar mi elección',
+  statusDecide: 'Elige qué hacer',
+  statusNext: '{path}. Después: {step}',
+  stillToDo: 'Falta por hacer:',
+  editNote: 'Puedes cambiar estas palabras.',
+  continueLetter: 'Continuar esta carta',
+  startAgain: 'Empezar de nuevo',
+  payOrAppeal: 'Pruébalo: una multa de aparcamiento',
   readALetter: 'Leer una carta',
   myLetters: 'Mis cartas',
   noLetters: 'Aún no hay cartas. Lee tu primera carta.',
@@ -273,7 +301,6 @@ const es: Record<MessageKey, string> = {
     'Las cartas se guardan en este navegador. El modo en línea envía fotos, texto y preguntas al proveedor del modelo.',
   consent: 'Acepto enviar esta carta al proveedor del modelo.',
   readLocally: 'Leer en este dispositivo',
-  payOrAppeal: '¿Pagar o reclamar?',
   checkOriginal: 'Revise la carta con alguien de confianza.',
   demoNotice: 'Esto es una demo. Elige una carta de ejemplo para ver las pantallas.',
   demoAskLine: 'En esta demo, elige una de las preguntas de abajo.',
@@ -299,7 +326,17 @@ const es: Record<MessageKey, string> = {
 }
 
 const de: Record<MessageKey, string> = {
-  tagline: 'Machen Sie ein Foto von einem Brief. Wir zeigen ihn in einfachen Bildschirmen.',
+  homeLead:
+    'Wir machen aus einem schwierigen Brief einfache Bildschirme. Jeder Bildschirm hat einen Gedanken und ein großes Bild.',
+  homeFor: 'Für Menschen, denen das Lesen von Briefen schwerfällt.',
+  changeChoice: 'Meine Wahl ändern',
+  statusDecide: 'Wählen Sie, was Sie tun',
+  statusNext: '{path}. Als Nächstes: {step}',
+  stillToDo: 'Noch zu tun:',
+  editNote: 'Sie können diese Wörter ändern.',
+  continueLetter: 'Mit diesem Brief weitermachen',
+  startAgain: 'Neu anfangen',
+  payOrAppeal: 'Ausprobieren: ein Strafzettel',
   readALetter: 'Brief lesen',
   myLetters: 'Meine Briefe',
   noLetters: 'Noch keine Briefe. Lesen Sie Ihren ersten Brief.',
@@ -372,7 +409,6 @@ const de: Record<MessageKey, string> = {
     'Briefe bleiben im Browser gespeichert. Im Online-Modus erhält der Modellanbieter Fotos, Text und Fragen.',
   consent: 'Ich möchte diesen Brief an den Modellanbieter senden.',
   readLocally: 'Auf diesem Gerät lesen',
-  payOrAppeal: 'Zahlen oder widersprechen?',
   checkOriginal: 'Prüfen Sie den Brief mit einer vertrauten Person.',
   demoNotice: 'Das ist eine Demo. Wählen Sie einen Beispielbrief für die Bildschirme.',
   demoAskLine: 'Wählen Sie in dieser Demo eine der Fragen unten.',
@@ -398,7 +434,16 @@ const de: Record<MessageKey, string> = {
 }
 
 const ar: Record<MessageKey, string> = {
-  tagline: 'صوّر الرسالة. نحن نعرضها على شاشات بسيطة.',
+  homeLead: 'نحوّل الرسالة الصعبة إلى شاشات بسيطة. في كل شاشة فكرة واحدة وصورة كبيرة.',
+  homeFor: 'لمن يجدون صعوبة في قراءة الرسائل.',
+  changeChoice: 'غيّر اختياري',
+  statusDecide: 'اختر ما تريد فعله',
+  statusNext: '{path}. التالي: {step}',
+  stillToDo: 'ما زال عليك:',
+  editNote: 'يمكنك تغيير هذه الكلمات.',
+  continueLetter: 'تابع هذه الرسالة',
+  startAgain: 'ابدأ من جديد',
+  payOrAppeal: 'جرّب: غرامة وقوف',
   readALetter: 'اقرأ رسالة',
   myLetters: 'رسائلي',
   noLetters: 'لا توجد رسائل بعد. اقرأ رسالتك الأولى.',
@@ -469,7 +514,6 @@ const ar: Record<MessageKey, string> = {
     'تُحفظ الرسائل في هذا المتصفح. يرسل الوضع المباشر الصور والنص والأسئلة إلى مزود النموذج.',
   consent: 'أوافق على إرسال هذه الرسالة إلى مزود النموذج.',
   readLocally: 'القراءة على هذا الجهاز',
-  payOrAppeal: 'الدفع أم الاعتراض؟',
   checkOriginal: 'راجع الرسالة مع شخص تثق به.',
   demoNotice: 'هذا عرض تجريبي. اختر رسالة مثال لرؤية الشاشات.',
   demoAskLine: 'في هذا العرض التجريبي، اختر أحد الأسئلة أدناه.',
@@ -495,7 +539,17 @@ const ar: Record<MessageKey, string> = {
 }
 
 const uk: Record<MessageKey, string> = {
-  tagline: 'Сфотографуйте лист. Ми покажемо його простими екранами.',
+  homeLead:
+    'Ми перетворюємо складний лист на прості екрани. На кожному екрані одна думка і велика картинка.',
+  homeFor: 'Для людей, яким важко читати листи.',
+  changeChoice: 'Змінити мій вибір',
+  statusDecide: 'Виберіть, що робити',
+  statusNext: '{path}. Далі: {step}',
+  stillToDo: 'Ще треба зробити:',
+  editNote: 'Ви можете змінити ці слова.',
+  continueLetter: 'Продовжити цей лист',
+  startAgain: 'Почати знову',
+  payOrAppeal: 'Спробуйте: штраф за паркування',
   readALetter: 'Прочитати лист',
   myLetters: 'Мої листи',
   noLetters: 'Ще немає листів. Прочитайте перший лист.',
@@ -566,7 +620,6 @@ const uk: Record<MessageKey, string> = {
     'Листи зберігаються у браузері. В онлайн-режимі фотографії, текст і запитання надсилаються постачальнику моделі.',
   consent: 'Я погоджуюся надіслати цей лист постачальнику моделі.',
   readLocally: 'Читати на цьому пристрої',
-  payOrAppeal: 'Платити чи оскаржити?',
   checkOriginal: 'Перевірте лист разом із людиною, якій довіряєте.',
   demoNotice: 'Це демо. Виберіть приклад листа, щоб побачити екрани.',
   demoAskLine: 'У цьому демо виберіть одне з питань нижче.',
@@ -592,7 +645,16 @@ const uk: Record<MessageKey, string> = {
 }
 
 const pl: Record<MessageKey, string> = {
-  tagline: 'Zrób zdjęcie listu. Pokażemy go na prostych ekranach.',
+  homeLead: 'Zamieniamy trudny list w proste ekrany. Każdy ekran ma jedną myśl i duży obrazek.',
+  homeFor: 'Dla osób, którym trudno czytać listy.',
+  changeChoice: 'Zmień mój wybór',
+  statusDecide: 'Wybierz, co zrobić',
+  statusNext: '{path}. Dalej: {step}',
+  stillToDo: 'Jeszcze do zrobienia:',
+  editNote: 'Możesz zmienić te słowa.',
+  continueLetter: 'Kontynuuj ten list',
+  startAgain: 'Zacznij od nowa',
+  payOrAppeal: 'Wypróbuj: mandat za parkowanie',
   readALetter: 'Przeczytaj list',
   myLetters: 'Moje listy',
   noLetters: 'Nie ma jeszcze listów. Przeczytaj pierwszy list.',
@@ -663,7 +725,6 @@ const pl: Record<MessageKey, string> = {
     'Pisma są zapisane w przeglądarce. Tryb online wysyła zdjęcia, tekst i pytania do dostawcy modelu.',
   consent: 'Zgadzam się na wysłanie pisma do dostawcy modelu.',
   readLocally: 'Czytaj na tym urządzeniu',
-  payOrAppeal: 'Zapłacić czy się odwołać?',
   checkOriginal: 'Sprawdź pismo z zaufaną osobą.',
   demoNotice: 'To demo. Wybierz przykładowy list, aby zobaczyć ekrany.',
   demoAskLine: 'W tym demo wybierz jedno z pytań poniżej.',
@@ -689,7 +750,17 @@ const pl: Record<MessageKey, string> = {
 }
 
 const pt: Record<MessageKey, string> = {
-  tagline: 'Tire uma foto de uma carta. Mostramos em ecrãs simples.',
+  homeLead:
+    'Transformamos uma carta difícil em ecrãs simples. Cada ecrã tem uma ideia e uma imagem grande.',
+  homeFor: 'Para pessoas que têm dificuldade em ler cartas.',
+  changeChoice: 'Mudar a minha escolha',
+  statusDecide: 'Escolha o que fazer',
+  statusNext: '{path}. A seguir: {step}',
+  stillToDo: 'Ainda falta:',
+  editNote: 'Pode mudar estas palavras.',
+  continueLetter: 'Continuar esta carta',
+  startAgain: 'Começar de novo',
+  payOrAppeal: 'Experimente: uma multa de estacionamento',
   readALetter: 'Ler uma carta',
   myLetters: 'As minhas cartas',
   noLetters: 'Ainda não há cartas. Leia a sua primeira carta.',
@@ -760,7 +831,6 @@ const pt: Record<MessageKey, string> = {
     'As cartas ficam guardadas neste navegador. O modo online envia fotos, texto e perguntas ao fornecedor do modelo.',
   consent: 'Aceito enviar esta carta ao fornecedor do modelo.',
   readLocally: 'Ler neste dispositivo',
-  payOrAppeal: 'Pagar ou contestar?',
   checkOriginal: 'Verifique a carta com alguém de confiança.',
   demoNotice: 'Isto é uma demo. Escolha uma carta de exemplo para ver os ecrãs.',
   demoAskLine: 'Nesta demo, escolha uma das perguntas abaixo.',

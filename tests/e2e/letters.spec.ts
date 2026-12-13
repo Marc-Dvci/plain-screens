@@ -112,14 +112,39 @@ test('"I do not understand this" adds a simpler screen after the current one', a
   expect(after).toBeGreaterThan(total)
 })
 
-test('brookside: rules broken by the first answer are repaired, and the reader is told', async ({
+test('brookside: rules broken by an answer are repaired, and the reader is told', async ({
   page,
 }) => {
   await mockArasaac(page)
   await openExample(page, 'brookside')
   await waitForScreens(page)
+  await page.getByRole('button', { name: 'Pay the fine', exact: true }).click()
   await expect(page.locator('.ps-status[data-repair="true"]')).toBeVisible()
+  await waitForScreens(page)
+  await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.locator('body')).not.toContainText('PCN')
+})
+
+test('while an answer streams its words show and its numbers wait for the check', async ({
+  page,
+}) => {
+  await mockArasaac(page)
+  await page.route('**/recordings/northfield.json', async (route) => {
+    const d = await (await route.fetch()).json()
+    d.screens = [
+      { t: 0, delta: d.finalProgram },
+      { t: 2500, delta: '\n' },
+    ]
+    await route.fulfill({ json: d })
+  })
+  await openExample(page, 'northfield')
+  const facts = page.locator('.ps-fact')
+  await expect(facts.first()).toContainText('You must pay')
+  await expect(facts.first()).not.toContainText('84')
+  await expect(facts.first().locator('.ps-mask')).toBeVisible()
+  await waitForScreens(page)
+  await expect(facts.first()).toContainText('84 euros')
+  await expect(page.locator('.ps-mask')).toHaveCount(0)
 })
 
 test('a letter that cannot be opened says so and offers the way back', async ({ page }) => {

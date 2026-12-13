@@ -5,7 +5,10 @@ import {
   filterFactsByText,
   linkInLetter,
   normalizeSeparators,
+  printedIbans,
+  quoteInText,
   unexplainedNumbers,
+  validIban,
   wordNumbers,
 } from './facts'
 import type { Fact } from './types'
@@ -179,5 +182,29 @@ describe('linkInLetter', () => {
     expect(linkInLetter('file:///C:/bill.pdf', letter)).toBe(false)
     expect(linkInLetter('javascript:alert(1)', letter)).toBe(false)
     expect(linkInLetter('not a link', letter)).toBe(false)
+  })
+})
+
+describe('validIban', () => {
+  it('uses the check digits, so a misread digit is caught', () => {
+    expect(validIban('IE29 AIBK 9311 5212 3456 78')).toBe(true)
+    expect(validIban('IE29 AIBK 9311 5212 3456 79')).toBe(false)
+    expect(validIban('IE29')).toBe(false)
+  })
+  it('finds the accounts a letter prints', () => {
+    expect([...printedIbans('IBAN: IE29 AIBK 9311 5212 3456 78\nRef 12')]).toEqual([
+      'IE29AIBK93115212345678',
+    ])
+  })
+})
+
+describe('quoteInText', () => {
+  const letter = 'Do not pay if you intend to appeal; paying\ncloses the case. Thank you.'
+  it('returns the words as the letter prints them', () => {
+    expect(quoteInText('paying closes the case', letter)).toBe('paying closes the case')
+  })
+  it('refuses words the letter does not say', () => {
+    expect(quoteInText('paying ends the case', letter)).toBeUndefined()
+    expect(quoteInText('', letter)).toBeUndefined()
   })
 })

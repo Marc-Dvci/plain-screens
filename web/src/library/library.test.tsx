@@ -92,6 +92,48 @@ f2 = Fact("reference", "88421376", "Your number")`,
   })
 })
 
+describe('numbers on a screen', () => {
+  const program = `root = Screens([s1])
+s1 = Screen(Picture("pay"), "Your bill", [l1, f1])
+l1 = Line("Pay 84 euros before the date.")
+f1 = Fact("date", "2026-01-13", "Pay by")`
+
+  it('wait behind a bar until the program has been checked, and the words do not', () => {
+    renderProgram(program, ctx({ unchecked: true, isStreaming: true }))
+    expect(document.querySelectorAll('.ps-mask')).toHaveLength(2)
+    expect(document.body.textContent).toContain('euros before the date.')
+    expect(document.body.textContent).toContain('January')
+    expect(document.body.textContent).not.toMatch(/84|13/)
+  })
+
+  it('stay on a checked screen while a question is answered', () => {
+    renderProgram(program, ctx({ isStreaming: true }))
+    expect(document.querySelectorAll('.ps-mask')).toHaveLength(0)
+    expect(screen.getByText('Pay 84 euros before the date.')).toBeTruthy()
+  })
+
+  it('call a date late only when it is a deadline of the letter', () => {
+    renderProgram(program, ctx())
+    expect(document.querySelector('.ps-fact-hint')).toBeNull()
+    cleanup()
+    renderProgram(program, ctx({ deadlines: [{ date: '2026-01-13', label: 'Pay by' }] }))
+    expect(document.querySelector('.ps-fact-hint')?.textContent).toContain('late')
+  })
+})
+
+describe('Decision', () => {
+  const program = `root = Screens([s1])
+s1 = Screen(Picture("car"), "You choose", [d1])
+d1 = Decision("What do you want to do?", [Path("Pay the fine", "pay"), Path("Appeal", "appeal")])`
+
+  it('hands the chosen path to the host', () => {
+    const choosePath = vi.fn()
+    renderProgram(program, ctx({ choosePath }))
+    fireEvent.click(screen.getByRole('button', { name: 'Appeal' }))
+    expect(choosePath).toHaveBeenCalledWith({ label: 'Appeal', kind: 'appeal' })
+  })
+})
+
 describe('Checklist', () => {
   const program = `root = Screens([s1])
 s1 = Screen(Picture("bag"), "What to bring", [c1])

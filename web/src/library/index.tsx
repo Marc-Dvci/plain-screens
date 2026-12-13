@@ -7,6 +7,7 @@ import { Line } from './Line'
 import { Fact } from './Fact'
 import { Choice } from './Choice'
 import { Checklist } from './Checklist'
+import { Decision, Path } from './Decision'
 import { BigButton } from './BigButton'
 
 /**
@@ -15,7 +16,7 @@ import { BigButton } from './BigButton'
  * generates and the program this renders are the same rulebook.
  */
 export const library = createLibrary({
-  components: [Screens, Screen, Picture, Line, Fact, Choice, Checklist, BigButton],
+  components: [Screens, Screen, Picture, Line, Fact, Choice, Decision, Path, Checklist, BigButton],
   actions: libraryActions,
   root: 'Screens',
   id: 'easy-read',

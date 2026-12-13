@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { onRequestPost as ask } from './functions/api/ask'
+import { onRequestPost as choose } from './functions/api/choose'
 import { onRequestGet as config } from './functions/api/config'
 import { onRequestPost as extract } from './functions/api/extract'
 import { onRequestPost as repair } from './functions/api/repair'
@@ -32,6 +33,14 @@ const ASK = {
   program: 'root = Screens([s1])',
   facts: [],
   language: 'en',
+}
+
+const CHOOSE = {
+  path: { label: 'Appeal the fine', kind: 'appeal' },
+  program: 'root = Screens([s1])',
+  text: 'Paying closes the case. Appeal to PO Box 4471.',
+  facts: [],
+  language: 'fr',
 }
 
 /** A fake model that streams two deltas, and the requests the server sent it. */
@@ -80,6 +89,7 @@ describe('without a model key', () => {
     ['/api/screens', screens, { text: 'A letter', facts: [], language: 'en' }],
     ['/api/repair', repair, { program: 'root = Screens([])', violations: [], language: 'en' }],
     ['/api/ask', ask, ASK],
+    ['/api/choose', choose, CHOOSE],
     ['/api/extract', extract, { text: 'A letter', language: 'en' }],
   ] as const)('%s refuses with 503 and calls no model', async (path, handler, body) => {
     const model = vi.fn()
@@ -170,6 +180,27 @@ describe('/api/ask', () => {
   })
 })
 
+describe('/api/choose', () => {
+  it('asks in edit mode for the screens of the chosen path, in the language of the reader', async () => {
+    const { sent } = fakeModel()
+    const response = await call(choose, post('/api/choose', CHOOSE), LIVE)
+    expect(await deltas(response)).toBe('root = Screens([])')
+    const body = JSON.parse(String(sent[0]!.init.body)) as { messages: { content: string }[] }
+    const [system, user] = body.messages.map((m) => m.content)
+    expect(system).toContain('chose "Appeal the fine"')
+    expect(system).toContain('Write no @Pay button')
+    expect(user).toContain(CHOOSE.text)
+    expect(user).toContain('Écrivez en français')
+  })
+
+  it('refuses a path of an unknown kind', async () => {
+    const { sent } = fakeModel()
+    const body = { ...CHOOSE, path: { label: 'Pay', kind: 'transfer' } }
+    expect((await call(choose, post('/api/choose', body), LIVE)).status).toBe(400)
+    expect(sent).toHaveLength(0)
+  })
+})
+
 describe('the model request', () => {
   it("sends Alibaba's thinking switch to Alibaba only; OpenUI Gateway gets plain Chat Completions", async () => {
     const { sent } = fakeModel()
@@ -221,6 +252,7 @@ describe('/api/extract', () => {
                     { date: '2027-01-08', label: 'Pay by' },
                     { date: '2027-02-08', label: 'Not in the letter' },
                   ],
+                  exclusive: 'Paying closes the case for good',
                 }),
               },
             },
@@ -239,6 +271,8 @@ describe('/api/extract', () => {
     }
     expect(result.facts.map((f) => f.value)).toEqual(['84 euros', '2027-01-08'])
     expect(result.deadlines.map((d) => d.date)).toEqual(['2027-01-08'])
+    // The letter does not say it, so the reader is not asked to choose.
+    expect(result).not.toHaveProperty('exclusive')
   })
 })
 

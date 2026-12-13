@@ -33,7 +33,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     label: fact.label,
   }))
   const messages = [
-    { role: 'system' as const, content: repairSystemPrompt(language, facts) },
+    { role: 'system' as const, content: repairSystemPrompt(language, facts, parsed.data) },
     { role: 'user' as const, content: repairUserMessage(program, violations, language) },
   ]
   if (!(await reserveCall(env)))

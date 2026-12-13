@@ -10,7 +10,24 @@ export async function saveLetter(letter: Letter): Promise<void> {
 }
 
 export async function loadLetter(id: string): Promise<Letter | undefined> {
-  return get<Letter>(PREFIX + id)
+  return upgrade(await get<Letter>(PREFIX + id))
+}
+
+/**
+ * Letters saved by version 1.1 hold a choice written as a word, and screens the app wrote for it. They open on the
+ * model's own screens, with the choice to make again.
+ */
+function upgrade(letter: Letter | undefined): Letter | undefined {
+  const old = letter as (Letter & { originalProgram?: string }) | undefined
+  if (!old || typeof old.choice === 'object' || !('choice' in old || old.originalProgram))
+    return letter
+  const { originalProgram, ...rest } = old
+  return { ...rest, choice: undefined, program: originalProgram ?? old.program }
+}
+
+/** The saved copy of an example letter: opening the example again continues it. */
+export async function savedExample(name: string): Promise<Letter | undefined> {
+  return (await listLetters()).find((letter) => letter.example === name)
 }
 
 export async function deleteLetter(id: string): Promise<void> {
@@ -22,7 +39,7 @@ export async function listLetters(): Promise<Letter[]> {
   const letters: Letter[] = []
   for (const key of all) {
     if (typeof key === 'string' && key.startsWith(PREFIX)) {
-      const letter = await get<Letter>(key)
+      const letter = upgrade(await get<Letter>(key))
       if (letter) letters.push(letter)
     }
   }

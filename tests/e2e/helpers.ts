@@ -19,6 +19,12 @@ export async function mockArasaac(page: Page): Promise<void> {
       json.screens,
       ...json.repairs.map((r: { chunks: unknown[] }) => r.chunks),
       ...json.asks.map((a: { chunks: unknown[] }) => a.chunks),
+      ...(json.paths ?? []).flatMap(
+        (p: { chunks: unknown[]; repairs: { chunks: unknown[] }[] }) => [
+          p.chunks,
+          ...p.repairs.map((r) => r.chunks),
+        ],
+      ),
     ]) {
       for (const chunk of chunks) chunk.t = Math.round(chunk.t / 40)
     }

@@ -92,4 +92,8 @@ export const liveTransport: Transport = {
   async ask(request, onDelta) {
     return readSSE(await postJSON('/api/ask', request), onDelta)
   },
+
+  async choose(request, onDelta) {
+    return readSSE(await postJSON('/api/choose', request), onDelta)
+  },
 }

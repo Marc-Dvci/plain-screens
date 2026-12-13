@@ -70,7 +70,8 @@ export interface DemoOptions {
 
 export function createDemoTransport(recording: Recording, options: DemoOptions = {}): Transport {
   const { live } = options
-  let repairRound = options.screensDone ? recording.repairs.length : 0
+  /** The repairs still to replay: those of the screens, then those of the path the reader picks. */
+  let repairs = options.screensDone ? [] : [...recording.repairs]
   return {
     async extract(input) {
       return live && (input.image || input.text) ? live.extract(input) : recording.extract
@@ -79,17 +80,27 @@ export function createDemoTransport(recording: Recording, options: DemoOptions =
       return replay(recording.screens, onDelta)
     },
     async repair(request, onDelta) {
-      const round = recording.repairs[repairRound]
-      repairRound += 1
+      const round = repairs.shift()
       if (round) return replay(round.chunks, onDelta)
       if (live) return live.repair(request, onDelta)
     },
     async ask(request, onDelta) {
       const wanted = normalise(request.question)
-      const match = recording.asks.find((ask) => normalise(ask.question) === wanted)
+      const same = recording.asks.filter((ask) => normalise(ask.question) === wanted)
+      // Two paths can both end on "What to do": the answer recorded on the reader's path comes first.
+      const match = same.find((ask) => ask.path === request.choice?.label) ?? same[0]
       if (match) return replay(match.chunks, onDelta)
       if (live) return live.ask(request, onDelta)
       throw new DemoQuestionError(request.question)
+    },
+    async choose(request, onDelta) {
+      const match = (recording.paths ?? []).find(({ path }) => path.label === request.path.label)
+      if (match) {
+        repairs = [...match.repairs]
+        return replay(match.chunks, onDelta)
+      }
+      if (live) return live.choose(request, onDelta)
+      throw new DemoQuestionError(request.path.label)
     },
   }
 }

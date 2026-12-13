@@ -1,4 +1,4 @@
-import type { ExtractResult, Fact, Language, Violation } from '@shared/types'
+import type { ExtractResult, Fact, Language, PathChoice, Violation } from '@shared/types'
 
 /**
  * One transport interface, two implementations: live (SSE from the server) and
@@ -13,20 +13,36 @@ export interface ExtractInput {
   language: Language
 }
 
+/** What the letter says about choosing a path, and the path the reader chose. */
+export interface DecisionFields {
+  exclusive?: string
+  choice?: PathChoice
+}
+
 export interface ScreensRequest {
+  text: string
+  facts: Fact[]
+  language: Language
+  exclusive?: string
+}
+
+export interface ChooseRequest {
+  path: PathChoice
+  /** The screens that hold the Decision. */
+  program: string
   text: string
   facts: Fact[]
   language: Language
 }
 
-export interface RepairRequest {
+export interface RepairRequest extends DecisionFields {
   program: string
   violations: Violation[]
   facts: Fact[]
   language: Language
 }
 
-export interface AskRequest {
+export interface AskRequest extends DecisionFields {
   question: string
   program: string
   /** The letter's words (kept on the device with the letter). */
@@ -40,4 +56,6 @@ export interface Transport {
   screens(request: ScreensRequest, onDelta: DeltaHandler): Promise<void>
   repair(request: RepairRequest, onDelta: DeltaHandler): Promise<void>
   ask(request: AskRequest, onDelta: DeltaHandler): Promise<void>
+  /** The screens of the path the reader chose, as an edit of the screens that asked. */
+  choose(request: ChooseRequest, onDelta: DeltaHandler): Promise<void>
 }

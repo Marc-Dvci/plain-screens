@@ -1,5 +1,5 @@
 import { parseISODate } from '../../../shared/dates'
-import { filterFactsByText } from '../../../shared/facts'
+import { filterFactsByText, quoteInText } from '../../../shared/facts'
 import { EXTRACT_SYSTEM } from '../../../shared/prompts'
 import type { ExtractResult, Fact } from '../../../shared/types'
 import { hasModelKey, reserveCall, type Env } from '../../lib/env'
@@ -118,21 +118,24 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     label: fact.label,
   }))
   const source = original ?? extracted.text
+  // A deadline is a date too: kept only when the letter prints it, and always one of the facts a screen may show.
+  const deadlines = extracted.deadlines
+    .filter((deadline) => parseISODate(deadline.date))
+    .map((deadline) => ({ date: deadline.date.trim(), label: deadline.label }))
+  for (const { date, label } of deadlines)
+    if (!facts.some((fact) => fact.kind === 'date' && fact.value === date))
+      facts.push({ kind: 'date', value: date, label })
+  const printed = filterFactsByText(facts, source)
   const result: ExtractResult = {
     text: source,
     language: extracted.language ? toLanguage(extracted.language) : toLanguage(hintLanguage),
     sender: extracted.sender,
     kind: toKind(extracted.kind),
-    facts: filterFactsByText(facts, source),
-    // A deadline is a date too: kept only when the letter prints it.
-    deadlines: extracted.deadlines
-      .filter((deadline) => parseISODate(deadline.date))
-      .map((deadline) => ({ date: deadline.date.trim(), label: deadline.label }))
-      .filter(
-        (deadline) =>
-          filterFactsByText([{ kind: 'date', value: deadline.date, label: deadline.label }], source)
-            .length === 1,
-      ),
+    facts: printed,
+    deadlines: deadlines.filter(({ date }) =>
+      printed.some((fact) => fact.kind === 'date' && fact.value === date),
+    ),
+    exclusive: quoteInText(extracted.exclusive ?? '', source),
   }
   return Response.json(result)
 }

@@ -1,10 +1,20 @@
-import { actionSteps } from './actions'
+import { actionSteps, screenActions } from './actions'
 import { createParser, type ElementNode, type ParseResult, type Parser } from '@openuidev/lang-core'
-import { allowedNumbers, unexplainedNumbers, money } from './facts'
+import { allowedNumbers, unexplainedNumbers } from './facts'
+import { pathsOf } from './decision'
+import { otherLanguage } from './language'
 import { getHeadlessLibrary } from './library-spec'
 import { parseISODate } from './dates'
 import { ALL_MONTH_NAMES } from './months'
-import type { Fact, Language, Violation, ViolationCode } from './types'
+import { actionProblem, type Source } from './tasks'
+import {
+  LANGUAGE_NAMES,
+  type Fact,
+  type Language,
+  type PathChoice,
+  type Violation,
+  type ViolationCode,
+} from './types'
 
 /**
  * The Easy Read checker. When a stream ends, the evaluated program is parsed
@@ -114,7 +124,15 @@ function idOf(node: ElementNode): string {
   return node.statementId ?? node.componentId ?? 'root'
 }
 
+/** The letter behind a program: with it, the checker also verifies every button and the reader's choice. */
+export interface LetterContext extends Omit<Source, 'program' | 'facts'> {
+  /** The paths the letter's first Decision offered, so a comparison ends on the same ones. */
+  paths?: PathChoice[]
+}
+
 interface Ctx {
+  program: string
+  letter?: LetterContext
   language: Language
   allowed: Set<string>
   facts: Fact[]
@@ -290,7 +308,7 @@ function checkButton(ctx: Ctx, node: ElementNode): void {
   }
 }
 
-function checkScreen(ctx: Ctx, node: ElementNode): void {
+function checkScreen(ctx: Ctx, node: ElementNode, index: number): void {
   const id = idOf(node)
   const picture = node.props.picture
   if (!isElement(picture) || !str(picture.props.keyword)) {
@@ -317,6 +335,9 @@ function checkScreen(ctx: Ctx, node: ElementNode): void {
       case 'Choice':
         checkChoice(ctx, line)
         break
+      case 'Decision':
+        checkPaths(ctx, line)
+        break
       case 'Checklist':
         checkChecklist(ctx, line)
         break
@@ -331,67 +352,130 @@ function checkScreen(ctx: Ctx, node: ElementNode): void {
   if (actions.length > 2) {
     push(ctx, 'too-many-buttons', id, `A screen has at most 2 buttons; this has ${actions.length}.`)
   }
-  for (const action of actions) {
-    checkButton(ctx, action)
-    for (const step of actionSteps(action.props.action)) {
-      const shown = (kind: string) =>
-        lines
-          .filter((l) => l.typeName === 'Fact' && l.props.kind === kind)
-          .map((l) => str(l.props.value))
-      const mismatch = (key: string) =>
-        push(
-          ctx,
-          'number-not-in-letter',
-          idOf(action),
-          `The ${key} does not match the value on this screen. Copy the exact value and its role or omit this action.`,
-        )
-      if (step.name === 'Pay') {
-        const amounts = shown('amount')
-        const dates = shown('date')
-        const p = step.params
-        if (amounts.some((a) => !money(a) || money(a) !== money(p.amount ?? ''))) mismatch('amount')
-        if (dates.some((d) => d !== p.due)) mismatch('deadline')
-        for (const key of ['iban', 'reference'] as const) {
-          if (p[key] && !ctx.facts.some((f) => f.kind === 'reference' && f.value === p[key]))
-            mismatch(key)
-        }
-        const references = ctx.facts.filter(
-          (f) => f.kind === 'reference' && /(?:bill|payment) reference|pcn number/i.test(f.label),
-        )
-        if (p.reference && references.length && !references.some((f) => f.value === p.reference))
-          mismatch('payment reference')
-        const deadlines = ctx.facts.filter(
-          (f) => f.kind === 'date' && /pay by|due date|discount deadline/i.test(f.label),
-        )
-        if (p.due && deadlines.length && !deadlines.some((f) => f.value === p.due))
-          mismatch('payment deadline')
-        if (
-          new Set(ctx.facts.filter((f) => f.kind === 'amount').map((f) => money(f.value))).size > 1
-        ) {
-          const offers = ctx.facts.filter((f) => f.kind === 'amount' && /discount/i.test(f.label))
-          if (
-            offers.length !== 1 ||
-            money(offers[0]!.value) !== money(p.amount ?? '') ||
-            !ctx.facts.some(
-              (f) => f.kind === 'date' && /discount/i.test(f.label) && f.value === p.due,
-            )
-          )
-            mismatch('offer')
-        }
-      }
-      if (step.name === 'Remind' && shown('date').some((d) => d !== step.params.date))
-        mismatch('date')
-    }
+  for (const action of actions) checkButton(ctx, action)
+  if (ctx.letter) checkActions(ctx, ctx.letter, actions, index)
+  checkLanguage(ctx, node)
+}
+
+/** Every button does one thing, and what it pays, calls or saves is printed in the letter. */
+function checkActions(
+  ctx: Ctx,
+  letter: LetterContext,
+  buttons: ElementNode[],
+  index: number,
+): void {
+  const record = { ...letter, program: ctx.program, facts: ctx.facts }
+  const readable = screenActions(ctx.program).filter((a) => a.index === index)
+  for (const button of buttons) {
+    const label = str(button.props.label)
+    const same = readable.filter((a) => a.label === label)
+    const problem =
+      actionSteps(button.props.action).length !== 1
+        ? 'A button runs exactly one action. Keep the most useful one.'
+        : same.length === 0
+          ? 'Write every value of this action as text in quotes.'
+          : same.length > 1
+            ? `Two buttons on this screen are called "${label}". Give each its own words.`
+            : actionProblem(record, same[0]!)
+    if (problem) push(ctx, 'button-not-backed', idOf(button), problem)
   }
+}
+
+/** The words of one screen, in the language the reader asked for. */
+function checkLanguage(ctx: Ctx, node: ElementNode): void {
+  const words: string[] = []
+  const visit = (value: unknown, key = ''): void => {
+    if (typeof value === 'string') {
+      if (['text', 'title', 'label', 'question', 'name', 'options', 'items'].includes(key))
+        words.push(value)
+    } else if (Array.isArray(value)) value.forEach((item) => visit(item, key))
+    else if (isElement(value) && value.typeName !== 'Picture')
+      Object.entries(value.props).forEach(([k, v]) => visit(v, k))
+  }
+  visit(node)
+  if (otherLanguage(words.join('. '), ctx.language))
+    push(
+      ctx,
+      'wrong-language',
+      idOf(node),
+      `Write this screen in ${LANGUAGE_NAMES[ctx.language]}: its title, lines, labels, checklist and buttons.`,
+    )
+}
+
+/** When one path of the letter closes another, the reader chooses before any of them is shown. */
+function checkDecision(ctx: Ctx, letter: LetterContext, screens: ElementNode[]): void {
+  const decisions = (screen: ElementNode | undefined): ElementNode[] =>
+    asElements(screen?.props.lines).filter((line) => line.typeName === 'Decision')
+  const all = screens.flatMap(decisions)
+  if (letter.exclusive && !letter.choice && decisions(screens[0]).length === 0)
+    push(
+      ctx,
+      'decide-first',
+      'root',
+      `The letter says "${letter.exclusive}". Put a Decision on the first screen, with one Path for each thing the reader can do, before anything else.`,
+    )
+  if (letter.choice?.kind === 'compare') {
+    const last = decisions(screens.at(-1))[0]
+    if (!last)
+      push(
+        ctx,
+        'decide-first',
+        'root',
+        'End the comparison with a screen that holds the Decision, so the reader can choose.',
+      )
+    const offered = (letter.paths ?? []).filter((path) => path.kind !== 'compare')
+    const same = last && pathsOf(last).every((p) => offered.some((o) => o.label === p.label))
+    if (last && offered.length > 0 && (!same || pathsOf(last).length !== offered.length))
+      push(
+        ctx,
+        'decide-first',
+        idOf(last),
+        `Offer the same paths as before: ${offered.map((o) => `Path("${o.label}", "${o.kind}")`).join(', ')}.`,
+      )
+  }
+  if (letter.choice && letter.choice.kind !== 'compare')
+    for (const decision of all)
+      push(
+        ctx,
+        'decide-first',
+        idOf(decision),
+        `The reader has chosen "${letter.choice.label}". Remove this Decision and show the steps.`,
+      )
+}
+
+function checkPaths(ctx: Ctx, node: ElementNode): void {
+  const id = idOf(node)
+  const question = str(node.props.question)
+  const paths = asElements(node.props.paths)
+  if (paths.length < 2 || paths.length > 3)
+    push(ctx, 'too-many-choices', id, `A Decision has 2 or 3 paths; this has ${paths.length}.`)
+  if (countWords(question, ctx.language) > 15)
+    push(ctx, 'line-too-long', id, `The question is longer than 15 words: "${question}"`)
+  checkOneSentence(ctx, question, id)
+  checkText(ctx, question, id, true)
+  for (const path of paths) checkText(ctx, str(path.props.label), id, true)
 }
 
 /**
  * Check a finished program against the Easy Read rules and the letter's facts.
- * `program` is the OpenUI Lang text; it is parsed with createParser here.
+ * `program` is the OpenUI Lang text; it is parsed with createParser here. `letter` adds the checks that need the
+ * letter's own words: its buttons, and the choice it puts to the reader.
  */
-export function checkEasyRead(program: string, facts: Fact[], language: Language): Violation[] {
+export function checkEasyRead(
+  program: string,
+  facts: Fact[],
+  language: Language,
+  letter?: LetterContext,
+): Violation[] {
   const result: ParseResult = getParser().parse(program)
-  const ctx: Ctx = { facts, language, allowed: allowedNumbers(facts), violations: [] }
+  const ctx: Ctx = {
+    program,
+    letter,
+    facts,
+    language,
+    allowed: allowedNumbers(facts),
+    violations: [],
+  }
 
   // A Screen the parser dropped for a missing picture is reported here, so repair can restore it.
   for (const error of result.meta.errors) {
@@ -401,7 +485,9 @@ export function checkEasyRead(program: string, facts: Fact[], language: Language
   }
 
   if (result.root && result.root.typeName === 'Screens') {
-    for (const screen of asElements(result.root.props.screens)) checkScreen(ctx, screen)
+    const screens = asElements(result.root.props.screens)
+    if (letter) checkDecision(ctx, letter, screens)
+    screens.forEach((screen, index) => checkScreen(ctx, screen, index))
   }
   return ctx.violations
 }
