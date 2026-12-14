@@ -29,7 +29,7 @@ text becomes screens. Your browser keeps the key, the server passes it on withou
 it.
 
 [Hosted demo](https://plain-screens.pages.dev) · [Run it](#run-it) · [For judges](#for-judges) ·
-[How it works](#how-it-works) · [Evidence](#evidence) · [Film of version 1.0](https://youtu.be/KCVkVst_jrE)
+[How it works](#how-it-works) · [Evidence](#evidence) · [Film](https://youtu.be/gwlY1ZlvhoY) (1 min 8 s)
 
 ## For judges
 
