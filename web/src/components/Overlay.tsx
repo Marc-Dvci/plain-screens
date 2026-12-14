@@ -23,7 +23,8 @@ export function Overlay({
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    close.current?.focus()
+    // Focus without a scroll: an overlay may open on a place further down (LetterTextOverlay).
+    close.current?.focus({ preventScroll: true })
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         onClose()

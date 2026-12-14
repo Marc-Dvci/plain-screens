@@ -1,5 +1,6 @@
 import { t } from '@shared/i18n'
 import type { Language } from '@shared/types'
+import { useEffect, useRef } from 'react'
 import { speakLines } from '../lib/speech'
 import { Overlay } from './Overlay'
 
@@ -15,6 +16,11 @@ export function LetterTextOverlay({
   onClose: () => void
   span?: { start: number; end: number }
 }): React.ReactElement {
+  const mark = useRef<HTMLElement>(null)
+  // Once, when it opens: the reader can then scroll away from the highlight.
+  useEffect(() => {
+    mark.current?.scrollIntoView?.({ block: 'center' })
+  }, [span?.start])
   return (
     <Overlay title={t(language, 'theLetter')} language={language} onClose={onClose}>
       <p className="ps-secondary">{t(language, 'theLetterText')}</p>
@@ -38,13 +44,7 @@ export function LetterTextOverlay({
         {span ? (
           <>
             {text.slice(0, span.start)}
-            <mark
-              ref={(node) => {
-                node?.scrollIntoView?.({ block: 'center' })
-              }}
-            >
-              {text.slice(span.start, span.end)}
-            </mark>
+            <mark ref={mark}>{text.slice(span.start, span.end)}</mark>
             {text.slice(span.end)}
           </>
         ) : (

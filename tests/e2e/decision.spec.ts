@@ -337,3 +337,19 @@ test('source shows the printed payment condition and remains reachable with larg
   )
   expect(overflow).toBe(false)
 })
+
+test('Show source brings the printed words into view, wherever the letter prints them', async ({
+  page,
+}) => {
+  await mockArasaac(page)
+  await openExample(page, 'brookside')
+  await waitForScreens(page)
+  await choose(page, 'Appeal the fine')
+  await page.getByRole('button', { name: 'Next' }).click()
+  const address = page.locator('.ps-fact', { hasText: 'PO Box 4471' })
+  await address.getByText('Show source', { exact: true }).click()
+  await expect(page.locator('mark')).toContainText('PO Box 4471')
+  await expect(page.locator('mark')).toBeInViewport()
+  await page.waitForTimeout(400)
+  await expect(page.locator('mark')).toBeInViewport()
+})
