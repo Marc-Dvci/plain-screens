@@ -1,3 +1,5 @@
+import { asModelError } from './model'
+
 /** Turn an async generator of text deltas into the SSE stream the client reads. */
 
 export function sseFromDeltas(deltas: AsyncGenerator<string>): Response {
@@ -13,8 +15,9 @@ export function sseFromDeltas(deltas: AsyncGenerator<string>): Response {
         }
         send({ done: true })
       } catch (error) {
-        // Never echo letter content; a generic message is enough for the reader.
-        send({ error: error instanceof Error ? error.message : 'The model could not answer.' })
+        // Never echo letter content: the reason picks the reader's sentence, the message is the status only.
+        const failure = asModelError(error)
+        send({ error: failure.message, reason: failure.reason })
       } finally {
         controller.close()
       }

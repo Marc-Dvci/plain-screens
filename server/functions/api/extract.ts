@@ -2,9 +2,10 @@ import { parseISODate } from '../../../shared/dates'
 import { filterFactsByText, quoteInText } from '../../../shared/facts'
 import { EXTRACT_SYSTEM } from '../../../shared/prompts'
 import type { ExtractResult, Fact } from '../../../shared/types'
-import { hasModelKey, reserveCall, type Env } from '../../lib/env'
+import { reserveCall, type Env } from '../../lib/env'
 import {
-  clientIp,
+  admit,
+  budgetError,
   errorResponse,
   extractJsonBodySchema,
   extractSchema,
@@ -13,9 +14,8 @@ import {
   toKind,
   toLanguage,
   validateBody,
-  withinRateLimit,
 } from '../../lib/guards'
-import { chatComplete, type ChatMessage, type ContentPart } from '../../lib/model'
+import { asModelError, chatComplete, type ChatMessage, type ContentPart } from '../../lib/model'
 
 function toBase64(bytes: Uint8Array): string {
   let binary = ''
@@ -50,11 +50,10 @@ function parseJson(content: string): unknown {
 
 /** POST /api/extract: a multipart image or JSON text → the letter's facts, validated and digit-filtered. */
 export const onRequestPost: PagesFunction<Env> = async (context) => {
-  const { request, env } = context
-  if (!withinRateLimit(clientIp(request))) {
-    return errorResponse(429, 'Too many requests. Wait a few minutes and try again.')
-  }
-  if (!hasModelKey(env, request)) return errorResponse(503, 'No model key configured.')
+  const { request } = context
+  const admitted = admit(context.env, request)
+  if ('error' in admitted) return admitted.error
+  const { env } = admitted
 
   const contentType = request.headers.get('Content-Type') ?? ''
   let userContent: string | ContentPart[]
@@ -71,7 +70,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const image = entry as File
     isPhoto = true
     if (image.size > MAX_IMAGE_BYTES)
-      return errorResponse(413, 'The photo is too big. Choose one under 8 MB.')
+      return errorResponse(413, 'The photo is too big. Choose one under 8 MB.', 'too-big')
     const base64 = toBase64(new Uint8Array(await image.arrayBuffer()))
     const mime = image.type || 'image/jpeg'
     userContent = [
@@ -94,9 +93,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   let extracted: ReturnType<typeof extractSchema.parse> | null = null
   for (let attempt = 0; attempt < 2; attempt += 1) {
     // Reading a photo is worth the model's reasoning; pasted text is read as it is.
-    if (!(await reserveCall(env)))
-      return errorResponse(429, 'Model budget unavailable. Try a recorded example.')
-    const content = await chatComplete(env, messages, { vision: true, thinking: isPhoto })
+    if (!(await reserveCall(env))) return budgetError()
+    let content: string
+    try {
+      content = await chatComplete(env, messages, { vision: true, thinking: isPhoto })
+    } catch (error) {
+      const failure = asModelError(error)
+      return errorResponse(502, failure.message, failure.reason)
+    }
     const validated = extractSchema.safeParse(parseJson(content))
     if (validated.success) {
       extracted = validated.data
@@ -110,7 +114,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       },
     )
   }
-  if (!extracted) return errorResponse(502, 'The letter could not be read. Try again.')
+  if (!extracted)
+    return errorResponse(502, 'The letter could not be read. Try again.', 'unreadable')
 
   const facts: Fact[] = extracted.facts.map((fact) => ({
     kind: toFactKind(fact.kind),

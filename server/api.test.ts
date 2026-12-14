@@ -4,6 +4,7 @@ import { onRequestPost as ask } from './functions/api/ask'
 import { onRequestPost as choose } from './functions/api/choose'
 import { onRequestGet as config } from './functions/api/config'
 import { onRequestPost as extract } from './functions/api/extract'
+import { onRequestPost as key } from './functions/api/key'
 import { onRequestPost as repair } from './functions/api/repair'
 import { onRequestPost as screens } from './functions/api/screens'
 import type { Env } from './lib/env'
@@ -34,6 +35,8 @@ const ASK = {
   facts: [],
   language: 'en',
 }
+
+const SCREENS = { text: 'A letter', facts: [], language: 'en' }
 
 const CHOOSE = {
   path: { label: 'Appeal the fine', kind: 'appeal' },
@@ -296,5 +299,198 @@ describe('shared model budget', () => {
     expect((await call(ask, request, env)).status).toBe(429)
     expect(bind).toHaveBeenCalledWith(2)
     expect(fetch).not.toHaveBeenCalled()
+  })
+})
+
+describe("a visitor's own key", () => {
+  const OWN = {
+    'X-Model-Key': 'visitor-key',
+    'X-Model-Base-Url': 'https://api.provider.dev/v1',
+    'X-Model-Name': 'provider/model-1',
+    'X-Model-Vision-Name': 'provider/model-1',
+  }
+  const withKey = (path: string, body: unknown, headers: Record<string, string> = OWN): Request => {
+    const request = post(path, body)
+    for (const [name, value] of Object.entries(headers)) request.headers.set(name, value)
+    return request
+  }
+  const budget = (): { env: Env; prepare: ReturnType<typeof vi.fn> } => {
+    const prepare = vi.fn()
+    return {
+      prepare,
+      env: {
+        MODEL_BUDGET: { prepare } as unknown as D1Database,
+        MODEL_CALL_LIMIT: '2',
+      },
+    }
+  }
+
+  it('runs live on a site with no key, on the service and model it names, outside the site budget', async () => {
+    const { sent } = fakeModel()
+    const { env, prepare } = budget()
+    const response = await call(ask, withKey('/api/ask', ASK), env)
+    expect(await deltas(response)).toBe('root = Screens([])')
+    expect(sent[0]!.url).toBe('https://api.provider.dev/v1/chat/completions')
+    expect(new Headers(sent[0]!.init.headers).get('Authorization')).toBe('Bearer visitor-key')
+    expect(JSON.parse(String(sent[0]!.init.body))).toHaveProperty('model', 'provider/model-1')
+    expect(prepare).not.toHaveBeenCalled()
+  })
+
+  it('takes the place of the site key for that request only', async () => {
+    const { sent } = fakeModel()
+    await (await call(ask, withKey('/api/ask', ASK), LIVE)).text()
+    await (await call(ask, post('/api/ask', ASK), LIVE)).text()
+    expect(new Headers(sent[0]!.init.headers).get('Authorization')).toBe('Bearer visitor-key')
+    expect(new Headers(sent[1]!.init.headers).get('Authorization')).toBe('Bearer test-key')
+  })
+
+  it.each([
+    ['plain http', 'http://api.provider.dev/v1'],
+    ['an IP address', 'https://10.0.0.8/v1'],
+    ['a local name', 'https://localhost/v1'],
+    ['a private network name', 'https://models.internal/v1'],
+    ['a port', 'https://api.provider.dev:8443/v1'],
+    ['a user in the address', 'https://me:pw@api.provider.dev/v1'],
+  ])('refuses %s as the service address, before any call', async (_name, baseUrl) => {
+    const { sent } = fakeModel()
+    const response = await call(
+      ask,
+      withKey('/api/ask', ASK, { ...OWN, 'X-Model-Base-Url': baseUrl }),
+      {},
+    )
+    expect(response.status).toBe(400)
+    expect(await response.json()).toHaveProperty('reason', 'key-refused')
+    expect(sent).toHaveLength(0)
+  })
+
+  it('says the key was refused when the service answers 401', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })))
+    const text = await (await call(screens, withKey('/api/screens', SCREENS), {})).text()
+    expect(text).toContain('"reason":"key-refused"')
+  })
+
+  it('sends a reasoning model the form it takes when the service refuses max_tokens', async () => {
+    const sent: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        sent.push(String(init.body))
+        if (sent.length === 1)
+          return Response.json(
+            { error: { message: "Unsupported parameter: 'max_tokens'" } },
+            { status: 400 },
+          )
+        return new Response('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n')
+      }),
+    )
+    expect(await deltas(await call(ask, withKey('/api/ask', ASK), {}))).toBe('ok')
+    const retry = JSON.parse(sent[1]!) as object
+    expect(retry).toHaveProperty('max_completion_tokens', 4096)
+    expect(retry).not.toHaveProperty('max_tokens')
+    expect(retry).not.toHaveProperty('temperature')
+  })
+
+  it('accepts a stream that ends after its last choice without [DONE]', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            'data: {"choices":[{"delta":{"content":"root"},"finish_reason":null}]}\n\n' +
+              'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n',
+          ),
+      ),
+    )
+    expect(await deltas(await call(ask, withKey('/api/ask', ASK), {}))).toBe('root')
+  })
+})
+
+describe('/api/key', () => {
+  const headers = {
+    'X-Model-Key': 'visitor-key',
+    'X-Model-Base-Url': 'https://api.provider.dev/v1',
+  }
+  const keyRequest = (extra: Record<string, string> = {}): Request =>
+    new Request('http://localhost/api/key', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': freshIp(), ...headers, ...extra },
+    })
+  const service = (chat: number): { urls: string[] } => {
+    const urls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        urls.push(url)
+        if (url.endsWith('/models'))
+          return Response.json({
+            data: [{ id: 'b-chat' }, { id: 'text-embedding-3' }, { id: 'models/a-chat' }],
+          })
+        return new Response('{}', { status: chat })
+      }),
+    )
+    return { urls }
+  }
+
+  it('lists the chat models of the key, and makes no call when no model is named', async () => {
+    const { urls } = service(200)
+    const result = await (await call(key, keyRequest(), {})).json()
+    expect(result).toEqual({ ok: false, models: ['a-chat', 'b-chat'] })
+    expect(urls).toEqual(['https://api.provider.dev/v1/models'])
+  })
+
+  it('makes one short call to the model it names', async () => {
+    const { urls } = service(200)
+    const result = await (await call(key, keyRequest({ 'X-Model-Name': 'b-chat' }), {})).json()
+    expect(result).toHaveProperty('ok', true)
+    expect(urls).toContain('https://api.provider.dev/v1/chat/completions')
+  })
+
+  it('says why a model is refused', async () => {
+    service(404)
+    const result = await (await call(key, keyRequest({ 'X-Model-Name': 'gone' }), {})).json()
+    expect(result).toMatchObject({ ok: false, reason: 'model-refused' })
+  })
+
+  it('refuses a request without a key', async () => {
+    const response = await call(
+      key,
+      new Request('http://localhost/api/key', { method: 'POST' }),
+      LIVE,
+    )
+    expect(response.status).toBe(400)
+  })
+})
+
+describe('failure reasons', () => {
+  it('names the missing key and the photo that is too big', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    expect(await (await call(ask, post('/api/ask', ASK), {})).json()).toHaveProperty(
+      'reason',
+      'no-key',
+    )
+    const form = new FormData()
+    form.append('image', new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'big.jpg'))
+    const request = new Request('http://localhost/api/extract', { method: 'POST', body: form })
+    expect(await (await call(extract, request, LIVE)).json()).toHaveProperty('reason', 'too-big')
+  })
+
+  it('names a letter the model could not read twice', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ choices: [{ message: { content: 'not json' } }] })),
+    )
+    const response = await call(
+      extract,
+      post('/api/extract', { text: 'A letter', language: 'en' }),
+      LIVE,
+    )
+    expect(response.status).toBe(502)
+    expect(await response.json()).toHaveProperty('reason', 'unreadable')
+  })
+
+  it('names a service limit during a stream', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 429 })))
+    const text = await (await call(ask, post('/api/ask', ASK), LIVE)).text()
+    expect(text).toContain('"reason":"provider-limit"')
   })
 })

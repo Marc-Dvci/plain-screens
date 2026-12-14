@@ -3,7 +3,7 @@ import type { Language } from '@shared/types'
 import { Link } from 'react-router-dom'
 import { LanguageSelect } from './LanguageSelect'
 
-/** ARASAAC attribution, the screens language, and "How this works". */
+/** ARASAAC attribution, the screens language, "How this works" and the own model key. */
 export function Footer({
   language,
   onLanguage,
@@ -16,6 +16,9 @@ export function Footer({
       <div className="ps-footer-links">
         <Link to="/how" className="ps-link">
           {t(language, 'howThisWorks')}
+        </Link>
+        <Link to="/key" className="ps-link">
+          {t(language, 'modelKey')}
         </Link>
       </div>
       <LanguageSelect

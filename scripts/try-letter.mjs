@@ -1,5 +1,6 @@
 // Runs letters of your own through the app's pipeline and prints every screen, path and repair.
-//   MODEL_API_KEY=... npx tsx scripts/try-letter.mjs letter.txt [language] ...
+//   MODEL_API_KEY=... npx tsx scripts/try-letter.mjs letter.txt photo.png letter.txt=fr
+// "=fr" asks for the screens in French.
 import fs from 'node:fs'
 import { decisionPaths, pathProgram } from '../shared/decision.ts'
 import { createPipeline, envFromProcess } from './pipeline.mjs'

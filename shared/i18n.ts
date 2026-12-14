@@ -108,6 +108,37 @@ const en = {
   showLetter: 'Show the letter',
   theLetter: 'The letter',
   theLetterText: 'These are the words of the letter, as they were read.',
+  errorBudget:
+    'The free readings are used up for now. Try an example letter, or add your own model key.',
+  errorUnreadable: 'We could not read this letter. Take a sharper photo, or paste the words.',
+  errorNoKey: 'Reading your own letter needs a model key. Add yours, or try an example letter.',
+  errorKeyRefused: 'The model service did not accept the key. Check the key.',
+  errorModelRefused: 'The model service did not accept this model. Choose another one.',
+  errorProviderLimit:
+    'Your model service says a limit is reached. Wait a few minutes, or check your credit.',
+  errorModelFailed: 'The model did not answer in time. Try again in a moment.',
+  errorOffline: 'The internet connection is lost. Check it, then try again.',
+  errorEmpty: 'The model sent no screens. Try again.',
+  modelKey: 'Model key',
+  keyTitle: 'Your own model key',
+  keyLead: 'This site has no model key of its own. Add yours, and it reads any letter you give it.',
+  keyPrivacy:
+    'Your key stays in this browser. Each request carries it to this site’s server, which passes it on to the model service and keeps nothing. The letters you read go to that service.',
+  keyService: 'Model service',
+  keyAddress: 'Service address',
+  keyModel: 'Model',
+  keyField: 'Key',
+  keyGet: 'Get a key',
+  keyRemember: 'Keep the key on this device after the tab is closed',
+  keyCheck: 'Check and save',
+  keyChecking: 'Checking the key…',
+  keySaved: 'The key works. Your letters are read live now.',
+  keyPickModel: 'Choose a model, then check again.',
+  keyInUse: 'Your key is in use, with {model}.',
+  keyForget: 'Forget my key',
+  keyForgotten: 'The key is gone from this browser.',
+  keyOpen: 'Read a letter',
+  useOwnKey: 'Read your own letter with a model key',
 }
 
 export type MessageKey = keyof typeof en
@@ -217,6 +248,40 @@ const fr: Record<MessageKey, string> = {
   showLetter: 'Voir la lettre',
   theLetter: 'La lettre',
   theLetterText: 'Voici les mots de la lettre, tels qu’ils ont été lus.',
+  errorBudget:
+    'Les lectures gratuites sont épuisées pour le moment. Essayez une lettre d’exemple, ou ajoutez votre propre clé de modèle.',
+  errorUnreadable:
+    'Nous n’avons pas pu lire cette lettre. Prenez une photo plus nette, ou collez le texte.',
+  errorNoKey:
+    'Pour lire votre lettre, il faut une clé de modèle. Ajoutez la vôtre, ou essayez une lettre d’exemple.',
+  errorKeyRefused: 'Le service du modèle a refusé la clé. Vérifiez la clé.',
+  errorModelRefused: 'Le service du modèle a refusé ce modèle. Choisissez-en un autre.',
+  errorProviderLimit:
+    'Votre service de modèle indique qu’une limite est atteinte. Attendez quelques minutes, ou vérifiez votre crédit.',
+  errorModelFailed: 'Le modèle n’a pas répondu à temps. Réessayez dans un moment.',
+  errorOffline: 'La connexion internet est coupée. Vérifiez-la, puis réessayez.',
+  errorEmpty: 'Le modèle n’a envoyé aucun écran. Réessayez.',
+  modelKey: 'Clé du modèle',
+  keyTitle: 'Votre propre clé de modèle',
+  keyLead:
+    'Ce site n’a pas de clé de modèle. Ajoutez la vôtre, et il lit toutes les lettres que vous lui donnez.',
+  keyPrivacy:
+    'Votre clé reste dans ce navigateur. Chaque demande l’apporte au serveur de ce site, qui la transmet au service du modèle et ne garde rien. Les lettres que vous lisez vont à ce service.',
+  keyService: 'Service du modèle',
+  keyAddress: 'Adresse du service',
+  keyModel: 'Modèle',
+  keyField: 'Clé',
+  keyGet: 'Obtenir une clé',
+  keyRemember: 'Garder la clé sur cet appareil après la fermeture de l’onglet',
+  keyCheck: 'Vérifier et enregistrer',
+  keyChecking: 'Vérification de la clé…',
+  keySaved: 'La clé fonctionne. Vos lettres sont maintenant lues en direct.',
+  keyPickModel: 'Choisissez un modèle, puis vérifiez à nouveau.',
+  keyInUse: 'Votre clé est utilisée, avec {model}.',
+  keyForget: 'Oublier ma clé',
+  keyForgotten: 'La clé a été retirée de ce navigateur.',
+  keyOpen: 'Lire une lettre',
+  useOwnKey: 'Lire votre propre lettre avec une clé de modèle',
 }
 
 const es: Record<MessageKey, string> = {
@@ -323,6 +388,39 @@ const es: Record<MessageKey, string> = {
   showLetter: 'Ver la carta',
   theLetter: 'La carta',
   theLetterText: 'Estas son las palabras de la carta, tal como se leyeron.',
+  errorBudget:
+    'Las lecturas gratuitas se han agotado por ahora. Prueba una carta de ejemplo o añade tu propia clave de modelo.',
+  errorUnreadable: 'No pudimos leer esta carta. Haz una foto más nítida o pega el texto.',
+  errorNoKey:
+    'Para leer tu carta hace falta una clave de modelo. Añade la tuya o prueba una carta de ejemplo.',
+  errorKeyRefused: 'El servicio del modelo no aceptó la clave. Revisa la clave.',
+  errorModelRefused: 'El servicio del modelo no aceptó este modelo. Elige otro.',
+  errorProviderLimit:
+    'Tu servicio de modelo dice que se alcanzó un límite. Espera unos minutos o revisa tu saldo.',
+  errorModelFailed: 'El modelo no respondió a tiempo. Inténtalo otra vez en un momento.',
+  errorOffline: 'Se perdió la conexión a internet. Revísala y vuelve a intentarlo.',
+  errorEmpty: 'El modelo no envió ninguna pantalla. Inténtalo otra vez.',
+  modelKey: 'Clave del modelo',
+  keyTitle: 'Tu propia clave de modelo',
+  keyLead:
+    'Este sitio no tiene clave de modelo propia. Añade la tuya y leerá cualquier carta que le des.',
+  keyPrivacy:
+    'Tu clave se queda en este navegador. Cada petición la lleva al servidor de este sitio, que la pasa al servicio del modelo y no guarda nada. Las cartas que leas van a ese servicio.',
+  keyService: 'Servicio del modelo',
+  keyAddress: 'Dirección del servicio',
+  keyModel: 'Modelo',
+  keyField: 'Clave',
+  keyGet: 'Conseguir una clave',
+  keyRemember: 'Guardar la clave en este dispositivo al cerrar la pestaña',
+  keyCheck: 'Comprobar y guardar',
+  keyChecking: 'Comprobando la clave…',
+  keySaved: 'La clave funciona. Ahora tus cartas se leen en directo.',
+  keyPickModel: 'Elige un modelo y vuelve a comprobar.',
+  keyInUse: 'Se usa tu clave, con {model}.',
+  keyForget: 'Olvidar mi clave',
+  keyForgotten: 'La clave ya no está en este navegador.',
+  keyOpen: 'Leer una carta',
+  useOwnKey: 'Leer tu propia carta con una clave de modelo',
 }
 
 const de: Record<MessageKey, string> = {
@@ -431,6 +529,42 @@ const de: Record<MessageKey, string> = {
   showLetter: 'Den Brief zeigen',
   theLetter: 'Der Brief',
   theLetterText: 'Das sind die Wörter des Briefs, so wie sie gelesen wurden.',
+  errorBudget:
+    'Das kostenlose Kontingent ist im Moment aufgebraucht. Probieren Sie einen Beispielbrief, oder fügen Sie Ihren eigenen Modellschlüssel hinzu.',
+  errorUnreadable:
+    'Wir konnten diesen Brief nicht lesen. Machen Sie ein schärferes Foto, oder fügen Sie den Text ein.',
+  errorNoKey:
+    'Um Ihren Brief zu lesen, braucht es einen Modellschlüssel. Fügen Sie Ihren hinzu, oder probieren Sie einen Beispielbrief.',
+  errorKeyRefused: 'Der Modelldienst hat den Schlüssel abgelehnt. Prüfen Sie den Schlüssel.',
+  errorModelRefused: 'Der Modelldienst hat dieses Modell abgelehnt. Wählen Sie ein anderes.',
+  errorProviderLimit:
+    'Ihr Modelldienst meldet, dass ein Limit erreicht ist. Warten Sie ein paar Minuten, oder prüfen Sie Ihr Guthaben.',
+  errorModelFailed:
+    'Das Modell hat nicht rechtzeitig geantwortet. Versuchen Sie es gleich noch einmal.',
+  errorOffline:
+    'Die Internetverbindung ist weg. Prüfen Sie sie, und versuchen Sie es dann noch einmal.',
+  errorEmpty: 'Das Modell hat keine Bildschirme geschickt. Versuchen Sie es noch einmal.',
+  modelKey: 'Modellschlüssel',
+  keyTitle: 'Ihr eigener Modellschlüssel',
+  keyLead:
+    'Diese Seite hat keinen eigenen Modellschlüssel. Mit Ihrem liest sie jeden Brief, den Sie ihr geben.',
+  keyPrivacy:
+    'Ihr Schlüssel bleibt in diesem Browser. Jede Anfrage bringt ihn zum Server dieser Seite, der ihn an den Modelldienst weitergibt und nichts speichert. Die Briefe, die Sie lesen, gehen an diesen Dienst.',
+  keyService: 'Modelldienst',
+  keyAddress: 'Adresse des Dienstes',
+  keyModel: 'Modell',
+  keyField: 'Schlüssel',
+  keyGet: 'Einen Schlüssel holen',
+  keyRemember: 'Schlüssel auf diesem Gerät behalten, wenn der Tab geschlossen wird',
+  keyCheck: 'Prüfen und speichern',
+  keyChecking: 'Der Schlüssel wird geprüft…',
+  keySaved: 'Der Schlüssel funktioniert. Ihre Briefe werden jetzt live gelesen.',
+  keyPickModel: 'Wählen Sie ein Modell, und prüfen Sie dann noch einmal.',
+  keyInUse: 'Ihr Schlüssel ist in Gebrauch, mit {model}.',
+  keyForget: 'Meinen Schlüssel vergessen',
+  keyForgotten: 'Der Schlüssel ist aus diesem Browser entfernt.',
+  keyOpen: 'Einen Brief lesen',
+  useOwnKey: 'Ihren eigenen Brief mit einem Modellschlüssel lesen',
 }
 
 const ar: Record<MessageKey, string> = {
@@ -536,6 +670,35 @@ const ar: Record<MessageKey, string> = {
   showLetter: 'اعرض الرسالة',
   theLetter: 'الرسالة',
   theLetterText: 'هذه كلمات الرسالة كما تمت قراءتها.',
+  errorBudget: 'نفدت القراءات المجانية حاليًا. جرّب رسالة مثال، أو أضف مفتاح النموذج الخاص بك.',
+  errorUnreadable: 'لم نتمكن من قراءة هذه الرسالة. التقط صورة أوضح، أو الصق النص.',
+  errorNoKey: 'قراءة رسالتك تحتاج إلى مفتاح نموذج. أضف مفتاحك، أو جرّب رسالة مثال.',
+  errorKeyRefused: 'رفضت خدمة النموذج المفتاح. تحقق من المفتاح.',
+  errorModelRefused: 'رفضت خدمة النموذج هذا النموذج. اختر نموذجًا آخر.',
+  errorProviderLimit: 'تقول خدمة النموذج إنه تم بلوغ حدّ. انتظر بضع دقائق، أو تحقق من رصيدك.',
+  errorModelFailed: 'لم يُجب النموذج في الوقت المحدد. حاول مرة أخرى بعد قليل.',
+  errorOffline: 'انقطع الاتصال بالإنترنت. تحقق منه، ثم حاول مرة أخرى.',
+  errorEmpty: 'لم يرسل النموذج أي شاشة. حاول مرة أخرى.',
+  modelKey: 'مفتاح النموذج',
+  keyTitle: 'مفتاح النموذج الخاص بك',
+  keyLead: 'ليس لهذا الموقع مفتاح نموذج خاص به. أضف مفتاحك، فيقرأ أي رسالة تعطيها له.',
+  keyPrivacy:
+    'يبقى مفتاحك في هذا المتصفح. يحمله كل طلب إلى خادم هذا الموقع، الذي يمرره إلى خدمة النموذج ولا يحتفظ بشيء. الرسائل التي تقرأها تذهب إلى تلك الخدمة.',
+  keyService: 'خدمة النموذج',
+  keyAddress: 'عنوان الخدمة',
+  keyModel: 'النموذج',
+  keyField: 'المفتاح',
+  keyGet: 'احصل على مفتاح',
+  keyRemember: 'احتفظ بالمفتاح على هذا الجهاز بعد إغلاق علامة التبويب',
+  keyCheck: 'تحقق واحفظ',
+  keyChecking: 'جارٍ التحقق من المفتاح…',
+  keySaved: 'المفتاح يعمل. تُقرأ رسائلك الآن مباشرة.',
+  keyPickModel: 'اختر نموذجًا، ثم تحقق مرة أخرى.',
+  keyInUse: 'مفتاحك قيد الاستخدام، مع {model}.',
+  keyForget: 'انسَ مفتاحي',
+  keyForgotten: 'أُزيل المفتاح من هذا المتصفح.',
+  keyOpen: 'اقرأ رسالة',
+  useOwnKey: 'اقرأ رسالتك بمفتاح نموذج',
 }
 
 const uk: Record<MessageKey, string> = {
@@ -642,6 +805,38 @@ const uk: Record<MessageKey, string> = {
   showLetter: 'Показати лист',
   theLetter: 'Лист',
   theLetterText: 'Це слова листа, як їх було прочитано.',
+  errorBudget:
+    'Безкоштовні прочитання поки що закінчилися. Спробуйте приклад листа або додайте власний ключ моделі.',
+  errorUnreadable: 'Нам не вдалося прочитати цей лист. Зробіть чіткіше фото або вставте текст.',
+  errorNoKey:
+    'Щоб прочитати ваш лист, потрібен ключ моделі. Додайте свій або спробуйте приклад листа.',
+  errorKeyRefused: 'Сервіс моделі не прийняв ключ. Перевірте ключ.',
+  errorModelRefused: 'Сервіс моделі не прийняв цю модель. Виберіть іншу.',
+  errorProviderLimit:
+    'Ваш сервіс моделі повідомляє, що ліміт вичерпано. Зачекайте кілька хвилин або перевірте баланс.',
+  errorModelFailed: 'Модель не відповіла вчасно. Спробуйте ще раз за хвилину.',
+  errorOffline: 'Немає з’єднання з інтернетом. Перевірте його і спробуйте ще раз.',
+  errorEmpty: 'Модель не надіслала жодного екрана. Спробуйте ще раз.',
+  modelKey: 'Ключ моделі',
+  keyTitle: 'Ваш власний ключ моделі',
+  keyLead: 'Цей сайт не має власного ключа моделі. Додайте свій, і він прочитає будь-який лист.',
+  keyPrivacy:
+    'Ваш ключ залишається в цьому браузері. Кожен запит несе його на сервер цього сайту, який передає його сервісу моделі й нічого не зберігає. Листи, які ви читаєте, йдуть до цього сервісу.',
+  keyService: 'Сервіс моделі',
+  keyAddress: 'Адреса сервісу',
+  keyModel: 'Модель',
+  keyField: 'Ключ',
+  keyGet: 'Отримати ключ',
+  keyRemember: 'Зберегти ключ на цьому пристрої після закриття вкладки',
+  keyCheck: 'Перевірити й зберегти',
+  keyChecking: 'Перевіряємо ключ…',
+  keySaved: 'Ключ працює. Тепер ваші листи читаються наживо.',
+  keyPickModel: 'Виберіть модель і перевірте ще раз.',
+  keyInUse: 'Використовується ваш ключ, модель {model}.',
+  keyForget: 'Забути мій ключ',
+  keyForgotten: 'Ключ видалено з цього браузера.',
+  keyOpen: 'Прочитати лист',
+  useOwnKey: 'Прочитати власний лист із ключем моделі',
 }
 
 const pl: Record<MessageKey, string> = {
@@ -747,6 +942,38 @@ const pl: Record<MessageKey, string> = {
   showLetter: 'Pokaż list',
   theLetter: 'List',
   theLetterText: 'To są słowa listu, tak jak zostały odczytane.',
+  errorBudget:
+    'Darmowe odczyty na razie się skończyły. Wypróbuj przykładowy list albo dodaj własny klucz modelu.',
+  errorUnreadable: 'Nie udało się odczytać tego listu. Zrób wyraźniejsze zdjęcie albo wklej tekst.',
+  errorNoKey:
+    'Do odczytania twojego listu potrzebny jest klucz modelu. Dodaj swój albo wypróbuj przykładowy list.',
+  errorKeyRefused: 'Usługa modelu nie przyjęła klucza. Sprawdź klucz.',
+  errorModelRefused: 'Usługa modelu nie przyjęła tego modelu. Wybierz inny.',
+  errorProviderLimit:
+    'Twoja usługa modelu zgłasza, że limit został osiągnięty. Poczekaj kilka minut albo sprawdź środki.',
+  errorModelFailed: 'Model nie odpowiedział na czas. Spróbuj ponownie za chwilę.',
+  errorOffline: 'Brak połączenia z internetem. Sprawdź je i spróbuj ponownie.',
+  errorEmpty: 'Model nie wysłał żadnego ekranu. Spróbuj jeszcze raz.',
+  modelKey: 'Klucz modelu',
+  keyTitle: 'Twój własny klucz modelu',
+  keyLead: 'Ta strona nie ma własnego klucza modelu. Dodaj swój, a przeczyta każdy list.',
+  keyPrivacy:
+    'Twój klucz zostaje w tej przeglądarce. Każde zapytanie zanosi go na serwer tej strony, który przekazuje go usłudze modelu i niczego nie zachowuje. Listy, które czytasz, trafiają do tej usługi.',
+  keyService: 'Usługa modelu',
+  keyAddress: 'Adres usługi',
+  keyModel: 'Model',
+  keyField: 'Klucz',
+  keyGet: 'Zdobądź klucz',
+  keyRemember: 'Zachowaj klucz na tym urządzeniu po zamknięciu karty',
+  keyCheck: 'Sprawdź i zapisz',
+  keyChecking: 'Sprawdzanie klucza…',
+  keySaved: 'Klucz działa. Twoje listy są teraz czytane na żywo.',
+  keyPickModel: 'Wybierz model i sprawdź ponownie.',
+  keyInUse: 'Używany jest twój klucz, z modelem {model}.',
+  keyForget: 'Zapomnij mój klucz',
+  keyForgotten: 'Klucz został usunięty z tej przeglądarki.',
+  keyOpen: 'Przeczytaj list',
+  useOwnKey: 'Przeczytaj własny list z kluczem modelu',
 }
 
 const pt: Record<MessageKey, string> = {
@@ -853,6 +1080,40 @@ const pt: Record<MessageKey, string> = {
   showLetter: 'Ver a carta',
   theLetter: 'A carta',
   theLetterText: 'Estas são as palavras da carta, tal como foram lidas.',
+  errorBudget:
+    'As leituras gratuitas esgotaram-se por agora. Experimente uma carta de exemplo, ou adicione a sua própria chave de modelo.',
+  errorUnreadable:
+    'Não conseguimos ler esta carta. Tire uma fotografia mais nítida, ou cole o texto.',
+  errorNoKey:
+    'Para ler a sua carta é preciso uma chave de modelo. Adicione a sua, ou experimente uma carta de exemplo.',
+  errorKeyRefused: 'O serviço do modelo não aceitou a chave. Verifique a chave.',
+  errorModelRefused: 'O serviço do modelo não aceitou este modelo. Escolha outro.',
+  errorProviderLimit:
+    'O seu serviço de modelo diz que um limite foi atingido. Espere uns minutos, ou verifique o seu saldo.',
+  errorModelFailed: 'O modelo não respondeu a tempo. Tente outra vez daqui a pouco.',
+  errorOffline: 'A ligação à internet caiu. Verifique-a e tente outra vez.',
+  errorEmpty: 'O modelo não enviou nenhum ecrã. Tente outra vez.',
+  modelKey: 'Chave do modelo',
+  keyTitle: 'A sua própria chave de modelo',
+  keyLead:
+    'Este site não tem chave de modelo própria. Adicione a sua, e ele lê qualquer carta que lhe der.',
+  keyPrivacy:
+    'A sua chave fica neste navegador. Cada pedido leva-a ao servidor deste site, que a passa ao serviço do modelo e não guarda nada. As cartas que lê vão para esse serviço.',
+  keyService: 'Serviço do modelo',
+  keyAddress: 'Endereço do serviço',
+  keyModel: 'Modelo',
+  keyField: 'Chave',
+  keyGet: 'Obter uma chave',
+  keyRemember: 'Guardar a chave neste dispositivo depois de fechar o separador',
+  keyCheck: 'Verificar e guardar',
+  keyChecking: 'A verificar a chave…',
+  keySaved: 'A chave funciona. As suas cartas são agora lidas em direto.',
+  keyPickModel: 'Escolha um modelo e verifique outra vez.',
+  keyInUse: 'A sua chave está em uso, com {model}.',
+  keyForget: 'Esquecer a minha chave',
+  keyForgotten: 'A chave foi removida deste navegador.',
+  keyOpen: 'Ler uma carta',
+  useOwnKey: 'Ler a sua própria carta com uma chave de modelo',
 }
 
 const MESSAGES: Record<Language, Record<MessageKey, string>> = { en, fr, es, de, ar, uk, pl, pt }

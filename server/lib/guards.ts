@@ -7,6 +7,8 @@ import {
   type Violation,
 } from '../../shared/types'
 import { z } from 'zod'
+import type { ErrorReason } from '../../shared/errors'
+import { requestModel, type Env } from './env'
 
 /** Request guards: zod bodies, size caps, and a simple per-IP rate limit. Never log letter content. */
 
@@ -41,8 +43,29 @@ export function withinRateLimit(ip: string): boolean {
   return true
 }
 
-export function errorResponse(status: number, message: string): Response {
-  return Response.json({ error: message }, { status })
+export function errorResponse(status: number, message: string, reason?: ErrorReason): Response {
+  return Response.json(reason ? { error: message, reason } : { error: message }, { status })
+}
+
+/** The rate limit and the model for one request: the env to call the model with, or the response that refuses. */
+export function admit(env: Env, request: Request): { env: Env } | { error: Response } {
+  if (!withinRateLimit(clientIp(request)))
+    return {
+      error: errorResponse(429, 'Too many requests. Wait a few minutes and try again.', 'busy'),
+    }
+  const model = requestModel(env, request)
+  if ('reason' in model)
+    return {
+      error:
+        model.reason === 'no-key'
+          ? errorResponse(503, 'No model key configured.', 'no-key')
+          : errorResponse(400, 'The model key settings are not valid.', 'key-refused'),
+    }
+  return { env: model.env }
+}
+
+export function budgetError(): Response {
+  return errorResponse(429, 'Model budget unavailable. Try a recorded example.', 'budget')
 }
 
 const factSchema = z.object({ kind: z.string(), value: z.string(), label: z.string() })

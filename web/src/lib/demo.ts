@@ -9,8 +9,9 @@ import type { DeltaHandler, Transport } from './transport'
  * run exactly as they do for a live answer.
  *
  * A recording holds the answers to a few questions. A question it does not hold
- * goes to the live model when the server has a key; without one, the demo says
- * so instead of replaying an answer to a different question.
+ * goes to a live model only when the visitor has added their own model key
+ * (pages/Letter.tsx, `exampleLive`); without one, the demo says so instead of
+ * replaying an answer to a different question.
  */
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
@@ -62,7 +63,7 @@ export function kindQuestions(kind: LetterKind, language: Language): string[] {
 }
 
 export interface DemoOptions {
-  /** A live transport for what the recording does not hold (live mode on an example letter). */
+  /** A live transport for what the recording does not hold: the visitor's own key on an example letter. */
   live?: Transport
   /** The screens were already written (a saved letter reopened): no screen repair is left to replay. */
   screensDone?: boolean

@@ -19,14 +19,14 @@ import type {
   Violation,
 } from '@shared/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AskBar } from '../components/AskBar'
 import { HelperOverlay } from '../components/HelperOverlay'
 import { LetterTextOverlay } from '../components/LetterTextOverlay'
 import { Icon } from '../components/icons'
 import { PayOverlay, type PayDetails } from '../components/PayOverlay'
 import { library, LetterContext } from '../library'
-import { liveTransport } from '../lib/api'
+import { ApiError, liveTransport } from '../lib/api'
 import {
   createDemoTransport,
   DemoQuestionError,
@@ -43,6 +43,8 @@ import {
   screenCount,
   unreadableDateFacts,
 } from '../lib/pipeline'
+import { loadConfig } from '../lib/config'
+import { errorText, keyProblem } from '../lib/errors'
 import { speakLines, stopSpeech, type SpeechLine } from '../lib/speech'
 import { loadLetter, saveLetter } from '../lib/storage'
 import type { Transport } from '../lib/transport'
@@ -50,7 +52,19 @@ import type { Transport } from '../lib/transport'
 type Status = {
   kind: 'writing' | 'fixing' | 'repaired' | 'info' | 'error'
   message?: string
+  /** The failure is fixed on the Model key page, not by trying again. */
+  key?: boolean
 } | null
+
+/** The model an example letter may ask beyond its recordings: only the visitor's own key, never the site's. */
+async function exampleLive(): Promise<Transport | undefined> {
+  return (await loadConfig()).ownKey ? liveTransport : undefined
+}
+
+/** The status for a failure: its plain sentence, and whether the key page is the way out. */
+function failed(language: Language, error: unknown): Status {
+  return { kind: 'error', message: errorText(language, error), key: keyProblem(error) }
+}
 type OverlayState =
   | { type: 'pay'; pay: PayDetails }
   | { type: 'helper'; summary: string }
@@ -251,7 +265,7 @@ export function Letter(): React.ReactElement {
           setResponseBoth('')
           setStreamingBoth(false)
           retryRef.current = () => void runScreens(record, extract, transport)
-          setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+          setStatus({ kind: 'error', message: t(record.language, 'errorEmpty') })
           return
         }
         retryRef.current = null
@@ -262,11 +276,11 @@ export function Letter(): React.ReactElement {
         setIndexBoth(Math.min(indexRef.current, screenCount(final) - 1))
         setStreamingBoth(false)
         setStatus(keepNotice)
-      } catch {
+      } catch (error) {
         setResponseBoth('')
         setStreamingBoth(false)
         retryRef.current = () => void runScreens(record, extract, transport)
-        setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+        setStatus(failed(record.language, error))
       }
     },
     [checkAndRepair, persist, setResponseBoth, setStreamingBoth, setIndexBoth],
@@ -298,10 +312,10 @@ export function Letter(): React.ReactElement {
           return
         }
         if (saved.example) {
-          // Examples never send an unrecorded question to a live provider.
+          // An example sends a question it has no recording for to a model only with the visitor's own key.
           const recording = await loadRecording(saved.example)
           transportRef.current = createDemoTransport(recording, {
-            live: undefined,
+            live: await exampleLive(),
             screensDone: true,
           })
           setSuggestions(suggestedQuestions(recording))
@@ -332,9 +346,7 @@ export function Letter(): React.ReactElement {
           done: false,
           example: navState.example,
         }
-        const transport = createDemoTransport(recording, {
-          live: undefined,
-        })
+        const transport = createDemoTransport(recording, { live: await exampleLive() })
         transportRef.current = transport
         extractRef.current = extract
         setLetterBoth(record)
@@ -370,12 +382,8 @@ export function Letter(): React.ReactElement {
       }
       navigate('/', { replace: true })
     }
-    void init().catch(() => {
-      if (!cancelled)
-        setStatus({
-          kind: 'error',
-          message: t(letterRef.current?.language ?? 'en', 'errorGeneric'),
-        })
+    void init().catch((error: unknown) => {
+      if (!cancelled) setStatus(failed(letterRef.current?.language ?? 'en', error))
     })
     return () => {
       cancelled = true
@@ -392,9 +400,12 @@ export function Letter(): React.ReactElement {
   const count = screens.length
   const currentScreen = screens[currentIndex]
 
-  // If a removed statement took a screen with it, the reader stays on a screen that exists.
+  // If a removed statement took a screen with it, the reader stays on a screen that exists. The parsed screens can be
+  // one render behind the program, so the program is counted: an answer to a question asked on the last screen opens.
   useEffect(() => {
-    if (count > 0 && currentIndex > count - 1) setIndexBoth(count - 1)
+    if (count === 0 || currentIndex < count) return
+    const last = screenCount(responseRef.current) - 1
+    if (currentIndex > last) setIndexBoth(Math.max(last, 0))
   }, [count, currentIndex, setIndexBoth])
 
   // Stop speech and reset highlight whenever the reader navigates.
@@ -468,7 +479,7 @@ export function Letter(): React.ReactElement {
         setStatus(
           demo
             ? { kind: 'info', message: t(record.language, 'demoAskLine') }
-            : { kind: 'error', message: t(record.language, 'errorGeneric') },
+            : failed(record.language, error),
         )
         return
       }
@@ -479,7 +490,7 @@ export function Letter(): React.ReactElement {
           // The answer held no screen: the reader stays where they are and can ask again.
           setStreamingBoth(false)
           retryRef.current = () => void ask(question)
-          setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+          setStatus({ kind: 'error', message: t(record.language, 'errorEmpty') })
           return
         }
         retryRef.current = null
@@ -490,11 +501,11 @@ export function Letter(): React.ReactElement {
         setStreamingBoth(false)
         setIndexBoth(Math.min(indexRef.current + 1, screenCount(final) - 1))
         setStatus(keepNotice)
-      } catch {
+      } catch (error) {
         setResponseBoth(record.program)
         setStreamingBoth(false)
         retryRef.current = () => void ask(question)
-        setStatus({ kind: 'error', message: t(record.language, 'errorGeneric') })
+        setStatus(failed(record.language, error))
       }
     },
     [checkAndRepair, persist, setIndexBoth, setResponseBoth, setStreamingBoth],
@@ -555,7 +566,7 @@ export function Letter(): React.ReactElement {
           },
         )
         const written = pathProgram(decisionProgram, edit)
-        if (written === decisionProgram) throw new Error('No screens for this path')
+        if (written === decisionProgram) throw new ApiError('empty', 'No screens for this path')
         setResponseBoth(written)
         const final = await checkAndRepair(written, next, transport)
         retryRef.current = null
@@ -573,7 +584,7 @@ export function Letter(): React.ReactElement {
         setStatus(
           demo
             ? { kind: 'info', message: t(record.language, 'demoAskLine') }
-            : { kind: 'error', message: t(record.language, 'errorGeneric') },
+            : failed(record.language, error),
         )
       }
     },
@@ -907,7 +918,11 @@ export function Letter(): React.ReactElement {
                 <span className="ps-spinner" />
               ) : null}
               {statusMessage}
-              {status?.kind === 'error' && retryRef.current ? (
+              {status?.kind === 'error' && status.key ? (
+                <Link to="/key" className="ps-link">
+                  {t(language, 'modelKey')}
+                </Link>
+              ) : status?.kind === 'error' && retryRef.current ? (
                 <button type="button" className="ps-link" onClick={() => retryRef.current?.()}>
                   {t(language, 'tryAgain')}
                 </button>

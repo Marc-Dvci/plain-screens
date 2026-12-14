@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   allowedNumbers,
+  evidence,
   digitRuns,
   filterFactsByText,
   linkInLetter,
@@ -51,6 +52,38 @@ describe('filterFactsByText', () => {
       { kind: 'person', value: 'Anna Smith', label: 'who' },
     ]
     expect(filterFactsByText(facts, text)).toHaveLength(0)
+  })
+  describe('an address printed over four lines', () => {
+    const letter =
+      'To appeal, write to:\nParking Appeals Office\n12 Dock Road\nDublin 2\nD02 XY45\n\nInclude your notice number.'
+    const copies = [
+      'Parking Appeals Office, 12 Dock Road, Dublin 2, D02 XY45',
+      'Parking Appeals Office 12 Dock Road Dublin 2 D02 XY45',
+      'Parking Appeals Office\n12 Dock Road\nDublin 2\nD02 XY45',
+    ]
+    it.each(copies)('keeps it copied as %j', (value) => {
+      const facts: Fact[] = [{ kind: 'place', value, label: 'Send your letter here' }]
+      expect(filterFactsByText(facts, letter)).toHaveLength(1)
+      const [span] = evidence({ kind: 'place', value }, letter)
+      expect(letter.slice(span!.start, span!.end)).toBe(
+        'Parking Appeals Office\n12 Dock Road\nDublin 2\nD02 XY45',
+      )
+    })
+    it('keeps one printed with commas at the line ends', () => {
+      const facts: Fact[] = [{ kind: 'place', value: copies[0]!, label: 'here' }]
+      const commas = 'Write to:\nParking Appeals Office,\n12 Dock Road,\nDublin 2,\nD02 XY45.'
+      expect(filterFactsByText(facts, commas)).toHaveLength(1)
+    })
+    it('still drops an address with a word the letter does not print', () => {
+      const facts: Fact[] = [
+        { kind: 'place', value: 'Parking Appeals Office, 14 Dock Road, Dublin 2', label: 'here' },
+      ]
+      expect(filterFactsByText(facts, letter)).toHaveLength(0)
+    })
+    it('does not join two paragraphs into one address', () => {
+      const facts: Fact[] = [{ kind: 'place', value: 'D02 XY45 Include', label: 'here' }]
+      expect(filterFactsByText(facts, letter)).toHaveLength(0)
+    })
   })
   it('keeps a date whose month is printed as a word', () => {
     const facts: Fact[] = [{ kind: 'date', value: '2026-01-14', label: 'by' }]

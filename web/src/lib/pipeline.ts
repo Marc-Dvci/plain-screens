@@ -134,23 +134,26 @@ export function repairMessage(
     (b) => !after.some((a) => a.code === b.code && a.statementId === b.statementId),
   )
   if (fixed.length === 0) return null
-  const sentences = fixed.filter(
-    (v) => v.code === 'line-too-long' || v.code === 'one-sentence',
-  ).length
-  const titles = fixed.filter((v) => v.code === 'title-too-long').length
-  const numbers = fixed.filter((v) => v.code === 'number-not-in-letter').length
-  if (sentences > 0) {
-    return sentences === 1
-      ? t(language, 'fixedSentencesOne')
-      : t(language, 'fixedSentences', { n: sentences })
-  }
-  if (titles > 0) {
-    return titles === 1 ? t(language, 'fixedTitlesOne') : t(language, 'fixedTitles', { n: titles })
-  }
-  if (numbers > 0) {
-    return numbers === 1
-      ? t(language, 'fixedNumbersOne')
-      : t(language, 'fixedNumbers', { n: numbers })
-  }
-  return t(language, 'fixedGeneral')
+  const count = (codes: string[]): number => fixed.filter((v) => codes.includes(v.code)).length
+  const sentences = count(['line-too-long', 'one-sentence'])
+  const titles = count(['title-too-long'])
+  const numbers = count(['number-not-in-letter'])
+  // Every kind of fix is named, so a number fixed beside a shorter sentence is not hidden.
+  const parts: string[] = []
+  if (sentences > 0)
+    parts.push(
+      sentences === 1
+        ? t(language, 'fixedSentencesOne')
+        : t(language, 'fixedSentences', { n: sentences }),
+    )
+  if (titles > 0)
+    parts.push(
+      titles === 1 ? t(language, 'fixedTitlesOne') : t(language, 'fixedTitles', { n: titles }),
+    )
+  if (numbers > 0)
+    parts.push(
+      numbers === 1 ? t(language, 'fixedNumbersOne') : t(language, 'fixedNumbers', { n: numbers }),
+    )
+  if (sentences + titles + numbers < fixed.length) parts.push(t(language, 'fixedGeneral'))
+  return parts.join(' · ')
 }

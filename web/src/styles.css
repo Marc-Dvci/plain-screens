@@ -443,6 +443,70 @@ a {
   max-width: 320px;
 }
 
+/* Own model key page */
+.ps-key-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 24px 0;
+}
+
+.ps-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-field > label {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.ps-input {
+  font-family: inherit;
+  font-size: var(--body);
+  color: var(--ink);
+  background: var(--white);
+  border: var(--rule) solid var(--ink);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  min-height: var(--tap);
+  width: 100%;
+}
+
+.ps-field .ps-select {
+  max-width: none;
+}
+
+.ps-key-address {
+  margin: -8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.ps-own-key {
+  margin-bottom: 24px;
+}
+
+.ps-key-form .ps-notice {
+  margin: 0;
+}
+
+.ps-key-current p {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--body);
+  font-weight: 700;
+}
+
+.ps-key-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 /* --------------------------------------------------------------------------
    Read page
    -------------------------------------------------------------------------- */
@@ -760,6 +824,8 @@ a {
 .ps-fact-value[data-long='true'] {
   font-size: var(--body);
   line-height: 1.35;
+  /* An address keeps the lines the letter printed it on. */
+  white-space: pre-line;
 }
 
 .ps-fact-label {

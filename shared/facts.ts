@@ -197,6 +197,9 @@ function datePattern(value: string): RegExp | null {
   return new RegExp(`(?<!\\d)${date}(?!\\d)`, 'giu')
 }
 
+/** Between two words of an address: a comma (maybe ending its line), one line break, or spaces. */
+const ADDRESS_BREAK = '(?:[ \\t]*,[ \\t]*(?:\\r?\\n[ \\t]*)?|[ \\t]*\\r?\\n[ \\t]*|[ \\t]+)'
+
 export function evidence(fact: Pick<Fact, 'kind' | 'value'>, text: string): SourceSpan[] {
   const value = fact.value.trim()
   if (!value) return []
@@ -210,7 +213,16 @@ export function evidence(fact: Pick<Fact, 'kind' | 'value'>, text: string): Sour
     pattern = /((?<![\d+])\+?\d(?:(?:[ -]{0,2}|\)[ -]?|[ -]?\(0\)[ -]?)\d){5,14})(?!\d|[ -]+\d)/g
   } else {
     if (fact.kind === 'time' && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return []
-    const exact = escaped(value).replace(/\s+/g, '[ \\t]+')
+    // An address is often printed over several lines and copied on one, with commas or spaces where the lines
+    // ended: between two of its words, a comma, a line break or spaces all read the same.
+    const exact =
+      fact.kind === 'place'
+        ? value
+            .split(/[\s,]+/)
+            .filter(Boolean)
+            .map(escaped)
+            .join(ADDRESS_BREAK)
+        : escaped(value).replace(/\s+/g, '[ \\t]+')
     pattern = new RegExp(`(?<![\\p{L}\\d])${exact}(?![\\p{L}\\d])`, 'giu')
   }
   if (!pattern) return []

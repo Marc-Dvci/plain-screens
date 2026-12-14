@@ -96,6 +96,26 @@ l6 = Line("Six.")`
     expect(checkEasyRead(p, facts, 'en').map((v) => v.code)).toContain('too-many-lines')
   })
 
+  it('leaves the capitals of a printed reference, and still flags a shout beside it', () => {
+    const withCode = [
+      ...facts,
+      { kind: 'reference' as const, value: 'HD 7730 4182', label: 'Notice number' },
+    ]
+    const caps = (words: string) =>
+      checkEasyRead(
+        program('').replace('Picture("pay")', `Picture("pay", "${words}")`),
+        withCode,
+        'en',
+      ).filter((v) => v.code === 'all-caps')
+    expect(caps('Parking fine HD 7730 4182')).toEqual([])
+    expect(caps('PAY fine HD 7730 4182')).toHaveLength(1)
+  })
+  it('checks the label of a picture as reader-facing words', () => {
+    const p = program('').replace('Picture("pay")', 'Picture("pay", "PAY NOW today")')
+    const codes = checkEasyRead(p, facts, 'en').map((v) => v.code)
+    expect(codes).toContain('all-caps')
+    expect(codes).toContain('relative-day')
+  })
   it('flags a screen whose picture has no keyword', () => {
     const p = program('').replace('Picture("pay")', 'Picture("")')
     expect(checkEasyRead(p, facts, 'en').map((v) => v.code)).toContain('missing-picture')
@@ -220,6 +240,7 @@ describe('relativeDay', () => {
     ['Bitte morgen zahlen.', 'de', 'morgen'],
     ['Zahlen Sie bis heute.', 'de', 'heute'],
     ['Zapłać jutro.', 'pl', 'jutro'],
+    ['Venga mañana.', 'es', 'mañana'],
     ['Pague amanhã.', 'pt', 'amanhã'],
     ['Зателефонуйте сьогодні.', 'uk', 'сьогодні'],
     ['اتصل اليوم.', 'ar', 'اليوم'],
@@ -232,6 +253,7 @@ describe('relativeDay', () => {
     ['Todays and holidays are not the same word.', 'en'],
     ['Guten Morgen, bitte zahlen.', 'de'],
     ['Venga por la mañana.', 'es'],
+    ['Llamamos esta mañana.', 'es'],
   ] as const)('passes %j', (text, language) => {
     expect(relativeDay(text, language)).toBeNull()
   })

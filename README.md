@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml)
 ![axe](https://img.shields.io/badge/axe_WCAG_2.2_AA-0_violations-2ea44f)
-![tests](https://img.shields.io/badge/tests-307_unit_and_server_%2B_85_browser-2ea44f)
+![tests](https://img.shields.io/badge/tests-336_unit_and_server_%2B_97_browser-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Plain Screens turns a letter into simple screens, for people who find letters hard to read.** Each screen has one
@@ -23,6 +23,11 @@ steps, the fine number, the address. Come back tomorrow and the home page shows 
 [**Try the parking fine**](https://plain-screens.pages.dev/read?example=brookside&demo=1) on a phone or a computer, with
 no key and no account. Press **Make it simple**, choose a path, tick a step, then open **My letters**.
 
+[**Read a letter of your own**](https://plain-screens.pages.dev/key) with your model key: OpenUI Gateway, OpenAI, Gemini,
+OpenRouter, Alibaba Model Studio, or any OpenAI-compatible service. One short call checks the key, then a photo or pasted
+text becomes screens. Your browser keeps the key, the server passes it on without storing it, and **Forget my key** removes
+it.
+
 [Hosted demo](https://plain-screens.pages.dev) · [Run it](#run-it) · [For judges](#for-judges) ·
 [How it works](#how-it-works) · [Evidence](#evidence) · [Film of version 1.0](https://youtu.be/KCVkVst_jrE)
 
@@ -39,16 +44,18 @@ no key and no account. Press **Make it simple**, choose a path, tick a step, the
 | <img src="docs/letter.gif" width="300" alt="The energy bill streams in. Words show first, numbers wait behind grey bars, then the amount, the date and Pay now appear. The reader turns two more screens."> | <img src="docs/ask.gif" width="300" alt="The reader taps What happens if I pay late? and a new screen with the answer from the letter opens."> |
 
 The four example letters replay recorded model answers at their original timing, repairs included, through the same code
-as a live answer. With a model key, the app reads a photo or pasted text of any letter, in eight languages. Without one,
-a pasted notice opens in [a local reader](web/src/lib/local.ts) that shows it in short pieces on the device.
+as a live answer. They were recorded with qwen3.8-flash: the parking fine on 13 December 2026, the other three on
+10 December. With a model key, the app reads a photo or pasted text of any letter, in eight languages, and the examples
+take any question. Without one, a pasted notice opens in [a local reader](web/src/lib/local.ts) that shows it in short
+pieces on the device.
 
 ## How it works
 
 <img src="docs/architecture.png" width="640" alt="A letter goes to extract, where code keeps only what the letter prints. Screens are written in OpenUI Lang and rendered while they stream. The checker sends violations to repair in edit mode. Clean screens go to the reader, whose questions and choices of a path bring new screens through the same check.">
 
 1. The model copies the facts. [Code](shared/facts.ts) keeps a fact only when the letter prints it:
-   amounts with their currency and cents, dates, phone numbers, references. The model also copies the sentence that says
-   one path closes another, word for word.
+   amounts with their currency and cents, dates, phone numbers, references, and addresses over one line or several. The
+   model also copies the sentence that says one path closes another, word for word.
 2. The system prompt is generated from [ten Easy Read components](shared/library-spec.ts) with
    `generateSystemPrompt`. OpenUI's `Renderer` draws each screen as the answer arrives.
 3. [`checkEasyRead`](shared/easyread.ts) parses the answer with `createParser` and reports each
@@ -62,11 +69,11 @@ a pasted notice opens in [a local reader](web/src/lib/local.ts) that shows it in
 
 ### What a button needs
 
-| Button             | The letter must print                                                                                                                                                                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pay                | The amount and its own deadline ([read from the letter's sentences](shared/offers.ts), so a discount never gets the full price's date), the payment reference, and the bank account or web address. An IBAN must pass its check digits. A reduced amount ends with its deadline. |
-| Call               | The number, written or named as a phone number                                                                                                                                                                                                                                   |
-| Add to my calendar | The date. The time and the room go with it when the letter ties them to that date                                                                                                                                                                                                |
+| Button             | The letter must print                                                                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pay                | The amount and its own deadline ([read from the letter's sentences](shared/offers.ts), so a discount never gets the full price's date), and one of: the payment reference, the bank account, the web address. An IBAN must pass its check digits. A reduced amount ends with its deadline. |
+| Call               | The number, written or named as a phone number                                                                                                                                                                                                                                             |
+| Add to my calendar | The date. The time and the room go with it when the letter ties them to that date                                                                                                                                                                                                          |
 
 A letter that makes the reader choose has a payment button on the path that pays, and nowhere else. Example letters show
 their payment and phone steps as a preview.
@@ -98,24 +105,30 @@ that still hold an unknown number after the repairs are removed, and the reader 
 
 The app never moves money: **Pay now** opens a helper with the amount, the reference and the account to copy, and the
 words of the letter beside them. Saved letters live in the browser's own storage, and **Remove** deletes them. The local
-reader works on the device. In live mode, after the reader agrees, the letter goes to the configured model provider
-through a server that stores only a count of calls. [Request limits](server/lib/guards.ts) cover image size, text length
-and requests per address.
+reader works on the device. In live mode, after the reader agrees, the letter goes to the model provider through a server
+that stores only a count of calls. [Request limits](server/lib/guards.ts) cover image size, text length and requests per
+network address, which the server keeps in memory for ten minutes.
+
+A visitor's own key is kept in the browser tab, or on the device when they tick that box. Each request carries it to the
+server, which [uses it for that request](server/lib/env.ts) and keeps nothing.
 
 ## Evidence
 
-| Check                    | Result                                                                                                                                                                                                      | Reproduce                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Unit and component tests | 285 pass: every recorded answer, path and repair, payment deadlines in six languages, phone numbers, deadlines, IBAN check digits, the language of a screen                                                 | `npm run check`           |
-| Server tests             | 22 pass: request limits, original text, model requests, budgets and failures                                                                                                                                | `npm run check`           |
-| Browser tests            | 85 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts) | `npm run e2e`             |
-| Accessibility            | axe reports no WCAG 2.2 AA violations on [the tested screens](tests/e2e/a11y.spec.ts), the decision and the overlays                                                                                        | Included in `npm run e2e` |
+| Check                    | Result                                                                                                                                                                                                                                                                     | Reproduce                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Unit and component tests | 296 pass: every recorded answer, path and repair, payment deadlines in six languages, addresses over several lines, phone numbers, IBAN check digits, the language of a screen                                                                                             | `npm run check`           |
+| Server tests             | 40 pass: request limits, original text, model requests, a visitor's own key, budgets, and the reason given for each failure                                                                                                                                                | `npm run check`           |
+| Browser tests            | 97 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts), [a letter read with the visitor's key](tests/e2e/key.spec.ts) | `npm run e2e`             |
+| Accessibility            | axe reports no WCAG 2.2 AA violations on [the tested screens](tests/e2e/a11y.spec.ts), the decision, the overlays and the key page                                                                                                                                         | Included in `npm run e2e` |
 
 Run a letter of your own through the whole pipeline from the command line, with every screen, path and repair printed:
 
 ```bash
-MODEL_API_KEY=... npx tsx scripts/try-letter.mjs letter.txt photo.png letter.txt=fr
+MODEL_API_KEY=... npx tsx scripts/try-letter.mjs scripts/example-letter.txt scripts/example-letter.txt=fr
 ```
+
+It takes text files and PNG photos. `=fr` after a name asks for the screens in French. The browser tests need Chromium
+once: `npx playwright install chromium`.
 
 ## Run it
 
@@ -130,17 +143,19 @@ For local live mode, copy `server/.dev.vars.example` to `server/.dev.vars`, set 
 `npm run pages:dev`. Open http://localhost:8788. Leave secrets out of the web bundle and version control.
 A loopback host can run with only a key when both budget settings are absent.
 
-| Variable            | Default                        | Meaning                                                            |
-| ------------------- | ------------------------------ | ------------------------------------------------------------------ |
-| `MODEL_BASE_URL`    | `https://api.thesys.dev/v1`    | OpenUI Gateway, or any OpenAI-compatible Chat Completions endpoint |
-| `MODEL_NAME`        | `google/gemini-3.6-flash-free` | the model that writes the screens                                  |
-| `MODEL_VISION_NAME` | same as `MODEL_NAME`           | the model that reads a photo                                       |
-| `MODEL_API_KEY`     | none                           | required for live mode; without it the app runs in demo mode       |
+| Variable            | Default                        | Meaning                                                                     |
+| ------------------- | ------------------------------ | --------------------------------------------------------------------------- |
+| `MODEL_BASE_URL`    | `https://api.thesys.dev/v1`    | OpenUI Gateway, or any OpenAI-compatible Chat Completions endpoint          |
+| `MODEL_NAME`        | `google/gemini-3.6-flash-free` | the model that writes the screens                                           |
+| `MODEL_VISION_NAME` | same as `MODEL_NAME`           | the model that reads the letter, as a photo or pasted text                  |
+| `MODEL_API_KEY`     | none                           | the site's own key; without it, examples replay and visitors can add theirs |
 
 ### Public live mode
 
-Keep the public project in demo mode by leaving the key unset. To enable live calls on Pages, set the provider
-key as a server secret, bind a D1 database named `MODEL_BUDGET`, initialize it with [budget.sql](server/budget.sql)
+With no key on the site, every visitor can still read their own letters with theirs, on the **Model key** page. The server
+accepts any public `https` address that speaks Chat Completions and keeps the limit on requests per network address.
+
+To offer live calls on the site's own key, set the provider key as a server secret, bind a D1 database named `MODEL_BUDGET`, initialize it with [budget.sql](server/budget.sql)
 and set `MODEL_CALL_LIMIT` to a positive integer. Deploy with `npm run pages:deploy` from an authenticated account.
 
 [Each provider call](server/lib/env.ts) reserves one place in the shared lifetime limit. Retries and failed calls
@@ -156,7 +171,7 @@ Recording calls the provider and can incur costs.
 ```
 shared/       code the browser and the server share: library spec, checker, facts, offers, decision, prompts, 8 languages
 web/src/      the app: pages, the OpenUI component library, pay and helper overlays, read aloud, storage
-server/       Cloudflare Pages Functions: extract, screens, repair, choose, ask, config, and their tests
+server/       Cloudflare Pages Functions: extract, screens, repair, choose, ask, key, config, and their tests
 tests/e2e/    Playwright and axe on the example letters
 web/public/   the example letters (HTML and PNG) and their recorded runs
 ```

@@ -4,11 +4,12 @@ import { EXAMPLE_NAMES, type ExampleName, type Letter } from '@shared/types'
 import { t } from '@shared/i18n'
 import type { ExtractResult, Language } from '@shared/types'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/icons'
 import { LanguageSelect } from '../components/LanguageSelect'
 import { liveTransport } from '../lib/api'
 import { loadConfig } from '../lib/config'
+import { errorText, keyProblem } from '../lib/errors'
 import { resizeImage } from '../lib/image'
 import { newLetterId } from '../lib/storage'
 
@@ -41,6 +42,8 @@ export function Read({
   const [preview, setPreview] = useState<Preview>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The last failure is fixed on the Model key page. */
+  const [keyFailed, setKeyFailed] = useState(false)
   const [demo, setDemo] = useState<boolean | null>(null)
   // The example was opened before: it goes on where the reader left it.
   const [saved, setSaved] = useState<Letter | undefined>()
@@ -122,6 +125,7 @@ export function Read({
 
   const makeSimple = async (): Promise<void> => {
     setError(null)
+    setKeyFailed(false)
     const id = newLetterId()
     if (demo === null || busy) return
     if (demo || example) {
@@ -156,8 +160,9 @@ export function Read({
       onLanguage(language)
       window.scrollTo({ top: 0 })
       navigate(`/letter/${id}`, { state: { extract, language } })
-    } catch {
-      setError(t(language, 'errorGeneric'))
+    } catch (failure) {
+      setError(errorText(language, failure))
+      setKeyFailed(keyProblem(failure))
       setBusy(false)
     }
   }
@@ -200,7 +205,15 @@ export function Read({
           ) : null}
         </div>
       ) : null}
-      {demo === true && !example ? <p className="ps-notice">{localCopy(language)[1]}</p> : null}
+      {demo === true && !example ? (
+        <>
+          <p className="ps-notice">{localCopy(language)[1]}</p>
+          <Link to="/key" className="ps-btn-secondary ps-tap ps-own-key">
+            <Icon name="camera" />
+            {t(language, 'useOwnKey')}
+          </Link>
+        </>
+      ) : null}
       {demo === false ? (
         <>
           <p className="ps-notice">{localCopy(language)[5]}</p>
@@ -288,6 +301,11 @@ export function Read({
         </label>
       ) : null}
       {error ? <p className="ps-notice ps-error">{error}</p> : null}
+      {error && keyFailed ? (
+        <Link to="/key" className="ps-link">
+          {t(language, 'modelKey')}
+        </Link>
+      ) : null}
 
       {example ? null : (
         <button

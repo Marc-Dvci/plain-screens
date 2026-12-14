@@ -3,6 +3,7 @@
 // The key is passed through environment variables only; it is never written to a file.
 //   MODEL_BASE_URL / MODEL_NAME / MODEL_VISION_NAME / MODEL_API_KEY
 // Run: npm run record   (tsx scripts/record.mjs [example ...])
+// The recordings in the repository: qwen3.8-flash, brookside on 13 December 2026, the other three on 10 December.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

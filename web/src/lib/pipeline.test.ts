@@ -125,6 +125,12 @@ describe('repairMessage', () => {
     const before = [v('number-not-in-letter', 'f1')]
     expect(repairMessage(before, [], 'en')).toBe('1 number was fixed to match the letter')
   })
+  it('names every kind of fix', () => {
+    const before = [v('line-too-long', 'l1'), v('number-not-in-letter', 'f1'), v('all-caps', 's2')]
+    expect(repairMessage(before, [], 'en')).toBe(
+      '1 sentence was made shorter · 1 number was fixed to match the letter · The screens were made simpler',
+    )
+  })
   it('returns null when nothing was fixed', () => {
     const before = [v('line-too-long', 'l1')]
     expect(repairMessage(before, before, 'en')).toBeNull()

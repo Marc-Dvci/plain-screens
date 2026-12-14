@@ -85,13 +85,13 @@ export function sentenceCount(text: string): number {
 /**
  * Words for "today", "tomorrow" and "yesterday" in each language the screens are written in.
  * The model does not know the day the reader opens the screens; the app writes "in 12 days"
- * from the letter's dates instead. German "Morgen" (morning) and Spanish "la mañana" are not
- * "tomorrow" and pass.
+ * from the letter's dates instead. German "Morgen" (morning) and Spanish "la mañana" or "esta mañana"
+ * (the morning, this morning) are not "tomorrow" and pass.
  */
 const RELATIVE_DAYS: Record<Language, RegExp> = {
   en: /(?<!\p{L})(?:today|tomorrow|yesterday|tonight)(?!\p{L})/iu,
   fr: /(?<!\p{L})(?:aujourd['’]hui|demain|hier|ce soir)(?!\p{L})/iu,
-  es: /(?<!\p{L})(?:hoy|(?<!la )mañana|ayer|esta noche)(?!\p{L})/iu,
+  es: /(?<!\p{L})(?:hoy|(?<!(?:la|esta|cada|una|esa) )mañana|ayer|esta noche)(?!\p{L})/iu,
   de: /(?<!\p{L})(?:[Hh]eute|morgen|[Gg]estern|[Üü]bermorgen)(?!\p{L})/u,
   ar: /(?<!\p{L})(?:اليوم|غدا|غدًا|غداً|أمس|الليلة)(?!\p{L})/u,
   uk: /(?<!\p{L})(?:сьогодні|завтра|вчора|учора)(?!\p{L})/iu,
@@ -128,6 +128,16 @@ function idOf(node: ElementNode): string {
 export interface LetterContext extends Omit<Source, 'program' | 'facts'> {
   /** The paths the letter's first Decision offered, so a comparison ends on the same ones. */
   paths?: PathChoice[]
+}
+
+/**
+ * The text without the references and addresses the letter prints: their capitals ("HD 7730 4182") are copied data,
+ * and the reader needs them as they are.
+ */
+function withoutPrintedCodes(text: string, facts: Fact[]): string {
+  return facts
+    .filter((fact) => (fact.kind === 'reference' || fact.kind === 'place') && fact.value.trim())
+    .reduce((rest, fact) => rest.replaceAll(fact.value.trim(), ' '), text)
 }
 
 interface Ctx {
@@ -187,7 +197,7 @@ function checkText(
         `Write the words in full, without short forms: "${text}"`,
       )
     }
-    const caps = allCapsWords(text)
+    const caps = allCapsWords(withoutPrintedCodes(text, ctx.facts))
     if (caps.length > 0) {
       push(ctx, 'all-caps', statementId, `Do not write words in all capitals: ${caps.join(', ')}`)
     }
@@ -314,6 +324,8 @@ function checkScreen(ctx: Ctx, node: ElementNode, index: number): void {
   if (!isElement(picture) || !str(picture.props.keyword)) {
     push(ctx, 'missing-picture', id, 'Every screen needs a Picture with a simple English keyword.')
   }
+  // A picture's label is its alternative text: the words a screen reader says for it.
+  if (isElement(picture)) checkText(ctx, str(picture.props.label), id, true)
   const title = str(node.props.title)
   if (countWords(title, ctx.language) > 6) {
     push(ctx, 'title-too-long', id, `The title has more than 6 words. Make it shorter: "${title}"`)

@@ -225,3 +225,15 @@ test('a letter can be removed from the home list after a confirmation', async ({
   await page.getByRole('button', { name: 'Yes, remove it' }).click()
   await expect(page.locator('.ps-letter-item')).toHaveCount(0)
 })
+
+test('a question asked on the last screen opens its answer', async ({ page }) => {
+  await mockArasaac(page)
+  await openExample(page, 'northfield')
+  await waitForScreens(page)
+  await gotoLastScreen(page)
+  const before = await page.locator('.ps-screen').innerText()
+  await page.getByRole('button', { name: 'What happens if I pay late?' }).click()
+  await expect(page.locator('.ps-screen')).not.toHaveText(before)
+  await waitForScreens(page)
+  await expect(page.locator('.ps-screen')).toContainText(/late/i)
+})
