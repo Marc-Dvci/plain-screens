@@ -364,7 +364,10 @@ describe("a visitor's own key", () => {
   })
 
   it('says the key was refused when the service answers 401', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 401 })),
+    )
     const text = await (await call(screens, withKey('/api/screens', SCREENS), {})).text()
     expect(text).toContain('"reason":"key-refused"')
   })
@@ -388,6 +391,23 @@ describe("a visitor's own key", () => {
     expect(retry).toHaveProperty('max_completion_tokens', 4096)
     expect(retry).not.toHaveProperty('max_tokens')
     expect(retry).not.toHaveProperty('temperature')
+  })
+
+  it("counts that second try in the site's own budget, and stops when the budget is used up", async () => {
+    const first = vi.fn().mockResolvedValueOnce({ used: 1 }).mockResolvedValue(null)
+    const env = {
+      ...LIVE,
+      MODEL_BUDGET: { prepare: () => ({ bind: () => ({ first }) }) } as unknown as D1Database,
+      MODEL_CALL_LIMIT: '1',
+    }
+    const fetch = vi.fn(async () =>
+      Response.json({ error: { message: 'temperature is not supported' } }, { status: 400 }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const text = await (await call(ask, post('/api/ask', ASK), env)).text()
+    expect(text).toContain('"reason":"model-refused"')
+    expect(first).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it('accepts a stream that ends after its last choice without [DONE]', async () => {
@@ -489,7 +509,10 @@ describe('failure reasons', () => {
   })
 
   it('names a service limit during a stream', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 429 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 429 })),
+    )
     const text = await (await call(ask, post('/api/ask', ASK), LIVE)).text()
     expect(text).toContain('"reason":"provider-limit"')
   })

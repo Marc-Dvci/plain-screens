@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml)
 ![axe](https://img.shields.io/badge/axe_WCAG_2.2_AA-0_violations-2ea44f)
-![tests](https://img.shields.io/badge/tests-336_unit_and_server_%2B_97_browser-2ea44f)
+![tests](https://img.shields.io/badge/tests-346_unit_and_server_%2B_97_browser-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Plain Screens turns a letter into simple screens, for people who find letters hard to read.** Each screen has one
@@ -37,13 +37,13 @@ it.
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Usefulness    | Choose **Appeal the fine**, tick one step, close the tab and come back: [the home page](web/src/pages/Home.tsx) shows the next open step. **Ask a helper** writes a note with the choice, the fine number and the steps left, ready to change and send.                                       |
 | Interface fit | The answer to a fine is a [`Decision`](shared/library-spec.ts), the answer to a bill is an amount, a date and **Pay now**, the answer to an appointment is a day, a room and a calendar button. Each path is [written by the model](server/functions/api/choose.ts) when the reader picks it. |
-| UX polish     | Watch a letter stream: words appear at once and [numbers wait behind a bar](web/src/library/Checked.tsx) until the check passes. Read a screen aloud, open **Show source** beside a fact, swipe, use the keyboard, or enlarge the text.                                                       |
+| UX polish     | Watch a letter stream: words appear at once and [numbers wait behind a bar](web/src/library/Checked.tsx) until the check passes. Read a screen aloud, open **Show source** beside a fact, swipe, use the keyboard, or enlarge the text in your browser.                                       |
 
 | An energy bill streams in                                                                                                                                                                                   | A question becomes a new screen                                                                                                                |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/letter.gif" width="300" alt="The energy bill streams in. Words show first, numbers wait behind grey bars, then the amount, the date and Pay now appear. The reader turns two more screens."> | <img src="docs/ask.gif" width="300" alt="The reader taps What happens if I pay late? and a new screen with the answer from the letter opens."> |
 
-The four example letters replay recorded model answers at their original timing, repairs included, through the same code
+The four example letters, in English, replay recorded model answers at their original timing, repairs included, through the same code
 as a live answer. They were recorded with qwen3.8-flash: the parking fine on 13 December 2026, the other three on
 10 December. With a model key, the app reads a photo or pasted text of any letter, in eight languages, and the examples
 take any question. Without one, a pasted notice opens in [a local reader](web/src/lib/local.ts) that shows it in short
@@ -55,7 +55,8 @@ pieces on the device.
 
 1. The model copies the facts. [Code](shared/facts.ts) keeps a fact only when the letter prints it:
    amounts with their currency and cents, dates, phone numbers, references, and addresses over one line or several. The
-   model also copies the sentence that says one path closes another, word for word.
+   model also copies the sentence that says one path closes another, word for word. A photo becomes text first, and the
+   reader checks that text before the screens are written.
 2. The system prompt is generated from [ten Easy Read components](shared/library-spec.ts) with
    `generateSystemPrompt`. OpenUI's `Renderer` draws each screen as the answer arrives.
 3. [`checkEasyRead`](shared/easyread.ts) parses the answer with `createParser` and reports each
@@ -116,8 +117,8 @@ server, which [uses it for that request](server/lib/env.ts) and keeps nothing.
 
 | Check                    | Result                                                                                                                                                                                                                                                                     | Reproduce                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Unit and component tests | 296 pass: every recorded answer, path and repair, payment deadlines in six languages, addresses over several lines, phone numbers, IBAN check digits, the language of a screen                                                                                             | `npm run check`           |
-| Server tests             | 40 pass: request limits, original text, model requests, a visitor's own key, budgets, and the reason given for each failure                                                                                                                                                | `npm run check`           |
+| Unit and component tests | 305 pass: every recorded answer, path and repair, payment deadlines in six languages, addresses over several lines, phone numbers, IBAN check digits, the language of a screen                                                                                             | `npm run check`           |
+| Server tests             | 41 pass: request limits, original text, model requests, a visitor's own key, budgets, and the reason given for each failure                                                                                                                                                | `npm run check`           |
 | Browser tests            | 97 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts), [a letter read with the visitor's key](tests/e2e/key.spec.ts) | `npm run e2e`             |
 | Accessibility            | axe reports no WCAG 2.2 AA violations on [the tested screens](tests/e2e/a11y.spec.ts), the decision, the overlays and the key page                                                                                                                                         | Included in `npm run e2e` |
 

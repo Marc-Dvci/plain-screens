@@ -41,6 +41,8 @@ const NUMBER_WORDS: Record<string, number> = Object.fromEntries(
     'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf',
     'zero um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze',
     'zero jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście',
+    'صفر واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة عشرة',
+    'صفر واحدة اثنتان ثلاث أربع خمس ست سبع ثماني تسع عشر',
     'нуль один два три чотири пять шість сім вісім девять десять одинадцять дванадцять',
   ].flatMap((line) => line.split(' ').map((word, n) => [word, n] as [string, number])),
 )
@@ -81,30 +83,55 @@ Object.assign(NUMBER_WORDS, {
   trzydzieści: 30,
   czterdzieści: 40,
   pięćdziesiąt: 50,
+  septante: 70,
+  huitante: 80,
+  nonante: 90,
+  عشرون: 20,
+  عشرين: 20,
+  ثلاثون: 30,
+  ثلاثين: 30,
+  أربعون: 40,
+  أربعين: 40,
+  خمسون: 50,
+  خمسين: 50,
+  ستون: 60,
+  ستين: 60,
   двадцять: 20,
   тридцять: 30,
   сорок: 40,
   пятдесят: 50,
 })
 
+/**
+ * One number written as joined words: "twenty-five" is 25. French counts some of its tens in other numbers:
+ * "dix-sept" is 17, "soixante-dix" 70 and "quatre-vingt-dix" 90.
+ */
+function joinedNumber(words: string[]): number | undefined {
+  if (words[0] === 'quatre' && /^vingts?$/.test(words[1] ?? '')) {
+    const rest = words.length > 2 ? joinedNumber(words.slice(2)) : 0
+    return rest !== undefined && rest < 20 ? 80 + rest : undefined
+  }
+  const first = NUMBER_WORDS[words[0] ?? '']
+  if (first === undefined || words.length === 1) return first
+  const rest = joinedNumber(words.slice(1))
+  if (rest === undefined || rest === 0) return undefined
+  if (first === 10) return rest >= 7 && rest <= 9 ? 10 + rest : undefined
+  if (first < 20 || first > 90) return undefined
+  return rest < (words[0] === 'soixante' ? 20 : 10) ? first + rest : undefined
+}
+
 /** The numbers a text writes as words, as digits ("twenty-five" gives 25). */
 export function wordNumbers(text: string): string[] {
-  const found: string[] = []
   // Ukrainian writes an apostrophe inside some numbers ("п’ять"): it is dropped before matching.
   const words =
     text
       .toLowerCase()
       .replace(/(\p{L})['’](\p{L})/gu, '$1$2')
-      .match(/\p{L}+(?:-\p{L}+)?/gu) ?? []
-  for (const word of words) {
-    const [tens, unit] = word.split('-')
-    const a = NUMBER_WORDS[tens!]
-    if (a === undefined) continue
-    const b = unit === undefined ? 0 : NUMBER_WORDS[unit]
-    if (b === undefined) continue
-    found.push(String(a + (a >= 20 && b < 10 ? b : 0)))
-  }
-  return found
+      .match(/\p{L}+(?:-\p{L}+)*/gu) ?? []
+  return words.flatMap((word) => {
+    const value = joinedNumber(word.split('-').filter((part) => part !== 'et'))
+    return value === undefined ? [] : [String(value)]
+  })
 }
 
 export interface SourceSpan {

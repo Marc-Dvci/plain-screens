@@ -60,7 +60,7 @@ jobs:
           CI: 'true'
       - name: Summary
         if: always()
-        run: echo "Browser tests ran on the four example letters in demo mode, on a Pixel 7 and a 1280 px desktop." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Browser tests ran on the four example letters and on live answers from a mocked server, on a Pixel 7 and a 1280 px desktop." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -1,5 +1,5 @@
 import { providerReason, type ErrorReason } from '../../shared/errors'
-import { modelConfig, type Env } from './env'
+import { modelConfig, reserveCall, type Env } from './env'
 
 /**
  * A minimal OpenAI-compatible Chat Completions client: one non-streaming call
@@ -82,7 +82,8 @@ async function post(env: Env, request: CompletionRequest): Promise<Response> {
       .clone()
       .text()
       .catch(() => '')
-    if (/max_tokens|temperature/.test(detail)) return send(true)
+    // The second try is a call of its own, so it takes its own place in the site's budget.
+    if (/max_tokens|temperature/.test(detail) && (await reserveCall(env))) return send(true)
   }
   return response
 }
