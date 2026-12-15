@@ -11,7 +11,7 @@ against the letter before any number or button works.
 
 <p align="center">
   <img src="docs/choice.png" width="250" alt="The first screen of a parking fine. It says that paying ends the right to appeal, and asks: pay the fine, appeal the fine, or help me choose.">
-  <img src="docs/appeal.png" width="250" alt="The appeal path: three steps with the first one ticked, and the fine number with Show source beside it.">
+  <img src="docs/appeal.png" width="250" alt="The appeal path, where to send it: the fine number, the address, and the last day the app counted, Thursday 7 January, in 23 days, each with Show source, then Add to my calendar.">
   <img src="docs/resume.png" width="250" alt="My letters, the next day: Appeal the fine. Next: the step that is still open.">
 </p>
 
@@ -20,7 +20,7 @@ first screen asks the reader to choose, before any payment button exists. Pick *
 that path: the steps, the address, the last day. The notice only says "within 28 days of the date of issue". The app
 counts to Thursday 7 January, offers to add it to the calendar, and **Show source** highlights the sentence it comes from.
 Come back tomorrow and the home page shows the next open step.
-[See it in 18 seconds](docs/appeal.gif).
+[See it in 22 seconds](docs/appeal.gif).
 
 [**Try the parking fine**](https://plain-screens.pages.dev/read?example=brookside&demo=1) on a phone or a computer, with
 no key and no account. Press **Make it simple**, choose a path, tick a step, then open **My letters**.
