@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml)
 ![axe](https://img.shields.io/badge/axe_WCAG_2.2_AA-0_violations-2ea44f)
-![tests](https://img.shields.io/badge/tests-346_unit_and_server_%2B_99_browser-2ea44f)
+![tests](https://img.shields.io/badge/tests-375_unit_and_server_%2B_101_browser-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Plain Screens turns a letter into simple screens, for people who find letters hard to read.** Each screen has one
@@ -16,8 +16,10 @@ against the letter before any number or button works.
 </p>
 
 Some letters give you two paths, and taking one ends the other. This notice says that paying closes the case, so the
-first screen asks the reader to choose, before any payment button exists. Pick **Appeal the fine** and the model writes that path: the
-steps, the fine number, the address. Come back tomorrow and the home page shows the next open step.
+first screen asks the reader to choose, before any payment button exists. Pick **Appeal the fine** and the model writes
+that path: the steps, the address, the last day. The notice only says "within 28 days of the date of issue". The app
+counts to Thursday 7 January, offers to add it to the calendar, and **Show source** highlights the sentence it comes from.
+Come back tomorrow and the home page shows the next open step.
 [See it in 18 seconds](docs/appeal.gif).
 
 [**Try the parking fine**](https://plain-screens.pages.dev/read?example=brookside&demo=1) on a phone or a computer, with
@@ -44,7 +46,7 @@ it.
 | <img src="docs/letter.gif" width="300" alt="The energy bill streams in. Words show first, numbers wait behind grey bars, then the amount, the date and Pay now appear. The reader turns two more screens."> | <img src="docs/ask.gif" width="300" alt="The reader taps What happens if I pay late? and a new screen with the answer from the letter opens."> |
 
 The four example letters, in English, replay recorded model answers at their original timing, repairs included, through the same code
-as a live answer. They were recorded with qwen3.8-flash: the parking fine on 13 December 2026, the other three on
+as a live answer. They were recorded with qwen3.8-flash: the parking fine on 15 December 2026, the other three on
 10 December. With a model key, the app reads a photo or pasted text of any letter, in eight languages, and the examples
 take any question. Without one, a pasted notice opens in [a local reader](web/src/lib/local.ts) that shows it in short
 pieces on the device.
@@ -54,7 +56,9 @@ pieces on the device.
 <img src="docs/architecture.png" width="640" alt="A letter goes to extract, where code keeps only what the letter prints. Screens are written in OpenUI Lang and rendered while they stream. The checker sends violations to repair in edit mode. Clean screens go to the reader, whose questions and choices of a path bring new screens through the same check.">
 
 1. The model copies the facts. [Code](shared/facts.ts) keeps a fact only when the letter prints it:
-   amounts with their currency and cents, dates, phone numbers, references, and addresses over one line or several. The
+   amounts with their currency and cents, dates, phone numbers, references, and addresses over one line or several.
+   When the letter gives a period instead of a date, [code counts the last day](shared/periods.ts), in English, French,
+   German, Spanish and Portuguese. It counts only from the letter's own date, and the way the letter itself counts. The
    model also copies the sentence that says one path closes another, word for word. A photo becomes text first, and the
    reader checks that text before the screens are written.
 2. The system prompt is generated from [ten Easy Read components](shared/library-spec.ts) with
@@ -74,30 +78,30 @@ pieces on the device.
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Pay                | The amount and its own deadline ([read from the letter's sentences](shared/offers.ts), so a discount never gets the full price's date), and one of: the payment reference, the bank account, the web address. An IBAN must pass its check digits. A reduced amount ends with its deadline. |
 | Call               | The number, written or named as a phone number                                                                                                                                                                                                                                             |
-| Add to my calendar | The date. The time and the room go with it when the letter ties them to that date                                                                                                                                                                                                          |
+| Add to my calendar | The date, or a period counted from the letter's own date. The time and the room go with it when the letter ties them to that date                                                                                                                                                          |
 
 A letter that makes the reader choose has a payment button on the path that pays, and nowhere else. Example letters show
 their payment and phone steps as a preview.
 
 ## The Easy Read rules, in code
 
-| Code                   | Rule                                                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `line-too-long`        | A line, a question or a checklist item has at most 15 words                                                      |
-| `one-sentence`         | A line, a question or a checklist item is one sentence; a second idea gets its own line                          |
-| `title-too-long`       | A screen title has at most 6 words                                                                               |
-| `too-many-lines`       | A screen has at most 5 lines                                                                                     |
-| `missing-picture`      | Every screen has a picture                                                                                       |
-| `too-many-choices`     | A choice has at most 3 options                                                                                   |
-| `too-many-buttons`     | A screen has at most 2 big buttons                                                                               |
-| `abbreviation`         | No dotted short forms or initials ("Doctor", not "Dr.")                                                          |
-| `all-caps`             | No words in capitals in reader-facing text (postcodes and references are data and pass)                          |
-| `number-not-in-letter` | Every number on a screen is one of the letter's facts                                                            |
-| `date-format`          | Dates are real calendar days in a date fact, never inside a sentence; the app writes them for the reader         |
-| `relative-day`         | No "today", "tomorrow" or "yesterday": the reader may open the screens any day, and the app writes the time left |
-| `wrong-language`       | Every screen is in the language the reader picked                                                                |
-| `decide-first`         | When one path of the letter closes another, the reader chooses before any path is shown                          |
-| `button-not-backed`    | A button does one thing, and what it pays, calls or saves is printed in the letter                               |
+| Code                   | Rule                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `line-too-long`        | A line, a question or a checklist item has at most 15 words                                                            |
+| `one-sentence`         | A line, a question or a checklist item is one sentence; a second idea gets its own line                                |
+| `title-too-long`       | A screen title has at most 6 words                                                                                     |
+| `too-many-lines`       | A screen has at most 5 lines                                                                                           |
+| `missing-picture`      | Every screen has a picture                                                                                             |
+| `too-many-choices`     | A choice has at most 3 options                                                                                         |
+| `too-many-buttons`     | A screen has at most 2 big buttons                                                                                     |
+| `abbreviation`         | No dotted short forms or initials ("Doctor", not "Dr.")                                                                |
+| `all-caps`             | No words in capitals in reader-facing text (postcodes and references are data and pass)                                |
+| `number-not-in-letter` | Every number on a screen is one of the letter's facts                                                                  |
+| `date-format`          | Dates are real calendar days in a date fact, never inside a sentence; a period is shown as its last day                |
+| `relative-day`         | No "today", "tomorrow" or "yesterday": the reader may open the screens any day, and the app writes the time left       |
+| `wrong-language`       | Every screen is in the language the reader picked                                                                      |
+| `decide-first`         | When one path of the letter closes another, the reader chooses before any path is shown, and an appeal says until when |
+| `button-not-backed`    | A button does one thing, and what it pays, calls or saves is printed in the letter                                     |
 
 The app formats dates, counts the days to a date ahead, and says "late" only for a deadline of the letter. Statements
 that still hold an unknown number after the repairs are removed, and the reader is told.
@@ -117,9 +121,9 @@ server, which [uses it for that request](server/lib/env.ts) and keeps nothing.
 
 | Check                    | Result                                                                                                                                                                                                                                                                     | Reproduce                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Unit and component tests | 305 pass: every recorded answer, path and repair, payment deadlines in six languages, addresses over several lines, phone numbers, IBAN check digits, the language of a screen                                                                                             | `npm run check`           |
-| Server tests             | 41 pass: request limits, original text, model requests, a visitor's own key, budgets, and the reason given for each failure                                                                                                                                                | `npm run check`           |
-| Browser tests            | 99 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts), [a letter read with the visitor's key](tests/e2e/key.spec.ts) | `npm run e2e`             |
+| Unit and component tests | 333 pass: every recorded answer, path and repair, the last day of a period in five languages, payment deadlines in six languages, addresses over several lines, phone numbers, IBAN check digits, the language of a screen                                                                                             | `npm run check`           |
+| Server tests             | 42 pass: request limits, original text, model requests, a visitor's own key, budgets, and the reason given for each failure                                                                                                                                                | `npm run check`           |
+| Browser tests            | 101 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts), [a letter read with the visitor's key](tests/e2e/key.spec.ts) | `npm run e2e`             |
 | Accessibility            | axe reports no WCAG 2.2 AA violations on [the tested screens](tests/e2e/a11y.spec.ts), the decision, the overlays and the key page                                                                                                                                         | Included in `npm run e2e` |
 
 Run a letter of your own through the whole pipeline from the command line, with every screen, path and repair printed:
@@ -133,7 +137,7 @@ once: `npx playwright install chromium`.
 
 ## Run it
 
-Use Node 22 or later to run from source. The [release](https://github.com/Marc-Dvci/plain-screens/releases/tag/v1.2.1) also includes a static build and a local preview script.
+Use Node 22 or later to run from source. The [release](https://github.com/Marc-Dvci/plain-screens/releases/tag/v1.3.0) also includes a static build and a local preview script.
 
 ```bash
 npm ci

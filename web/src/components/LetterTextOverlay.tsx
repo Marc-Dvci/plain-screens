@@ -10,11 +10,14 @@ export function LetterTextOverlay({
   language,
   onClose,
   span,
+  note,
 }: {
   text: string
   language: Language
   onClose: () => void
   span?: { start: number; end: number }
+  /** How the app got from the highlighted words to what the screen shows. */
+  note?: string
 }): React.ReactElement {
   const mark = useRef<HTMLElement>(null)
   // Once, when it opens: the reader can then scroll away from the highlight.
@@ -24,13 +27,16 @@ export function LetterTextOverlay({
   return (
     <Overlay title={t(language, 'theLetter')} language={language} onClose={onClose}>
       <p className="ps-secondary">{t(language, 'theLetterText')}</p>
+      {note ? <p className="ps-counted">{note}</p> : null}
       {span ? (
         <button
           type="button"
           className="ps-btn-secondary ps-tap"
           onClick={() =>
             speakLines(
-              [{ id: 'source', text: text.slice(span.start, span.end) }],
+              [text.slice(span.start, span.end), note ?? '']
+                .filter(Boolean)
+                .map((words) => ({ id: 'source', text: words })),
               language,
               () => {},
               () => {},

@@ -277,6 +277,31 @@ describe('/api/extract', () => {
     // The letter does not say it, so the reader is not asked to choose.
     expect(result).not.toHaveProperty('exclusive')
   })
+  it('counts the last day of a period the letter gives, and drops a day the model counted wrong', async () => {
+    const letter =
+      'Date of issue: 10 December 2026\nYou can appeal within 28 days of the date of issue.'
+    const day = { kind: 'date', value: '2026-12-10', label: 'Date of issue' }
+    const content = JSON.stringify({
+      text: letter,
+      language: 'en',
+      sender: 'Brookside Parking',
+      kind: 'fine',
+      facts: [day, { kind: 'date', value: '2027-01-08', label: 'Appeal by' }],
+      deadlines: [{ date: '2027-01-08', label: 'Appeal by' }],
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ choices: [{ message: { content } }] })),
+    )
+    const request = post('/api/extract', { text: letter, language: 'en' })
+    const result = (await (await call(extract, request, LIVE)).json()) as {
+      facts: { value: string; label: string }[]
+      deadlines: { date: string }[]
+    }
+    expect(result.facts.map((f) => f.value)).toEqual(['2026-12-10', '2027-01-07'])
+    expect(result.facts[1]!.label).toContain('within 28 days of the date of issue')
+    expect(result.deadlines.map((d) => d.date)).toEqual(['2027-01-07'])
+  })
 })
 
 describe('shared model budget', () => {

@@ -108,6 +108,7 @@ const en = {
   showLetter: 'Show the letter',
   theLetter: 'The letter',
   theLetterText: 'These are the words of the letter, as they were read.',
+  countedFrom: 'We counted from {start}. The last day is {end}.',
   errorBudget:
     'The free readings are used up for now. Try an example letter, or add your own model key.',
   errorUnreadable: 'We could not read this letter. Take a sharper photo, or paste the words.',
@@ -248,6 +249,7 @@ const fr: Record<MessageKey, string> = {
   showLetter: 'Voir la lettre',
   theLetter: 'La lettre',
   theLetterText: 'Voici les mots de la lettre, tels qu’ils ont été lus.',
+  countedFrom: 'Nous avons compté à partir du {start}. Le dernier jour est le {end}.',
   errorBudget:
     'Les lectures gratuites sont épuisées pour le moment. Essayez une lettre d’exemple, ou ajoutez votre propre clé de modèle.',
   errorUnreadable:
@@ -388,6 +390,7 @@ const es: Record<MessageKey, string> = {
   showLetter: 'Ver la carta',
   theLetter: 'La carta',
   theLetterText: 'Estas son las palabras de la carta, tal como se leyeron.',
+  countedFrom: 'Contamos desde el {start}. El último día es el {end}.',
   errorBudget:
     'Las lecturas gratuitas se han agotado por ahora. Prueba una carta de ejemplo o añade tu propia clave de modelo.',
   errorUnreadable: 'No pudimos leer esta carta. Haz una foto más nítida o pega el texto.',
@@ -529,6 +532,7 @@ const de: Record<MessageKey, string> = {
   showLetter: 'Den Brief zeigen',
   theLetter: 'Der Brief',
   theLetterText: 'Das sind die Wörter des Briefs, so wie sie gelesen wurden.',
+  countedFrom: 'Wir haben ab {start} gezählt. Der letzte Tag ist {end}.',
   errorBudget:
     'Das kostenlose Kontingent ist im Moment aufgebraucht. Probieren Sie einen Beispielbrief, oder fügen Sie Ihren eigenen Modellschlüssel hinzu.',
   errorUnreadable:
@@ -670,6 +674,7 @@ const ar: Record<MessageKey, string> = {
   showLetter: 'اعرض الرسالة',
   theLetter: 'الرسالة',
   theLetterText: 'هذه كلمات الرسالة كما تمت قراءتها.',
+  countedFrom: 'بدأنا العد من {start}. آخر يوم هو {end}.',
   errorBudget: 'نفدت القراءات المجانية حاليًا. جرّب رسالة مثال، أو أضف مفتاح النموذج الخاص بك.',
   errorUnreadable: 'لم نتمكن من قراءة هذه الرسالة. التقط صورة أوضح، أو الصق النص.',
   errorNoKey: 'قراءة رسالتك تحتاج إلى مفتاح نموذج. أضف مفتاحك، أو جرّب رسالة مثال.',
@@ -805,6 +810,7 @@ const uk: Record<MessageKey, string> = {
   showLetter: 'Показати лист',
   theLetter: 'Лист',
   theLetterText: 'Це слова листа, як їх було прочитано.',
+  countedFrom: 'Ми рахували від дня: {start}. Останній день: {end}.',
   errorBudget:
     'Безкоштовні прочитання поки що закінчилися. Спробуйте приклад листа або додайте власний ключ моделі.',
   errorUnreadable: 'Нам не вдалося прочитати цей лист. Зробіть чіткіше фото або вставте текст.',
@@ -942,6 +948,7 @@ const pl: Record<MessageKey, string> = {
   showLetter: 'Pokaż list',
   theLetter: 'List',
   theLetterText: 'To są słowa listu, tak jak zostały odczytane.',
+  countedFrom: 'Liczymy od dnia: {start}. Ostatni dzień: {end}.',
   errorBudget:
     'Darmowe odczyty na razie się skończyły. Wypróbuj przykładowy list albo dodaj własny klucz modelu.',
   errorUnreadable: 'Nie udało się odczytać tego listu. Zrób wyraźniejsze zdjęcie albo wklej tekst.',
@@ -1080,6 +1087,7 @@ const pt: Record<MessageKey, string> = {
   showLetter: 'Ver a carta',
   theLetter: 'A carta',
   theLetterText: 'Estas são as palavras da carta, tal como foram lidas.',
+  countedFrom: 'Contámos a partir de {start}. O último dia é {end}.',
   errorBudget:
     'As leituras gratuitas esgotaram-se por agora. Experimente uma carta de exemplo, ou adicione a sua própria chave de modelo.',
   errorUnreadable:

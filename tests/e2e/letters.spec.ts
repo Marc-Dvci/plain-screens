@@ -118,10 +118,15 @@ test('brookside: rules broken by an answer are repaired, and the reader is told'
   await mockArasaac(page)
   await openExample(page, 'brookside')
   await waitForScreens(page)
-  await page.getByRole('button', { name: 'Pay the fine', exact: true }).click()
-  await expect(page.locator('.ps-status[data-repair="true"]')).toBeVisible()
+  // The answer put two sentences on one line: edit mode gives each its own.
+  await page.getByRole('button', { name: 'Help me choose', exact: true }).click()
+  await expect(page.locator('.ps-status[data-repair="true"]')).toHaveText(
+    '1 sentence was made shorter',
+  )
   await waitForScreens(page)
-  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.ps-line', { hasText: 'Paying closes the case.' })).toHaveText(
+    'Paying closes the case.',
+  )
   await expect(page.locator('body')).not.toContainText('PCN')
 })
 

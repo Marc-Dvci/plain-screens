@@ -9,7 +9,9 @@ import {
   validIban,
   type SourceSpan,
 } from './facts'
-import { printedDates, printedOffers } from './offers'
+import { printedOffers } from './offers'
+import { lastDay, periodEnds } from './periods'
+import { printedDates } from './printed-dates'
 import type { Fact, Letter } from './types'
 
 /**
@@ -31,7 +33,8 @@ export function sourceFor(record: Source, key: Key): SourceSpan | undefined {
         : f.value.trim() === key.value.trim()),
   )
   if (!matches) return
-  return evidence(key, record.text ?? '')[0]
+  const text = record.text ?? ''
+  return evidence(key, text)[0] ?? (key.kind === 'date' ? lastDay(text, key.value) : undefined)
 }
 
 const shown = (action: ScreenAction, kind: Fact['kind']): string[] =>
@@ -66,8 +69,9 @@ const WITHDRAWN =
 const PAYMENT_REFERENCE =
   /(?:\b(?:bill|payment|invoice|notice|pcn|penalty charge notice|fine|ticket)(?: \([^)\n]*\))? (?:ref(?:erence)?|number|no\.?)|\bref(?:erence)?|référence(?: de paiement)?|numéro de facture|rechnungsnummer|verwendungszweck|referencia|referência|numer faktury|номер рахунку)/i
 const PAY_WORD = /pay|paid|paiement|règle|zahl|überweis|pag[aou]|płat|zapłac|оплат|сплат|دفع|سداد/i
-const OTHER_PURPOSE =
-  /appeal|challeng|dispute|complain|contest|réclam|widerspruch|einspruch|recurs|reclam|odwoł|оскарж/i
+/** Words for disagreeing with the letter: a link, a sentence or a day about that is not about paying. */
+export const OTHER_PURPOSE =
+  /appeal|challeng|dispute|complain|contest|réclam|widerspruch|einspruch|recurs|reclam|recours|reconsider|disagree|odwoł|оскарж/i
 
 /** Every "label: value" line in the letter with this label must agree, including ones the model left out. */
 function fieldsAgree(text: string, label: RegExp, values: SourceSpan[]): boolean {
@@ -221,7 +225,7 @@ export interface Reminder {
   appointment?: { time: string; location?: string }
 }
 
-/** A date to save in the calendar: printed in the letter and still ahead. */
+/** A date to save in the calendar: printed in the letter, or the last day of a period it gives, and still ahead. */
 export function checkReminder(
   record: Source,
   action: ScreenAction,
@@ -232,6 +236,9 @@ export function checkReminder(
     return `The letter does not print the date "${date}". Copy it from the facts.`
   if (!shown(action, 'date').includes(date))
     return `Show the date "${date}" as a Fact on the same screen as this button.`
+  const period = periodEnds(record.text ?? '').filter((end) => end.from === date)
+  if (period.length > 0)
+    return `${date} is the day the letter was written. Use the last day, ${period.map((end) => end.date).join(' or ')}, in this button and in a date Fact.`
   if (isOverdue(date, today)) return 'This date has passed. Remove this button.'
   const time = shown(action, 'time')[0]
   const location = shown(action, 'place')[0]

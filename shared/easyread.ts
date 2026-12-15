@@ -6,7 +6,8 @@ import { otherLanguage } from './language'
 import { getHeadlessLibrary } from './library-spec'
 import { parseISODate } from './dates'
 import { ALL_MONTH_NAMES } from './months'
-import { actionProblem, type Source } from './tasks'
+import { periodEnds } from './periods'
+import { actionProblem, OTHER_PURPOSE, type Source } from './tasks'
 import {
   LANGUAGE_NAMES,
   type Fact,
@@ -267,6 +268,15 @@ function checkFact(ctx: Ctx, node: ElementNode): void {
   const value = str(node.props.value)
   const label = str(node.props.label)
   if (kind === 'date') checkDate(ctx, value, id)
+  const period =
+    kind === 'date' && periodEnds(ctx.letter?.text ?? '').filter((e) => e.from === value)
+  if (period && period.length > 0)
+    push(
+      ctx,
+      'date-format',
+      id,
+      `${value} is the day the letter was written. Show the last day instead, so the reader has nothing to count: ${period.map((e) => `${e.date} ("${e.sentence}")`).join(' or ')}.`,
+    )
   // The value is data (an IBAN is capitals by nature); the label is prose. A malformed date is reported once,
   // by the date rule.
   if (kind !== 'date' || parseISODate(value)) checkText(ctx, value, id, false)
@@ -443,6 +453,21 @@ function checkDecision(ctx: Ctx, letter: LetterContext, screens: ElementNode[]):
         'decide-first',
         idOf(last),
         `Offer the same paths as before: ${offered.map((o) => `Path("${o.label}", "${o.kind}")`).join(', ')}.`,
+      )
+  }
+  // A path to appeal, and a comparison that offers one, say until when.
+  if (letter.choice?.kind === 'appeal' || letter.choice?.kind === 'compare') {
+    const ends = periodEnds(letter.text ?? '').filter((e) => OTHER_PURPOSE.test(e.sentence))
+    const shown = screens
+      .flatMap((screen) => asElements(screen.props.lines))
+      .filter((line) => line.typeName === 'Fact' && line.props.kind === 'date')
+      .map((line) => str(line.props.value))
+    if (ends.length > 0 && !ends.some((e) => shown.includes(e.date)))
+      push(
+        ctx,
+        'decide-first',
+        'root',
+        `Say until when: add a date Fact with the last day to appeal, ${ends[0]!.date}, to the screen about the appeal.`,
       )
   }
   if (letter.choice && letter.choice.kind !== 'compare')

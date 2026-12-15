@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { printedDates, printedDeadlines, printedOffers } from './offers'
+import { printedDeadlines, printedOffers } from './offers'
+import { printedDates } from './printed-dates'
 
 const offers = (text: string): string[] => printedOffers(text).map((o) => `${o.amount} ${o.date}`)
 

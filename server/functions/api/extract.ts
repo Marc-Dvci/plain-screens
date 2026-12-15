@@ -1,5 +1,6 @@
 import { parseISODate } from '../../../shared/dates'
 import { filterFactsByText, quoteInText } from '../../../shared/facts'
+import { periodEnds } from '../../../shared/periods'
 import { EXTRACT_SYSTEM } from '../../../shared/prompts'
 import type { ExtractResult, Fact } from '../../../shared/types'
 import { reserveCall, type Env } from '../../lib/env'
@@ -131,6 +132,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     if (!facts.some((fact) => fact.kind === 'date' && fact.value === date))
       facts.push({ kind: 'date', value: date, label })
   const printed = filterFactsByText(facts, source)
+  // "Within 28 days of the date of issue": the letter gives a period, and code counts its last day.
+  for (const { date, sentence } of periodEnds(source)) {
+    const label = `Last day, counted from the letter's words: "${sentence}"`
+    if (!printed.some((fact) => fact.kind === 'date' && fact.value === date))
+      printed.push({ kind: 'date', value: date, label })
+    if (!deadlines.some((deadline) => deadline.date === date)) deadlines.push({ date, label })
+  }
   const result: ExtractResult = {
     text: source,
     language: extracted.language ? toLanguage(extracted.language) : toLanguage(hintLanguage),

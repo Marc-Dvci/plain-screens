@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { decisionPaths, openSteps, pathProgram, ticksKey } from './decision'
 import { checkEasyRead, type LetterContext } from './easyread'
 import { chooseSystemPrompt, freePrefix, repairSystemPrompt, screensSystemPrompt } from './prompts'
+import { reminder, sourceFor } from './tasks'
 import type { Fact, Letter, PathChoice } from './types'
 
 const exclusive = 'If you pay the penalty you lose the right to challenge it'
@@ -72,6 +73,55 @@ d2 = Decision("What do you want to do?", [${paths}])`
       'decide-first',
     ])
     expect(codes(payEdit.replace('[p5]', '[]'), COMPARE)).toContain('decide-first')
+  })
+})
+
+describe('the last day to appeal', () => {
+  const text =
+    'Date of issue: 10 December 2026\nYou can appeal within 28 days of the date of issue.\nPaying closes the case.'
+  const letter = { text, kind: 'fine' as const, deadlines: [], exclusive: 'Paying closes the case' }
+  const dates = ['2026-12-10', '2027-01-07'].map((value) => ({
+    kind: 'date' as const,
+    value,
+    label: 'Day',
+  }))
+  const given = [...dates, { kind: 'reference' as const, value: '28 days', label: 'Time' }]
+  const screen = (fact: string, button = ''): string => `root = Screens([p1])
+p1 = Screen(Picture("mail"), "Send your appeal", [l9${fact ? ', f9' : ''}], [${button ? 'b9' : ''}])
+l9 = Line("Write why you disagree.")
+${fact}
+${button}`
+  const last = 'f9 = Fact("date", "2027-01-07", "Send your appeal by")'
+  const first = 'f9 = Fact("date", "2026-12-10", "Appeal within 28 days of this date")'
+  const remind = (date: string): string =>
+    `b9 = BigButton("Add to my calendar", @Remind("${date}", "Last day to appeal"))`
+  const found = (program: string): string[] =>
+    checkEasyRead(program, given, 'en', { ...letter, choice: APPEAL }).map((v) => v.message)
+  const record = (program: string) => ({ ...letter, program, facts: given, choice: APPEAL })
+  const today = new Date(2026, 11, 10)
+
+  it('is asked for when the appeal does not say until when', () => {
+    expect(found(screen(''))).toEqual([expect.stringContaining('2027-01-07')])
+    expect(found(screen(last))).toEqual([])
+  })
+  it('takes the place of the day the period starts', () => {
+    expect(found(screen(first))).toEqual([
+      expect.stringContaining('the last day to appeal, 2027-01-07'),
+      expect.stringContaining('2026-12-10 is the day the letter was written'),
+    ])
+  })
+  it('goes to the calendar; the day the letter was written does not, even on that day', () => {
+    expect(reminder(record(screen(last, remind('2027-01-07'))), undefined, today)?.date).toBe(
+      '2027-01-07',
+    )
+    const wrong = record(screen(first, remind('2026-12-10')))
+    expect(reminder(wrong, undefined, today)).toBeUndefined()
+  })
+  it('points at the sentence that gives the period', () => {
+    const span = sourceFor(record(screen(last)), { kind: 'date', value: '2027-01-07' })!
+    expect(text.slice(span.start, span.end)).toBe(
+      'You can appeal within 28 days of the date of issue',
+    )
   })
 })
 

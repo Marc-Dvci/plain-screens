@@ -4,7 +4,8 @@ import { buildICS } from '@shared/ics'
 import { dateHint, formatDate, plainAmounts } from '@shared/dates'
 import { decisionPaths, openSteps, pathProgram, pathsOf, ticksKey } from '@shared/decision'
 import { checkEasyRead, type LetterContext as CheckedLetter } from '@shared/easyread'
-import { type SourceSpan } from '@shared/facts'
+import { evidence, type SourceSpan } from '@shared/facts'
+import { lastDay } from '@shared/periods'
 import { actionSteps, screenActions } from '@shared/actions'
 import { actionProblem, checkedPhone, matches, payment, reminder, sourceFor } from '@shared/tasks'
 import { localCopy, searchNotice } from '../lib/local'
@@ -68,7 +69,7 @@ function failed(language: Language, error: unknown): Status {
 type OverlayState =
   | { type: 'pay'; pay: PayDetails }
   | { type: 'helper'; summary: string }
-  | { type: 'letter'; span?: SourceSpan }
+  | { type: 'letter'; span?: SourceSpan; note?: string }
   | null
 interface NavState {
   extract?: ExtractResult
@@ -878,6 +879,17 @@ export function Letter(): React.ReactElement {
           const end = found ? text.indexOf('\n', found.end) : -1
           stopSpeech()
           setSpeaking(false)
+          // A last day the app counted: the sentence that gives the period, and how the day follows from it.
+          const counted = kind === 'date' && evidence({ kind, value }, text).length === 0
+          const period = counted && found ? lastDay(text, value) : undefined
+          if (period) {
+            const note = t(language, 'countedFrom', {
+              start: formatDate(period.from, language),
+              end: formatDate(period.date, language),
+            })
+            setOverlay({ type: 'letter', span: period, note })
+            return
+          }
           setOverlay({
             type: 'letter',
             span: found ? { start, end: end < 0 ? text.length : end } : undefined,
@@ -1059,6 +1071,7 @@ export function Letter(): React.ReactElement {
           <LetterTextOverlay
             text={letter.text ?? ''}
             span={overlay.span}
+            note={overlay.note}
             language={language}
             onClose={() => {
               stopSpeech()

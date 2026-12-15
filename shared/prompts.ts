@@ -134,12 +134,13 @@ Rules for the screens:
 - Every Screen has a Picture with one simple English keyword.
 - Leave out what the reader does not need to act on (billing periods, legal small print, the date of the letter).
 - A date is always its own Fact, never part of a Line, title, checklist item or choice.
-- A @Remind or @Pay date is a deadline or appointment from the facts, never the date of the letter. When the letter gives a period without its end date ("within 28 days"), write the period in a Line and add no reminder for it.
+- A @Remind or @Pay date is a deadline or appointment from the facts, never the date of the letter. When the letter gives a period ("within 28 days of the date of issue"), look for its last day among the date facts (its label starts with "Last day, counted") and use that day. When no fact gives the last day, write the period in a Line and add no reminder for it.
 - Dates as YYYY-MM-DD in Fact values, @Remind and @Pay. The app writes the date for the reader and adds relative hints like "in 12 days": never write weekday names or day counts yourself.
 - Never write "today", "tomorrow" or "yesterday": the reader may open the screens on any day. Show the date as a Fact instead. A period the letter gives keeps its starting point: "within 28 days of the date on the letter", never "28 days from today".
 - Keep every condition the letter puts on an instruction. If the letter says "Do not pay if you intend to appeal", write "If you want to appeal, do not pay." Never turn a conditional instruction into an order, and never leave out what happens when the reader does nothing.
 - Amounts as digits with the currency word, like "84 euros".
 - No abbreviations (write "Doctor", not "Dr."), no ALL-CAPS words, no jargon.
+- When the letter or a fact's label uses initials, like "PCN" or "VAT", write what they mean in plain words, like "fine number" or "tax".
 - A Choice has at most 3 short options. A screen has at most 2 BigButtons.
 - Name every statement (root, s1, s2, l1, f1, b1, ...). root = Screens([...]) lists the screens in reading order. Prefer named statements over inline components.
 - A button runs exactly one action: @Call, @Pay, @Remind, @AskHelper or @Done. Show the amount and the date of a @Pay, and the date of a @Remind, as Facts on the same screen as the button. @Pay takes amount, reference, iban, url, due in that order; copy them from the letter and use "" for a value the letter does not give.`
@@ -223,7 +224,7 @@ The reader has read the decision and chose "${path.label}". Write the screens of
 - Name every new statement ${prefix}1, ${prefix}2, ${prefix}3 and so on. Every other name is taken.`
   if (path.kind === 'compare')
     return `${chosen}
-- Write one screen for each path: what the reader does, what it costs, until when, and what it ends. Use Facts for the amount and the dates. For a period like "28 days", give the date it starts from as a Fact too.
+- Write one screen for each path: what the reader does, what it costs, until when, and what it ends. Use Facts for the amount and the dates. For a period like "28 days", show its last day from the facts as a date Fact.
 - Say only what the letter says about each path. Do not say which one is better, easier or faster.
 - The last screen asks the question again with a new Decision: the same paths in the same words, without the "compare" path.
 - Write no @Pay button: the reader has not chosen to pay.
@@ -234,12 +235,12 @@ ${renamed(COMPARE_EXAMPLE, prefix)}`
   return `${chosen}
 - Screen 1 tells the reader what to do first, and keeps the warning the letter gives about this path ("Paying closes the case."). Do not write that the reader chose this path or must take it.
 - Give the steps in order as one Checklist of 2 to 5 items, when the path takes more than one step.
-- Always show until when: the deadline as a date Fact, or a period like "28 days" as a reference Fact together with the date it starts from.
+- Always show until when: the last day as a date Fact. Only when no date fact gives the last day of a period like "28 days", show the period as a reference Fact together with the date it starts from.
 - Show the rest the path needs as Facts: the reference to quote, the address or the phone number. Leave out everything about the other paths.
 - The last screen is "What to do", with @AskHelper and @Done. The helper summary says what the reader chose, the reference and the deadline.${
     path.kind === 'pay'
       ? '\n- Put the amount, its deadline and the @Pay button on the same screen.'
-      : '\n- Write no @Pay button: the reader has not chosen to pay.'
+      : '\n- Put a @Remind button for the last day on the screen that shows it.\n- Write no @Pay button: the reader has not chosen to pay.'
   }
 
 Example for another letter, where the reader chose "Dispute the fine":

@@ -1321,6 +1321,12 @@ a {
   color: var(--white);
 }
 
+.ps-counted {
+  font-size: var(--body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* The letter as it was read: plain text with its own line breaks, between two rules like the helper summary. */
 .ps-letter-words {
   white-space: pre-wrap;
