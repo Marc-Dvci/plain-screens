@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/plain-screens/actions/workflows/ci.yml)
 ![axe](https://img.shields.io/badge/axe_WCAG_2.2_AA-0_violations-2ea44f)
-![tests](https://img.shields.io/badge/tests-375_unit_and_server_%2B_101_browser-2ea44f)
+![tests](https://img.shields.io/badge/tests-375_unit_and_server_%2B_103_browser-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Plain Screens turns a letter into simple screens, for people who find letters hard to read.** Each screen has one
@@ -123,7 +123,7 @@ server, which [uses it for that request](server/lib/env.ts) and keeps nothing.
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | Unit and component tests | 333 pass: every recorded answer, path and repair, the last day of a period in five languages, payment deadlines in six languages, addresses over several lines, phone numbers, IBAN check digits, the language of a screen                                                  | `npm run check`           |
 | Server tests             | 42 pass: request limits, original text, model requests, a visitor's own key, budgets, and the reason given for each failure                                                                                                                                                 | `npm run check`           |
-| Browser tests            | 101 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts), [a letter read with the visitor's key](tests/e2e/key.spec.ts) | `npm run e2e`             |
+| Browser tests            | 103 pass on a phone and a desktop: [the choice, each path, saved steps, an ended discount, an interrupted repair](tests/e2e/decision.spec.ts), [streaming, questions, read aloud](tests/e2e/letters.spec.ts), [a letter read with the visitor's key](tests/e2e/key.spec.ts) | `npm run e2e`             |
 | Accessibility            | axe reports no WCAG 2.2 AA violations on [the tested screens](tests/e2e/a11y.spec.ts), the decision, the overlays and the key page                                                                                                                                          | Included in `npm run e2e` |
 
 Run a letter of your own through the whole pipeline from the command line, with every screen, path and repair printed:

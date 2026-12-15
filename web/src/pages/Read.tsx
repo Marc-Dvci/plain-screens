@@ -45,6 +45,8 @@ export function Read({
   /** The last failure is fixed on the Model key page. */
   const [keyFailed, setKeyFailed] = useState(false)
   const [demo, setDemo] = useState<boolean | null>(null)
+  // The box takes a short notice without a model, a long letter with one; it says so when it is full.
+  const pasteLimit = demo ? 3000 : 20000
   // The example was opened before: it goes on where the reader left it.
   const [saved, setSaved] = useState<Letter | undefined>()
   const objectUrl = useRef<string | null>(null)
@@ -248,7 +250,7 @@ export function Read({
       </label>
       <textarea
         id="paste"
-        maxLength={demo ? 3000 : 20000}
+        maxLength={pasteLimit}
         value={paste}
         disabled={busy}
         className="ps-textarea"
@@ -262,6 +264,11 @@ export function Read({
           setPreview(text.trim() ? { kind: 'text', text } : null)
         }}
       />
+      {paste.length >= pasteLimit ? (
+        <p className="ps-notice" role="status">
+          {t(language, 'pasteFull')}
+        </p>
+      ) : null}
 
       {preview?.kind === 'image' && !example ? (
         <div className="ps-preview">

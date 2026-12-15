@@ -389,3 +389,15 @@ test('Show source brings the printed words into view, wherever the letter prints
   await page.waitForTimeout(400)
   await expect(page.locator('mark')).toBeInViewport()
 })
+
+test('a full paste box says so', async ({ page }) => {
+  await page.goto('/read?demo=1')
+  await expect(page.locator('#paste')).toHaveAttribute('maxlength', '3000')
+  await expect(page.getByRole('status').filter({ hasText: 'The box is full' })).toHaveCount(0)
+  await page.locator('#paste').fill('Pay 30 euros by 24 December 2026. '.repeat(100))
+  await expect(page.locator('#paste')).toHaveValue(/^Pay 30 euros/)
+  expect((await page.locator('#paste').inputValue()).length).toBe(3000)
+  await expect(
+    page.getByText('The box is full. Paste only the part with the amounts and dates.'),
+  ).toBeInViewport()
+})
