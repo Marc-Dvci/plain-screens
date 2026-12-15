@@ -31,7 +31,7 @@ text becomes screens. Your browser keeps the key, the server passes it on withou
 it.
 
 [Hosted demo](https://plain-screens.pages.dev) · [Run it](#run-it) · [For judges](#for-judges) ·
-[How it works](#how-it-works) · [Evidence](#evidence) · [Film](https://youtu.be/gwlY1ZlvhoY) (1 min 8 s)
+[How it works](#how-it-works) · [Evidence](#evidence) · [Film](https://youtu.be/NEMXTlTKbIg) (1 min 5 s)
 
 ## For judges
 
